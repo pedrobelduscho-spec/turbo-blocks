@@ -219,8 +219,9 @@
     {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
     {n:'Rosa Encanto',c:0xff4fa3,v:70,acc:36,h:2.3,unlock:3,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xffa6d9}},
     {n:'Cometa GT',c:0x00c8ff,v:80,acc:40,h:2.4,unlock:6,nit:1.2,b:{w:2.1,h:.5,l:4.5,cw:1.45,ch:.48,cl:1.7,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0}},
-    {n:'Supremo Dourado',c:0xf2b400,v:92,acc:48,h:2.7,unlock:10,nit:1.4,b:{w:2.2,h:.42,l:4.8,cw:1.4,ch:.42,cl:1.6,cz:-.1,sp:1,big:1,stripe:1,neon:0x00ffe1}},
+    {n:'Foguete Dourado',c:0xf2b400,v:92,acc:48,h:2.7,unlock:10,nit:1.4,b:{w:2.2,h:.42,l:4.8,cw:1.4,ch:.42,cl:1.6,cz:-.1,sp:1,big:1,stripe:1,neon:0x00ffe1}},
     {n:'Aurora X-20',c:0x3a1578,v:100,acc:52,h:2.9,nit:1.6,unlock:20,b:{w:2.25,h:.4,l:4.9,cw:1.5,ch:.46,cl:1.9,cz:0,sp:1,big:1,neon:0x00ffe1,hyper:1}},
+    {n:'Scuderia 30',c:0xd91622,v:103,acc:54,h:2.95,nit:1.7,unlock:30,b:{w:2.22,h:.42,l:4.85,cw:1.52,ch:.44,cl:1.75,cz:-.18,sp:1,big:1,neon:0xff3b30,classicRed:1}},
     {n:'Valkyrie Nova',c:0x6d1bff,v:105,acc:56,h:2.95,nit:1.8,unlock:50,b:{w:2.3,h:.38,l:5.0,cw:1.45,ch:.44,cl:1.8,cz:-.1,sp:1,big:1,stripe:1,neon:0xff2fd0,hyper:1}},
     {n:'Rosso Corsac',c:0xe1061b,v:108,acc:58,h:3.0,unlock:75,nit:1.85,b:{w:2.28,h:.4,l:4.95,cw:1.52,ch:.42,cl:1.75,cz:-.22,sp:1,big:1,stripe:1,neon:0xff3b30,hyper:1,rosso:1}},
     {n:'Apex Zero F1',c:0x111524,v:114,acc:62,h:3.15,unlock:100,nit:2.0,b:{w:2.38,h:.34,l:5.35,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1}}
@@ -267,7 +268,7 @@
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({map:grassT,roughness:1}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-  /* ---------- Pista dinâmica (4 pistas, curvas sem pontas e zebras maiores) ---------- */
+  /* ---------- Pista dinâmica ---------- */
   let trackIdx=0, P=[], Nm=[], step=1, bx0=0, bx1=0, bz0=0, bz1=0, ms=1;
   const trackGroup=new THREE.Group();scene.add(trackGroup);
 
@@ -370,7 +371,7 @@
   function makeCar(d,color=d.c){
     const g=new THREE.Group(),b=d.b;
     const M=(c,r=.5,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-    const body=new THREE.MeshPhysicalMaterial({color,roughness:.26,metalness:.62,clearcoat:1,clearcoatRoughness:.05,envMap:ENV,envMapIntensity:1.15,...(b.hyper?{iridescence:1,iridescenceIOR:1.85,iridescenceThicknessRange:[260,720],metalness:.88,roughness:.2}:{})});
+    const body=new THREE.MeshPhysicalMaterial({color,roughness:.24,metalness:.55,clearcoat:1,clearcoatRoughness:.06,envMap:ENV,envMapIntensity:1.1,...(b.hyper?{iridescence:1,iridescenceIOR:1.85,iridescenceThicknessRange:[260,720],metalness:.88,roughness:.2}:{})});
     const accent=new THREE.MeshPhysicalMaterial({color:b.f1?0x00ffe1:0xffd43b,roughness:.22,metalness:.85,clearcoat:1,envMap:ENV});
     const glass=new THREE.MeshPhysicalMaterial({color:0x0b1620,roughness:.04,metalness:.9,envMap:ENV,envMapIntensity:1.6});
     const chrome=new THREE.MeshStandardMaterial({color:0xdfe3ea,roughness:.15,metalness:1,envMap:ENV}),dark=M(0x141519,.72,0),cf=M(0x0b0c10,.32,.65);
@@ -400,42 +401,34 @@
       g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
       const cyan=new THREE.MeshStandardMaterial({color:0x00ffe1,emissive:0x00d8ff,emissiveIntensity:2.6});
       const mag=new THREE.MeshStandardMaterial({color:0xff2fd0,emissive:0xff2fd0,emissiveIntensity:2.1});
-      // Chassi central / monocoque e bico afilado
       add(slab(1.08,.36,3.4,.28,.12,.14),body,0,.64,-.15);
       add(slab(.66,.26,1.85,.45,.05,.25),body,0,.56,1.65);
-      // Sidepods esculpidos com entrada de ar
       [-1,1].forEach(s=>{
         add(slab(.64,.38,2.15,.35,.25,.12),body,s*.78,.63,-.35);
         bx(.48,.22,.16,s*.78,.64,.72,cf);
         bx(.06,.24,1.45,s*1.12,.58,-.25,cyan);
       });
-      // Cockpit aberto, halo e airbox superior
       bx(.72,.14,1.15,0,.78,-.25,cf);
       bx(.58,.24,.68,0,.84,-.52,glass);
       add(new THREE.TorusGeometry(.36,.045,10,20,Math.PI).rotateX(Math.PI/2),cf,0,.88,.12);
       add(slab(.34,.44,.95,.25,.35,.15),body,0,1.02,-.65);
       bx(.18,.22,.12,0,1.08,-.18,cf);
-      // Asa dianteira dupla com endplates
       bx(2.42,.06,.56,0,.3,2.32,cf);
       bx(2.34,.05,.28,0,.4,2.24,body);
       [-1,1].forEach(s=>{
         bx(.06,.34,.72,s*1.21,.42,2.28,body);
         bx(.04,.04,.66,s*1.23,.56,2.28,cyan);
       });
-      // Asa traseira dupla + luz central F1
       [-1,1].forEach(s=>bx(.06,.78,.72,s*.96,.88,-2.25,cf));
       bx(1.94,.07,.48,0,1.18,-2.28,body);
       bx(1.9,.06,.34,0,.96,-2.22,cf);
       bx(.28,.16,.1,0,.64,-2.52,tail);
-      // Difusor e assoalho glow
       bx(1.32,.07,3.1,0,.38,-.1,cf);
       const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.75,b.l+.65).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x00ffe1,transparent:true,opacity:.65,depthWrite:false}));
       u.position.y=.13;g.add(u);
-      // 4 rodas abertas de F1 + braços de suspensão (frente e traseira bem posicionadas)
       [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
         const z=sz>0?1.68:-1.65;
         const x=sx*(sz>0?1.04:1.10);
-        // Braços da suspensão ligando o chassi até o centro da roda
         const arm1=new THREE.Mesh(new THREE.BoxGeometry(.85,.05,.08),cf);
         arm1.position.set(sx*(x*.52),.48,z+(sz>0?.12:-.12));
         arm1.rotation.y=-sx*sz*.22;
@@ -476,6 +469,13 @@
     bx(b.w+.06,.1,.55,0,.52,b.l/2-.05,dark);bx(b.w+.06,.1,.45,0,.52,-b.l/2+.05,dark);
     bx(.5,.16,.03,0,.68,-b.l/2-.02,M(0xf2f2f2,.5,0));bx(b.w+.1,.1,b.l*.78,0,.5,0,dark);
     if(b.stripe)[-.28,.28].forEach(x=>bx(.3,.02,b.l-.6,x,top+.01,-.08,b.rosso?accent:M(0x14151a,.4,.2)));
+    if(b.classicRed){
+      [-1,1].forEach(s=>{
+        bx(.16,.24,1.45,s*(b.w/2+.05),y0-.03,-.2,dark);
+        bx(.38,.07,.1,s*b.w*.32,hy+.09,b.l/2-.22,chrome);
+      });
+      bx(b.w*.68,.07,.28,0,.45,-b.l/2-.14,dark);
+    }
     if(b.rosso){
       [-1,1].forEach(s=>{
         bx(.12,.22,1.35,s*(b.w/2+.04),y0-.04,-.25,cf);
