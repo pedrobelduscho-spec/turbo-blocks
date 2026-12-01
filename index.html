@@ -43,9 +43,9 @@
     button.sm{font-size:14px;padding:6px 10px;border-radius:10px;box-shadow:0 3px 0 #0005}
     button:disabled{opacity:.45;cursor:not-allowed}
     .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;z-index:20}
-    .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(450px,92vw);text-align:center;max-height:86vh;overflow:auto}
+    .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(460px,92vw);text-align:center;max-height:86vh;overflow:auto}
     .box h2{margin:0 0 8px}
-    .box input{font:600 18px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:72%;margin:6px 4px;text-transform:none}
+    .box input{font:600 17px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:62%;margin:6px 4px;text-transform:none}
     .fr{display:flex;align-items:center;gap:8px;margin:8px 0;text-align:left;background:#252540;padding:8px 10px;border-radius:12px}.fr .fn{flex:1}.fr small{display:block;opacity:.75;letter-spacing:1px}.dot{width:12px;height:12px;border-radius:50%;flex:none}
     .badge{font-size:12px;padding:3px 8px;border-radius:8px;background:#fff2;font-weight:700}
     .badge.ok{background:#4cd96433;color:#9dffb0;border:1px solid #4cd96488}
@@ -53,6 +53,8 @@
     .chip{background:#2a2a47;border:2px solid #fff4;color:#fff;font-size:13px;padding:5px 10px;border-radius:10px;box-shadow:none}
     #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#1b1b2f;border:3px solid #ffd93d;border-radius:14px;padding:10px 18px;font-weight:700;display:none;z-index:30;max-width:88vw}
     .lap-box{margin:10px auto 0;max-width:420px;background:#1b1b2fd9;border:2px solid #fff5;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:500;text-align:left}
+    .qr-wrap{background:#fff;color:#1b1b2f;border-radius:14px;padding:10px;margin:10px auto 4px;display:inline-block}
+    .qr-box{background:#252540;border-radius:14px;padding:10px;margin-top:10px}
   </style>
 </head>
 <body>
@@ -122,13 +124,30 @@
   </div>
 </div>
 
-<div id="friends" class="modal"><div class="box"><h2>Amigos</h2>
-  <div><input id="fi" maxlength="10" placeholder="ID do amigo" autocomplete="off" style="width:55%;text-transform:uppercase"><button class="sm" id="fadd">Adicionar</button></div>
-  <div id="fl"></div><button id="fclose" style="margin-top:10px">Fechar</button></div></div>
+<div id="friends" class="modal">
+  <div class="box">
+    <h2>Amigos</h2>
+    <div>
+      <input id="fi" maxlength="20" placeholder="Buscar por nome ou ID" autocomplete="off">
+      <button class="sm" id="fadd">Buscar / Add</button>
+    </div>
+    <div style="font-size:12px;opacity:.75;margin-top:2px">Digite um ID (ex: A7K3P9) para adicionar ou um nome para filtrar/conectar.</div>
+    <div id="fl"></div>
+    <div class="qr-box">
+      <div style="font-size:14px;font-weight:700;color:#ffd93d">QR Code do seu ID / Convite</div>
+      <div style="font-size:12px;opacity:.85">Seu amigo pode apontar a câmera do celular para adicionar você.</div>
+      <div class="qr-wrap"><div id="qrCanvas"></div></div>
+      <div id="qrLabel" style="font-size:12px;opacity:.85;margin-top:4px"></div>
+    </div>
+    <button id="fclose" style="margin-top:12px">Fechar</button>
+  </div>
+</div>
+
 <div id="invite" class="modal"><div class="box"><h2 id="invt" style="font-size:24px"></h2><div class="row"><button id="iy">Aceitar</button><button id="in">Recusar</button></div></div></div>
 <div id="end"><div id="endt"></div><button id="again">Voltar ao menu</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
   import * as THREE from 'three';
@@ -475,13 +494,27 @@
   const setBots=()=>{$('bt').textContent=botsOn?'Com bots':'Sem bots (contra o relógio)'};
   function status(t,c){$('mst').textContent=t;$('mst').style.color=c}
 
+  function renderQr(){
+    const box=$('qrCanvas'),lbl=$('qrLabel');
+    if(!prof||!prof.id||!box)return;
+    const link=getInviteLink('',true);
+    box.innerHTML='';
+    if(typeof QRCode!=='undefined'){
+      new QRCode(box,{text:link,width:148,height:148,correctLevel:QRCode.CorrectLevel.M});
+    }else{
+      box.textContent=prof.id;
+    }
+    lbl.textContent=`ID: ${prof.id}`;
+  }
+
   function refreshPresenceUI(){
-    renderF();
+    renderF($('fi')?$('fi').value:'');
     if($('roomModal').style.display==='flex')renderRoom();
   }
 
   function startPeer(){
     if(!prof||!prof.id)return;
+    renderQr();
     if(typeof Peer==='undefined'){status('Online indisponível','#ff8a8a');return}
     if(peer){try{peer.destroy()}catch(e){} peer=null;peerUp=false;}
     Object.keys(conns).forEach(k=>{try{conns[k].close()}catch(e){} delete conns[k];delete onl[k];});
@@ -514,12 +547,11 @@
       if(e.type==='unavailable-id'){
         try{peer.destroy()}catch(x){}
         if(++tries<4)setTimeout(startPeer,2500);
-        else{prof.id=gen();saveP();showMe();startPeer()}
+        else{prof.id=gen();saveP();showMe();renderQr();startPeer()}
       }
     });
   }
 
-  // Retentativa periódica de presença para amigos da lista sem travar a rede
   setInterval(()=>{
     if(!peer||!peerUp||!prof)return;
     friends.forEach(f=>{
@@ -570,6 +602,45 @@
     });
   }
 
+  function searchOrAddByNameOrId(rawQuery){
+    const q=String(rawQuery||'').trim();
+    if(!q){toast('Digite um ID ou nome');return}
+
+    // 1) Procura por nome ou ID entre amigos salvos / contas conhecidas
+    const ql=q.toLowerCase();
+    const matchedFriend=friends.find(f=>
+            f.id.toLowerCase()===ql ||
+            String(f.name||'').toLowerCase().includes(ql)
+    );
+    if(matchedFriend){
+      connectTo(matchedFriend.id);
+      renderF(q);
+      toast(`Encontrado: ${matchedFriend.name} (${matchedFriend.id})`);
+      return;
+    }
+
+    const matchedSaved=savedList.find(s=>
+                    s.id!==(prof&&prof.id) && (
+                            s.id.toLowerCase()===ql ||
+                            String(s.name||'').toLowerCase().includes(ql)
+                    )
+    );
+    if(matchedSaved){
+      verifyAndAddFriend(matchedSaved.id);
+      return;
+    }
+
+    // 2) Se parecer um ID válido, verifica e tenta adicionar via PeerJS
+    const id=cleanId(q);
+    if(/^[A-Z0-9]{4,10}$/.test(id)){
+      verifyAndAddFriend(id);
+      return;
+    }
+
+    renderF(q);
+    toast('Nenhum amigo encontrado com esse nome; se tiver o ID dele, digite o ID');
+  }
+
   function verifyAndAddFriend(rawId){
     const id=cleanId(rawId);
     if(!/^[A-Z0-9]{4,10}$/.test(id)||!prof||id===prof.id){
@@ -591,8 +662,8 @@
       if(done)return;
       done=true;
       try{if(conns[id]&&!conns[id].open)conns[id].close()}catch(e){}
-      toast('Esse usuário não existe ou está offline no momento');
-    },4500);
+      toast('Esse usuário não existe ou não conectou (pode ser bloqueio de rede/NAT)');
+    },5500);
 
     connectTo(id,{
       onReady:()=>{
@@ -626,12 +697,24 @@
     return true;
   }
 
-  function renderF(){const el=$('fl');el.innerHTML='';if(!friends.length){el.textContent='Sem amigos ainda. Cole o ID de alguém acima ou mande seu link.'}
-    friends.forEach(f=>{const d=document.createElement('div');d.className='fr';const dot=document.createElement('span');dot.className='dot';dot.style.background=onl[f.id]?'#4cd964':'#888';
-      const n=document.createElement('span');n.className='fn';n.textContent=f.name;const sm=document.createElement('small');sm.textContent=f.id+(onl[f.id]?' · online':' · offline');n.append(sm);
+  function renderF(filterText=''){
+    const el=$('fl');el.innerHTML='';
+    const ft=String(filterText||'').trim().toLowerCase();
+    const list=ft
+            ? friends.filter(f=>f.id.toLowerCase().includes(ft)||String(f.name||'').toLowerCase().includes(ft))
+            : friends;
+    if(!friends.length){el.textContent='Sem amigos ainda. Digite um ID, busque por nome ou escaneie o QR Code.';return}
+    if(!list.length){el.textContent='Nenhum amigo na sua lista combina com essa busca.';return}
+    list.forEach(f=>{
+      const d=document.createElement('div');d.className='fr';
+      const dot=document.createElement('span');dot.className='dot';dot.style.background=onl[f.id]?'#4cd964':'#888';
+      const n=document.createElement('span');n.className='fn';n.textContent=f.name;
+      const sm=document.createElement('small');sm.textContent=f.id+(onl[f.id]?' · online':' · offline');n.append(sm);
       const b=document.createElement('button');b.className='sm';b.textContent='Desafiar';b.disabled=!onl[f.id];b.onclick=()=>challenge(f.id);
       const x=document.createElement('button');x.className='sm';x.textContent='✕';x.onclick=()=>{friends=friends.filter(y=>y.id!==f.id);saveF();refreshPresenceUI()};
-      d.append(dot,n,b,x);el.append(d)})}
+      d.append(dot,n,b,x);el.append(d);
+    });
+  }
 
   function broadcastRoomSync(){
     if(!roomActive||roomHostId!==prof.id)return;
@@ -817,11 +900,11 @@
     }else fallback();
   }
 
-  function getInviteLink(extraParam=''){
+  function getInviteLink(extraParam='',silent=false){
     const base=location.href.split(/[?#]/)[0];
     const q=`add=${encodeURIComponent(prof.id)}${extraParam}`;
     const link=`${base}?${q}`;
-    if(location.protocol==='file:'){
+    if(!silent&&location.protocol==='file:'){
       toast('Atenção: link local (file://). Hospede em HTTPS para amigos de fora abrirem.');
     }
     return link;
@@ -834,9 +917,10 @@
   $('closeRoomModal').onclick=()=>$('roomModal').style.display='none';
   $('startRoomRace').onclick=startMultiRoomRace;
 
-  $('fbtn').onclick=()=>{$('friends').style.display='flex';friends.forEach(f=>connectTo(f.id));renderF()};
+  $('fbtn').onclick=()=>{$('friends').style.display='flex';renderQr();friends.forEach(f=>connectTo(f.id));renderF($('fi').value)};
   $('fclose').onclick=()=>$('friends').style.display='none';
-  $('fadd').onclick=()=>verifyAndAddFriend($('fi').value);
+  $('fi').addEventListener('input',()=>renderF($('fi').value));
+  $('fadd').onclick=()=>searchOrAddByNameOrId($('fi').value);
   $('iy').onclick=()=>{
     if(!pend)return;const p=pend;pend=null;$('invite').style.display='none';
     const car=(CARS[sel].unlock||0)>wins?0:sel;sel=car;
@@ -900,6 +984,7 @@
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
+    renderQr();
     startPeer();
     toast(`Bem-vindo, ${prof.name} (${prof.id})!`);
   }
@@ -913,6 +998,7 @@
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
+    renderQr();
     startPeer();
   }else if(savedList.length){
     prof={...savedList[0]};
@@ -920,6 +1006,7 @@
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
+    renderQr();
     startPeer();
   }else{
     $('menu').style.display='none';
