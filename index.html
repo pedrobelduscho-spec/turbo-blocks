@@ -203,6 +203,7 @@
 
   /* ---------- Config ---------- */
   const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, W=24, CURB_W=2.8, N=1000, RAIL=W/2+CURB_W-.4;
+  const ADM_ID='10PA13A', ADM_NAME='Pontin';
   let activeLaps=DEFAULT_LAPS;
   const TRACKS=[
     {
@@ -243,9 +244,9 @@
     {n:'Rosa Encanto',c:0xff2e93,v:70,acc:36,h:2.3,unlock:3,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xff77c2}},
     {n:'Cometa GT',c:0x00c8ff,v:80,acc:40,h:2.4,unlock:6,nit:1.2,b:{w:2.1,h:.5,l:4.5,cw:1.45,ch:.48,cl:1.7,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0}},
     {n:'Foguete Dourado',c:0xf2b400,v:92,acc:48,h:2.7,unlock:10,nit:1.4,b:{w:2.2,h:.42,l:4.8,cw:1.4,ch:.42,cl:1.6,cz:-.1,sp:1,big:1,stripe:1,neon:0x00ffe1}},
-    {n:'Aurora X-20',c:0x3a1578,v:100,acc:52,h:2.9,nit:1.6,unlock:20,b:{w:2.25,h:.4,l:4.9,cw:1.5,ch:.46,cl:1.9,cz:0,sp:1,big:1,neon:0x00ffe1,hyper:1}},
-    {n:'Scuderia 30',c:0xff1e27,v:103,acc:54,h:2.95,nit:1.7,unlock:30,b:{w:2.22,h:.42,l:4.85,cw:1.52,ch:.44,cl:1.75,cz:-.18,sp:1,wingH:.32,neon:0xff3b30,classicRed:1}},
-    {n:'Valkyrie Nova',c:0x6d1bff,v:105,acc:56,h:2.95,nit:1.8,unlock:50,b:{w:2.3,h:.38,l:5.0,cw:1.45,ch:.44,cl:1.8,cz:-.1,sp:1,big:1,stripe:1,neon:0xff2fd0,hyper:1}},
+    {n:'Aurora X-20',c:0x3a1578,v:100,acc:52,h:2.9,unlock:20,b:{w:2.25,h:.4,l:4.9,cw:1.5,ch:.46,cl:1.9,cz:0,sp:1,big:1,neon:0x00ffe1,hyper:1}},
+    {n:'Scuderia 30',c:0xff1e27,v:103,acc:54,h:2.95,unlock:30,b:{w:2.22,h:.42,l:4.85,cw:1.52,ch:.44,cl:1.75,cz:-.18,sp:1,wingH:.32,neon:0xff3b30,classicRed:1}},
+    {n:'Valkyrie Nova',c:0x6d1bff,v:105,acc:56,h:2.95,unlock:50,b:{w:2.3,h:.38,l:5.0,cw:1.45,ch:.44,cl:1.8,cz:-.1,sp:1,big:1,stripe:1,neon:0xff2fd0,hyper:1}},
     {n:'Rosso Corsac',c:0xe1061b,v:108,acc:58,h:3.0,unlock:75,nit:1.85,b:{w:2.28,h:.4,l:4.95,cw:1.52,ch:.42,cl:1.75,cz:-.22,sp:1,big:1,stripe:1,neon:0xff3b30,hyper:1,rosso:1}},
     {n:'Apex Zero F1',c:0x111524,v:114,acc:62,h:3.15,unlock:90,nit:2.0,b:{w:2.38,h:.34,l:5.35,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1}},
     {n:'Apex Prime F1',c:0xf8fafc,v:120,acc:66,h:3.25,unlock:110,nit:2.2,b:{w:2.4,h:.34,l:5.4,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0xffd43b,f1:1,whiteGold:1}},
@@ -658,17 +659,8 @@
   const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
 
   function isAdmUser(){
-    if(!prof||!prof.id)return false;
-    try{
-      const savedAdmId=String(localStorage.getItem('tbr_adm_id')||'').trim().toUpperCase();
-      if(savedAdmId && prof.id===savedAdmId)return true;
-      const firstId=savedList.length && savedList[0].id ? savedList[0].id : '';
-      if(!savedAdmId && firstId && prof.id===firstId){
-        localStorage.setItem('tbr_adm_id',prof.id);
-        return true;
-      }
-    }catch(e){}
-    return false;
+    if(!prof||!prof.id||!prof.name)return false;
+    return cleanId(prof.id)===ADM_ID && nm(prof.name)===ADM_NAME;
   }
 
   function canUseCar(d){
@@ -758,7 +750,7 @@
     const statusLine=d.admOnly
       ?(allowed
         ?`<span style="color:#ffd93d">★ Exclusivo do ADM (90 em tudo · Lado P / Lado A)</span>`
-        :`<span style="color:#ff8a8a">Exclusivo da conta ADM do criador</span>`)
+        :`<span style="color:#ff8a8a">Exclusivo da conta ADM (Pontin · 10PA13A)</span>`)
       :((d.unlock||0)>wins
         ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
         :`<span style="color:#9dffb0">Vitórias: ${wins}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
@@ -958,9 +950,7 @@
     try{
       localStorage.setItem('tbr_profiles',JSON.stringify(savedList));
       if(prof&&prof.id)localStorage.setItem('tbr_prof',JSON.stringify(prof));
-      if(savedList.length && savedList[0].id && !localStorage.getItem('tbr_adm_id')){
-        localStorage.setItem('tbr_adm_id',savedList[0].id);
-      }
+      localStorage.setItem('tbr_adm_id',ADM_ID);
     }catch(e){}
   }
 
