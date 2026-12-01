@@ -129,9 +129,9 @@
 <div id="profile" class="modal" style="display:flex">
   <div class="box">
     <h2>Quem vai correr?</h2>
-    <p style="margin:0 0 8px;font-size:16px">Digite seu nome ou cole um ID / código secreto para entrar.</p>
+    <p style="margin:0 0 8px;font-size:16px">Digite seu nome ou cole um ID para entrar.</p>
     <input id="pn" maxlength="14" placeholder="Seu nome no jogo" autocomplete="off"><br>
-    <input id="pidIn" maxlength="10" placeholder="Seu ID ou código secreto" autocomplete="off" style="text-transform:uppercase"><br>
+    <input id="pidIn" maxlength="10" placeholder="Seu ID" autocomplete="off" style="text-transform:uppercase"><br>
     <div id="savedProfilesWrap" style="display:none">
       <div style="font-size:13px;opacity:.8;margin-top:6px">Contas salvas neste computador:</div>
       <div id="savedProfiles" class="saved-list"></div>
@@ -204,6 +204,16 @@
   /* ---------- Config ---------- */
   const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, W=24, CURB_W=2.8, N=1000, RAIL=W/2+CURB_W-.4;
   const ADM_ID='10PA13A', ADM_NAME='Pontin', SECRET_CODE='13072026';
+  const PEER_ICE_CONFIG={
+    config:{
+      iceServers:[
+        {urls:'stun:stun.l.google.com:19302'},
+        {urls:'stun:stun1.l.google.com:19302'},
+        {urls:'stun:stun2.l.google.com:19302'},
+        {urls:'stun:global.stun.twilio.com:3478'}
+      ]
+    }
+  };
   let activeLaps=DEFAULT_LAPS;
   const TRACKS=[
     {
@@ -380,7 +390,6 @@
     ribbon(W/2,W/2+CURB_W,curbT,.08,4.4);
     ribbon(-W/2-CURB_W,-W/2,curbT,.08,4.4);
 
-    // Continuação livre além da linha de chegada para esticar velocidade sem travar
     {
       const p0=P[0],p1=P[1],fwd=p1.clone().sub(p0).normalize(),n0=Nm[0];
       const extLen=150;
@@ -854,8 +863,8 @@
         :`<span style="color:#ff8a8a">Exclusivo da conta ADM (Pontin · 10PA13A)</span>`)
       :d.secretCode
         ?(allowed
-          ?`<span style="color:#5efaff">✦ Código secreto 13072026 ativo · Neon Ciano (85/85/85)</span>`
-          :`<span style="color:#5efaff">Código secreto no campo de ID: <b>13072026</b></span>`)
+          ?`<span style="color:#5efaff">✦ Neon Ciano ativo (85/85/85)</span>`
+          :`<span style="color:#5efaff">Bloqueado por código</span>`)
         :((d.unlock||0)>wins
           ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
           :`<span style="color:#9dffb0">Vitórias: ${wins}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
@@ -1000,7 +1009,7 @@
     P.forEach((p,i)=>{const[a,b]=mp(p.x,p.z);i?mm.lineTo(a,b):mm.moveTo(a,b)});mm.closePath();mm.stroke();
     racers.forEach(r=>{const[a,b]=mp(r.x,r.z);mm.fillStyle=r.col;mm.beginPath();mm.arc(a,b,r===player?6:4,0,7);mm.fill();if(r===player){mm.strokeStyle='#000';mm.lineWidth=2;mm.stroke()}})}
 
-  /* ---------- Online: perfil (ID fixo por conta), amigos, sala multi-amigo e PeerJS ---------- */
+  /* ---------- Online: conexão entre redes diferentes via PeerJS + STUN ---------- */
   const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
   const cleanId=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   const nm=v=>String(v||'Piloto').trim().slice(0,14)||'Piloto';
@@ -1071,7 +1080,7 @@
 
   const conns={},onl={};let peer=null,peerUp=false,tries=0,pend=null,out=null,acc=null,hostId=null,netT=0,tt;
   let roomActive=false, roomHostId=null, roomCode='', roomMembers=[];
-  function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3600)}
+  function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3800)}
   const send=(id,m)=>{try{if(conns[id]&&conns[id].open)conns[id].send(m)}catch(e){}};
   const broadcastPeers=m=>{
     const ids=racers.filter(r=>r.net&&r.key&&r.key[0]==='p').map(r=>r.key.slice(2));
@@ -1105,10 +1114,11 @@
     if(typeof Peer==='undefined'){status('Online indisponível','#ff8a8a');return}
     if(peer){try{peer.destroy()}catch(e){} peer=null;peerUp=false;}
     Object.keys(conns).forEach(k=>{try{conns[k].close()}catch(e){} delete conns[k];delete onl[k];});
-    peer=new Peer('tbr-'+prof.id);
+    peer=new Peer('tbr-'+prof.id,PEER_ICE_CONFIG);
     peer.on('open',()=>{
       tries=0;
-      peerUp=true;status('● online','#9dffb0');
+      peerUp=true;
+      status('● online (qualquer rede)','#9dffb0');
       const params=new URLSearchParams(location.search);
       const a=cleanId(params.get('add'));
       const joinRoom=cleanId(params.get('room'));
@@ -1117,16 +1127,17 @@
       friends.forEach(f=>connectTo(f.id));
       if(joinRoom&&joinRoom!==prof.id){
         if(!friends.find(f=>f.id===joinRoom)){friends.push({id:joinRoom,name:joinRoom});saveF()}
-        connectTo(joinRoom);
-        setTimeout(()=>{
-          if(onl[joinRoom]&&state==='menu'){
-            roomActive=true;roomHostId=joinRoom;roomCode=joinRoom;
-            roomMembers=[{id:joinRoom,name:joinRoom,car:0},{id:prof.id,name:prof.name,car:canUseCar(CARS[sel])?sel:0}];
-            send(joinRoom,{t:'r_join',name:prof.name,car:canUseCar(CARS[sel])?sel:0});
-            openRoomModal();
-            toast('Entrou na sala de '+joinRoom+'!');
+        connectTo(joinRoom,{
+          onReady:()=>{
+            if(state==='menu'){
+              roomActive=true;roomHostId=joinRoom;roomCode=joinRoom;
+              roomMembers=[{id:joinRoom,name:joinRoom,car:0},{id:prof.id,name:prof.name,car:canUseCar(CARS[sel])?sel:0}];
+              send(joinRoom,{t:'r_join',name:prof.name,car:canUseCar(CARS[sel])?sel:0});
+              openRoomModal();
+              toast('Entrou na sala de '+joinRoom+'!');
+            }
           }
-        },1100);
+        });
       }
     });
     peer.on('connection',c=>wire(c));
@@ -1141,6 +1152,10 @@
         }else{
           status('● ID '+prof.id+' em uso em outra aba/sessão','#ff8a8a');
         }
+      }else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){
+        peerUp=false;
+        status('● reconectando rede…','#ffd93d');
+        setTimeout(()=>{if(prof&&prof.id&&(!peer||peer.destroyed))startPeer()},3000);
       }
     });
   }
@@ -1154,7 +1169,7 @@
         connectTo(f.id);
       }
     });
-  },4000);
+  },3500);
 
   function connectTo(id,opts={}){
     if(!peer||!peerUp)return null;
@@ -1247,14 +1262,14 @@
       toast('Aguarde ficar online para verificar o ID');
       return;
     }
-    toast('Verificando ID '+id+'…');
+    toast('Verificando ID '+id+' em outras redes…');
     let done=false;
     const failTimer=setTimeout(()=>{
       if(done)return;
       done=true;
       try{if(conns[id]&&!conns[id].open)conns[id].close()}catch(e){}
-      toast('Esse usuário não existe ou não conectou (pode ser bloqueio de rede/NAT)');
-    },5500);
+      toast('Não foi possível conectar com esse ID agora (verifique o ID ou se ambos estão online)');
+    },6500);
 
     connectTo(id,{
       onReady:()=>{
@@ -1267,7 +1282,7 @@
         }
         $('fi').value='';
         refreshPresenceUI();
-        toast('Amigo adicionado e online!');
+        toast('Amigo conectado de outra rede!');
       },
       onFail:()=>{
         if(done)return;
@@ -1674,7 +1689,7 @@
     renderQr();
     startPeer();
     toast(unlockedByCode
-      ?`Código secreto ativado! Ciano Neon X liberado para ${prof.name}!`
+      ?`Ciano Neon X liberado para ${prof.name}!`
       :`Bem-vindo, ${prof.name} (${prof.id})!`);
   }
 
