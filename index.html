@@ -203,7 +203,7 @@
 
   /* ---------- Config ---------- */
   const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, W=24, CURB_W=2.8, N=1000, RAIL=W/2+CURB_W-.4;
-  const ADM_ID='10PA13A', ADM_NAME='Pontin', SECRET_CODE='13072026';
+  const ADM_ID='10PA13A', ADM_NAME='Pontin';
   const PEER_ICE_CONFIG={
     config:{
       iceServers:[
@@ -280,7 +280,7 @@
       h:2.76,
       nit:1.5,
       stat85:true,
-      secretCode:SECRET_CODE,
+      huntUnlock:true,
       b:{w:2.22,h:.44,l:4.85,cw:1.5,ch:.46,cl:1.8,cz:-.12,sp:1,big:1,stripe:1,neon:0x00f5ff,hyper:1,cyanNeon:true}
     },
     {
@@ -295,7 +295,7 @@
       b:{w:2.38,h:.35,l:5.35,cw:1.18,ch:.38,cl:1.5,cz:-.24,neon:0xff4fa3,f1:1,damiPA:true}
     }
   ];
-  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.secretCode);
+  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock);
   const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
 
   /* ---------- Cena ---------- */
@@ -337,9 +337,44 @@
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),new THREE.MeshStandardMaterial({map:grassT,roughness:1}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
+  /* ---------- Relíquia Secreta da Caçada na Pista ---------- */
+  let huntRelic=null, huntNodeIdx=0, huntActive=false;
+  function createHuntRelic(){
+    const grp=new THREE.Group();
+    const core=new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.15,0),
+      new THREE.MeshStandardMaterial({color:0x80ffff,emissive:0x00f5ff,emissiveIntensity:3.4,roughness:.15,metalness:.3})
+    );
+    const ring=new THREE.Mesh(
+      new THREE.TorusGeometry(1.75,.12,12,32),
+      new THREE.MeshStandardMaterial({color:0x5efaff,emissive:0x00e5ff,emissiveIntensity:2.6})
+    );
+    ring.rotation.x=Math.PI/2;
+    const beam=new THREE.Sprite(
+      new THREE.SpriteMaterial({map:glow(.85),color:0x00f5ff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false})
+    );
+    beam.scale.set(7.5,7.5,1);
+    grp.add(core,ring,beam);
+    grp.userData={core,ring};
+    grp.visible=false;
+    scene.add(grp);
+    return grp;
+  }
+  huntRelic=createHuntRelic();
+
   /* ---------- Pista dinâmica ---------- */
   let trackIdx=0, P=[], Nm=[], step=1, bx0=0, bx1=0, bz0=0, bz1=0, ms=1, trackLen=800;
   const trackGroup=new THREE.Group();scene.add(trackGroup);
+
+  function positionHuntRelic(){
+    if(!huntRelic||!P.length)return;
+    const baseOffsets=[310,540,420,670,730];
+    huntNodeIdx=(baseOffsets[trackIdx%baseOffsets.length]+trackIdx*73)%N;
+    const pt=P[huntNodeIdx];
+    const nm=Nm[huntNodeIdx];
+    const side=((trackIdx%2===0)?1:-1)*4.5;
+    huntRelic.position.set(pt.x+nm.x*side,1.65,pt.z+nm.z*side);
+  }
 
   function buildTrack(idx){
     trackIdx=((idx%TRACKS.length)+TRACKS.length)%TRACKS.length;
@@ -446,6 +481,7 @@
     bx0=1e9;bx1=-1e9;bz0=1e9;bz1=-1e9;
     P.forEach(p=>{bx0=Math.min(bx0,p.x);bx1=Math.max(bx1,p.x);bz0=Math.min(bz0,p.z);bz1=Math.max(bz1,p.z)});
     ms=140/Math.max(bx1-bx0,bz1-bz0);
+    positionHuntRelic();
     updateTrackUI();
   }
 
@@ -759,8 +795,8 @@
   const ped=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6,.6,32),new THREE.MeshStandardMaterial({color:0x2b2d42,roughness:.5}));
   ped.position.y=.3;ped.receiveShadow=true;scene.add(ped);
   let prev;
-  let wins=0,bestT=0,secretUnlocked=false;
-  try{wins=+localStorage.getItem('tbr_wins')||0;bestT=+localStorage.getItem('tbr_best')||0;bestLapT=+localStorage.getItem('tbr_best_lap')||0;trackIdx=+(localStorage.getItem('tbr_track')||0);challenge2LapMode=localStorage.getItem('tbr_2lap_mode')==='1';secretUnlocked=localStorage.getItem('tbr_secret_13072026')==='1'}catch(e){}
+  let wins=0,bestT=0,huntUnlocked=false;
+  try{wins=+localStorage.getItem('tbr_wins')||0;bestT=+localStorage.getItem('tbr_best')||0;bestLapT=+localStorage.getItem('tbr_best_lap')||0;trackIdx=+(localStorage.getItem('tbr_track')||0);challenge2LapMode=localStorage.getItem('tbr_2lap_mode')==='1';huntUnlocked=localStorage.getItem('tbr_hunt_cyan_x')==='1'}catch(e){}
   const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
 
   function isAdmUser(){
@@ -768,14 +804,27 @@
     return cleanId(prof.id)===ADM_ID && nm(prof.name)===ADM_NAME;
   }
 
-  function hasSecretCode(){
-    return !!secretUnlocked || (prof && cleanId(prof.id)===SECRET_CODE);
+  function isCarVisibleInGarage(d){
+    if(!d)return false;
+    if(d.huntUnlock)return !!huntUnlocked;
+    return true;
+  }
+
+  function getVisibleCarIndices(){
+    const idxs=[];
+    CARS.forEach((d,i)=>{if(isCarVisibleInGarage(d))idxs.push(i)});
+    return idxs.length?idxs:[0];
+  }
+
+  function ensureValidSelection(){
+    const vis=getVisibleCarIndices();
+    if(!vis.includes(sel))sel=vis[0];
   }
 
   function canUseCar(d){
     if(!d)return false;
     if(d.admOnly)return isAdmUser();
-    if(d.secretCode)return hasSecretCode();
+    if(d.huntUnlock)return !!huntUnlocked;
     return (d.unlock||0)<=wins;
   }
 
@@ -843,7 +892,10 @@
       <div>${target?`Meta / Melhor volta: <b>${fmt(target)}</b>`:'1ª volta: marque seu tempo!'}</div>`;
   }
 
-  function showCar(){if(prev)scene.remove(prev);prev=makeCar(CARS[sel]);prev.position.y=.6;scene.add(prev);
+  function showCar(){
+    ensureValidSelection();
+    if(prev)scene.remove(prev);
+    prev=makeCar(CARS[sel]);prev.position.y=.6;scene.add(prev);
     const d=CARS[sel],allowed=canUseCar(d),bar=(l,v,max)=>`<div class="bar"><span>${l}</span><i><b style="width:${v/max*100}%"></b></i></div>`;
     if(!allowed){const seen=new Set();prev.traverse(o=>{const m=o.material;if(m&&!seen.has(m)){seen.add(m);m.color.multiplyScalar(.28);if(m.emissive)m.emissiveIntensity=.2}})}
     const alvo2=calcTargetTime2Lap(d);
@@ -861,10 +913,8 @@
       ?(allowed
         ?`<span style="color:#ffd93d">★ Exclusivo do ADM (90 em tudo · Lado P / Lado A)</span>`
         :`<span style="color:#ff8a8a">Exclusivo da conta ADM (Pontin · 10PA13A)</span>`)
-      :d.secretCode
-        ?(allowed
-          ?`<span style="color:#5efaff">✦ Neon Ciano ativo (85/85/85)</span>`
-          :`<span style="color:#5efaff">Bloqueado por código</span>`)
+      :d.huntUnlock
+        ?`<span style="color:#5efaff">✦ Conquistado na caçada!</span>`
         :((d.unlock||0)>wins
           ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
           :`<span style="color:#9dffb0">Vitórias: ${wins}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
@@ -872,8 +922,18 @@
             `<div style="margin-top:8px;font-size:15px">${statusLine}</div>`+
             `<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b>!</div>`;
     $('go').disabled=!allowed;$('go').style.opacity=!allowed?.45:1}
-  $('pv').onclick=()=>{sel=(sel+CARS.length-1)%CARS.length;showCar()};
-  $('nx').onclick=()=>{sel=(sel+1)%CARS.length;showCar()};
+  $('pv').onclick=()=>{
+    const vis=getVisibleCarIndices();
+    const pos=vis.indexOf(sel);
+    sel=vis[(pos-1+vis.length)%vis.length];
+    showCar();
+  };
+  $('nx').onclick=()=>{
+    const vis=getVisibleCarIndices();
+    const pos=vis.indexOf(sel);
+    sel=vis[(pos+1)%vis.length];
+    showCar();
+  };
   addEventListener('keydown',e=>{if(state!=='menu'||e.target.tagName==='INPUT')return;if(e.code==='ArrowLeft')$('pv').click();if(e.code==='ArrowRight')$('nx').click();if(e.code==='Enter')$('go').click()});
   showCar();
 
@@ -950,6 +1010,7 @@
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));sp.scale.set(6,1.5,1);sp.position.y=3.4;sp.renderOrder=5;r.mesh.add(sp)}
 
   function startRace(cfg){
+    ensureValidSelection();
     if(!canUseCar(CARS[sel]))sel=0;
     if(cfg.track!==undefined&&+cfg.track!==trackIdx){
       buildTrack(+cfg.track);
@@ -967,6 +1028,9 @@
     player=spawn(CARS[sel],CARS[sel].c,cfg.me,true,prof?prof.name:'Você');
     opp.forEach(o=>{const d=CARS[o.ci]||CARS[0],r=spawn(d,d.c,o.slot,false,nm(o.name));r.net=1;r.key='p:'+o.id;r.tx=r.x;r.tz=r.z;r.ta=r.a;label(r)});
     cfg.bots.forEach((b,i)=>{const r=spawn(POOL[b.ci]||POOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
+    positionHuntRelic();
+    huntActive=!huntUnlocked;
+    huntRelic.visible=huntActive;
     $('menu').style.display='none';$('hud').style.display='block';updateTimeTrialHud();state='count';countT=3.4}
 
   $('go').onclick=()=>{
@@ -1007,6 +1071,10 @@
   const mp=(x,z)=>[(x-(bx0+bx1)/2)*ms+80,(z-(bz0+bz1)/2)*ms+80];
   function minimap(){mm.clearRect(0,0,160,160);mm.lineWidth=7;mm.strokeStyle='#fff';mm.lineJoin='round';mm.beginPath();
     P.forEach((p,i)=>{const[a,b]=mp(p.x,p.z);i?mm.lineTo(a,b):mm.moveTo(a,b)});mm.closePath();mm.stroke();
+    if(huntActive&&huntRelic&&huntRelic.visible){
+      const[hx,hz]=mp(huntRelic.position.x,huntRelic.position.z);
+      mm.fillStyle='#00f5ff';mm.beginPath();mm.arc(hx,hz,4.5,0,7);mm.fill();
+    }
     racers.forEach(r=>{const[a,b]=mp(r.x,r.z);mm.fillStyle=r.col;mm.beginPath();mm.arc(a,b,r===player?6:4,0,7);mm.fill();if(r===player){mm.strokeStyle='#000';mm.lineWidth=2;mm.stroke()}})}
 
   /* ---------- Online: conexão entre redes diferentes via PeerJS + STUN ---------- */
@@ -1329,6 +1397,7 @@
 
   function openRoomModal(){
     if(!prof)return;
+    ensureValidSelection();
     if(!canUseCar(CARS[sel]))sel=0;
     if(!roomActive){
       roomActive=true;roomHostId=prof.id;roomCode=prof.id;
@@ -1564,7 +1633,7 @@
     const pk=r=>[+r.x.toFixed(2),+r.z.toFixed(2),+r.a.toFixed(3),+r.s.toFixed(1),r.l,r.idx,r.nb?1:0,r.fin?1:0,r.fin||0,+(r.finTime||0).toFixed(2)],m={t:'st',p:pk(player)},bots=racers.filter(r=>!r.net&&r.key&&r.key[0]==='b');
     if(bots.length){m.b=[];bots.forEach(r=>m.b[+r.key.slice(2)]=pk(r))}ids.forEach(id=>send(id,m))}
   function dropNet(id){if(state==='menu')return;racers=racers.filter(r=>{const g=r.net&&(r.key==='p:'+id||(r.key[0]==='b'&&hostId===id));if(g)scene.remove(r.mesh);return !g})}
-  function backToMenu(){racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;challengeWon2=false;state='menu';ped.visible=true;
+  function backToMenu(){racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;challengeWon2=false;huntActive=false;if(huntRelic)huntRelic.visible=false;state='menu';ped.visible=true;
     $('ttHud').style.display='none';$('lapBanner').style.display='none';$('endBoard').innerHTML='';
     if(AC){eg.gain.value=0;ng.gain.value=0}showCar();updateTrackUI();$('menu').style.display='flex';$('hud').style.display='none';$('end').style.display='none';$('big').textContent=''}
   $('again').onclick=backToMenu;
@@ -1666,31 +1735,19 @@
     if(!rawName&&!typedId){toast('Digite seu nome ou seu ID');return}
     if(typedId&&!/^[A-Z0-9]{4,10}$/.test(typedId)){toast('ID deve ter de 4 a 10 letras/números');return}
 
-    const unlockedByCode=(typedId===SECRET_CODE);
-    if(unlockedByCode){
-      secretUnlocked=true;
-      try{localStorage.setItem('tbr_secret_13072026','1')}catch(e){}
-    }
-
     const finalName=nm(rawName||(existingById?existingById.name:(prof?prof.name:'Piloto')));
     const nameMatchAfter=savedList.find(x=>x.name.toLowerCase()===finalName.toLowerCase());
     const finalId=typedId||(nameMatchAfter?nameMatchAfter.id:(existingById?existingById.id:(prof&&prof.id?prof.id:gen())));
 
     prof={name:finalName,id:finalId};
     saveP();
-    if(unlockedByCode){
-      const secretIdx=CARS.findIndex(c=>c.secretCode===SECRET_CODE);
-      if(secretIdx>=0)sel=secretIdx;
-    }
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
     showCar();
     renderQr();
     startPeer();
-    toast(unlockedByCode
-      ?`Ciano Neon X liberado para ${prof.name}!`
-      :`Bem-vindo, ${prof.name} (${prof.id})!`);
+    toast(`Bem-vindo, ${prof.name} (${prof.id})!`);
   }
 
   $('pok').onclick=enter;
@@ -1739,6 +1796,12 @@
     eo.frequency.setTargetAtTime((r.def.tractor?40:55)+k*170+(r.nb?40:0),t,.05);eg.gain.setTargetAtTime(muted?0:.04+.06*k,t,.05);ng.gain.setTargetAtTime(muted?0:(r.nb?.1:.01+k*.025),t,.05)}
   const clock=new THREE.Clock(),camP=new THREE.Vector3(),look=new THREE.Vector3();let ang=0;
   function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);fwUpdate(dt);netTick(dt);
+    if(huntActive&&huntRelic&&huntRelic.visible){
+      huntRelic.userData.core.rotation.y+=dt*2.4;
+      huntRelic.userData.core.rotation.x+=dt*1.3;
+      huntRelic.userData.ring.rotation.z-=dt*1.9;
+      huntRelic.position.y=1.65+Math.sin(performance.now()*.004)*.28;
+    }
     if(won&&state==='done'){fwT-=dt;if(fwT<=0){fwT=.25+Math.random()*.3;const ah=30+Math.random()*35,lt=(Math.random()-.5)*60;
       burst(player.x+Math.sin(player.a)*ah+Math.cos(player.a)*lt,16+Math.random()*22,player.z+Math.cos(player.a)*ah-Math.sin(player.a)*lt)}}
     if(state==='menu'){ang+=dt*.5;prev.rotation.y=ang;cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
@@ -1753,6 +1816,21 @@
         else autopilot(r,dt);
         const prevLap=r.l;
         const ni=near(r,r.idx);if(r.idx>N*.8&&ni<N*.2)r.l++;else if(r.idx<N*.2&&ni>N*.8)r.l--;r.idx=ni;r.lat=lat;
+
+        if(r===player&&huntActive&&huntRelic&&huntRelic.visible){
+          const dRelic=Math.hypot(r.x-huntRelic.position.x,r.z-huntRelic.position.z);
+          if(dRelic<3.4){
+            huntActive=false;
+            huntUnlocked=true;
+            huntRelic.visible=false;
+            try{localStorage.setItem('tbr_hunt_cyan_x','1')}catch(e){}
+            const idx=CARS.findIndex(c=>c.huntUnlock);
+            if(idx>=0)sel=idx;
+            burst(huntRelic.position.x,huntRelic.position.y+2,huntRelic.position.z);
+            showLapBanner('CAÇADA CONCLUÍDA!','Um novo carro secreto foi liberado na sua garagem!','#00f5ff');
+            toast('Novo carro secreto liberado!');
+          }
+        }
 
         if(r===player&&r.l>prevLap&&r.l>=1&&r.l<=activeLaps){
           const lapDur=Math.max(.01,raceT-lapStartT);
