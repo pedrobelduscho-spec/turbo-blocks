@@ -229,6 +229,17 @@
       desc:'Nova pista com traçado panorâmico, curvas amplas e boas retas.',
       tension:.85,
       pts:[[0,-175],[155,-210],[265,-120],[210,15],[275,135],[150,235],[10,175],[-125,240],[-255,150],[-220,10],[-265,-115],[-145,-205]]
+    },
+    {
+      name:'Quadrado Veloz',
+      desc:'Formato quadrado bem amplo, retas longas para esticar velocidade e cantos suavemente curvados.',
+      tension:.48,
+      pts:[
+        [0,-260],[165,-260],[255,-250],[265,-165],
+        [265,0],[265,165],[255,250],[165,260],
+        [0,260],[-165,260],[-255,250],[-265,165],
+        [-265,0],[-265,-165],[-255,-250],[-165,-260]
+      ]
     }
   ];
   const CARS=[
@@ -241,6 +252,7 @@
     {n:'Relâmpago Vermelho',c:0xd01c1c,v:63,acc:33,h:2.1,b:{w:2,h:.7,l:4.2,cw:1.55,ch:.6,cl:1.8,cz:-.2,sp:1,bolt:1}},
     {n:'Trator Turbo',c:0x2e8b2e,v:42,acc:26,h:1.7,b:{w:2.2,h:1,l:4.2,cw:1.7,ch:1.7,cl:1.7,cz:-.7,tractor:1}},
     {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
+    {n:'"monster truck"',c:0xff5500,v:54,acc:29,h:1.85,unlock:2,nit:.95,b:{w:2.45,h:.95,l:4.65,cw:1.85,ch:.85,cl:1.8,cz:-.35,stripe:1,neon:0xff8800,monsterTruck:true}},
     {n:'Rosa Encanto',c:0xff2e93,v:70,acc:36,h:2.3,unlock:3,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xff77c2}},
     {n:'Cometa GT',c:0x00c8ff,v:80,acc:40,h:2.4,unlock:6,nit:1.2,b:{w:2.1,h:.5,l:4.5,cw:1.45,ch:.48,cl:1.7,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0}},
     {n:'Foguete Dourado',c:0xf2b400,v:92,acc:48,h:2.7,unlock:10,nit:1.4,b:{w:2.2,h:.42,l:4.8,cw:1.4,ch:.42,cl:1.6,cz:-.1,sp:1,big:1,stripe:1,neon:0x00ffe1}},
@@ -301,7 +313,7 @@
   const grassT=tex(128,128,(g,w,h)=>{g.fillStyle='#4f9a35';g.fillRect(0,0,w,h);noise(g,w,h,2200,['#5cab3e','#448a2e','#6bb645','#3d7d2a'])},300,300);
   const checkT=tex(64,16,(g)=>{for(let x=0;x<8;x++)for(let y=0;y<2;y++){g.fillStyle=(x+y)%2?'#fff':'#111';g.fillRect(x*8,y*8,8,8)}});
 
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({map:grassT,roughness:1}));
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),new THREE.MeshStandardMaterial({map:grassT,roughness:1}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
   /* ---------- Pista dinâmica ---------- */
@@ -319,15 +331,16 @@
     let curve=new THREE.CatmullRomCurve3(ctrl,true,'catmullrom',tr.tension??.82);
     const rawPts=curve.getSpacedPoints(N).slice(0,N);
     const smoothPts=[];
+    const blend=(tr.tension??.82)<.55?.25:.45;
     for(let i=0;i<N;i++){
       const pPrev=rawPts[(i+N-6)%N],pCur=rawPts[i],pNext=rawPts[(i+6)%N];
       smoothPts.push(new THREE.Vector3(
-        pCur.x*.45+(pPrev.x+pNext.x)*.275,
+        pCur.x*blend+(pPrev.x+pNext.x)*((1-blend)*.5),
         0,
-        pCur.z*.45+(pPrev.z+pNext.z)*.275
+        pCur.z*blend+(pPrev.z+pNext.z)*((1-blend)*.5)
       ));
     }
-    curve=new THREE.CatmullRomCurve3(smoothPts,true,'catmullrom',.85);
+    curve=new THREE.CatmullRomCurve3(smoothPts,true,'catmullrom',tr.tension??.85);
     P=curve.getSpacedPoints(N).slice(0,N);
     Nm=[];
     for(let i=0;i<N;i++){
@@ -356,6 +369,26 @@
     ribbon(W/2,W/2+CURB_W,curbT,.08,4.4);
     ribbon(-W/2-CURB_W,-W/2,curbT,.08,4.4);
 
+    // Continuação livre além da linha de chegada para esticar velocidade sem travar
+    {
+      const p0=P[0],p1=P[1],fwd=p1.clone().sub(p0).normalize(),n0=Nm[0];
+      const extLen=150;
+      const extPos=[
+        p0.x-n0.x*(W/2+CURB_W), .07, p0.z-n0.z*(W/2+CURB_W),
+        p0.x+n0.x*(W/2+CURB_W), .07, p0.z+n0.z*(W/2+CURB_W),
+        p0.x+fwd.x*extLen-n0.x*(W/2+CURB_W), .07, p0.z+fwd.z*extLen-n0.z*(W/2+CURB_W),
+        p0.x+fwd.x*extLen+n0.x*(W/2+CURB_W), .07, p0.z+fwd.z*extLen+n0.z*(W/2+CURB_W)
+      ];
+      const extGeo=new THREE.BufferGeometry();
+      extGeo.setAttribute('position',new THREE.Float32BufferAttribute(extPos,3));
+      extGeo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,0,extLen/12,1,extLen/12],2));
+      extGeo.setIndex([0,2,1,1,2,3]);
+      extGeo.computeVertexNormals();
+      const extMesh=new THREE.Mesh(extGeo,new THREE.MeshStandardMaterial({map:asphalt,roughness:.9,side:THREE.DoubleSide}));
+      extMesh.receiveShadow=true;
+      trackGroup.add(extMesh);
+    }
+
     {const gr=new THREE.Group();gr.position.copy(P[0]);gr.rotation.y=Math.atan2(-Nm[0].z,Nm[0].x);
       const lt=tex(256,64,g=>{for(let x=0;x<16;x++)for(let y=0;y<4;y++){g.fillStyle=(x+y)%2?'#fff':'#111';g.fillRect(x*16,y*16,16,16)}});
       const line=new THREE.Mesh(new THREE.PlaneGeometry(W,6),new THREE.MeshStandardMaterial({map:lt,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));
@@ -380,13 +413,13 @@
       const put=(m,x,y,z,s,sy=1)=>{if(m.userData.c>=m.count)return;m.setMatrixAt(m.userData.c++,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6,0)),new THREE.Vector3(s,s*sy,s)))};
       const PN=150,BL=120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN),pc=[[3.6,4.6,5.2,0x1f6b35],[2.9,4.2,7.6,0x24793c],[2.0,3.6,9.8,0x2b8844]].map(([r,h,y,c])=>[mk(new THREE.ConeGeometry(r,h,7),c,PN),y]);
       const bt=mk(new THREE.CylinderGeometry(.5,.7,4.5,6),0x6b4423,BL),bc=mk(new THREE.IcosahedronGeometry(3.6,1),0x3f9a3c,BL),bc2=mk(new THREE.IcosahedronGeometry(2.6,1),0x4fae44,BL);
-      let n=0,g0=0;while(n<PN&&g0<3000){g0++;const x=(Math.random()-.5)*860,z=(Math.random()-.5)*860;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.8;
+      let n=0,g0=0;while(n<PN&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.8;
       put(pt,x,1.5*s,z,s);pc.forEach(([m,y])=>put(m,x,y*s,z,s));n++}
-      n=0;g0=0;while(n<BL&&g0<3000){g0++;const x=(Math.random()-.5)*860,z=(Math.random()-.5)*860;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.7;
+      n=0;g0=0;while(n<BL&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.7;
       put(bt,x,2.2*s,z,s);put(bc,x,6.2*s,z,s,.85);put(bc2,x+1.5*s,7.6*s,z+1*s,s);n++}
       const bu=mk(new THREE.IcosahedronGeometry(1.3,0),0x3b8a34,160);
       for(let i=0;i<160;i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+9+Math.random()*10);put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
-      for(let i=0;i<30;i++){const a=i/30*6.283+Math.random()*.2,r=490+Math.random()*70,h=40+Math.random()*80;
+      for(let i=0;i<30;i++){const a=i/30*6.283+Math.random()*.2,r=520+Math.random()*80,h=40+Math.random()*80;
         const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:i%3?0x4b7a4a:0x6b7d68,flatShading:true,roughness:1}));
         m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);m.rotation.y=Math.random()*3;trackGroup.add(m)}}
 
@@ -434,6 +467,46 @@
       bx(1.7,1.7,1.7,0,2.0,-.7,glass);bx(1.95,.12,2.05,0,2.92,-.7,body);
       add(new THREE.CylinderGeometry(.07,.07,1.2,10),chrome,.35,2.35,1.45);add(new THREE.CylinderGeometry(.1,.07,.1,10),dark,.35,2.98,1.45);
       return g}
+
+    if(b.monsterTruck){
+      g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+      const lug=M(0x0b0c0e,1,0),cage=M(0xffd43b,.25,.75);
+      const wh=(x,z,r,wd,fr)=>{
+        const w=new THREE.Group();w.position.set(x,r,z);
+        const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,wd,28).rotateZ(Math.PI/2),M(0x111215,.95,0));
+        t.castShadow=true;t.userData.r=r;
+        for(let k=0;k<16;k++){
+          const a=k/16*6.283;
+          const l=new THREE.Mesh(new THREE.BoxGeometry(wd*1.03,.15,.28),lug);
+          l.position.set(0,Math.sin(a)*(r+.04),Math.cos(a)*(r+.04));
+          l.rotation.x=-a;t.add(l);
+        }
+        t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.52,r*.52,wd*1.04,22).rotateZ(Math.PI/2),cage));
+        t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.24,r*.24,wd*1.08,16).rotateZ(Math.PI/2),dark));
+        w.add(t);g.add(w);g.userData.spin.push(t);if(fr)g.userData.front.push(w);
+      };
+      [-1,1].forEach(s=>{
+        wh(s*1.32,1.52,.92,.78,1);
+        wh(s*1.32,-1.52,.92,.78,0);
+        // Suspensão / eixos reforçados
+        bx(1.25,.14,.14,s*.68,.88,1.52,cage);
+        bx(1.25,.14,.14,s*.68,.88,-1.52,cage);
+        bx(.22,.28,.1,s*.72,1.62,2.32,head);
+        bx(.28,.18,.08,s*.78,1.55,-2.35,tail);
+        flame(g,s*.55,1.42,-2.42,0xff7a00);
+      });
+      bx(1.55,.32,3.65,0,1.02,0,dark);
+      add(slab(b.w,b.h,b.l,.25,.15,.06),body,0,1.62,0);
+      add(slab(b.cw,b.ch,b.cl,.45,.3,.1),glass,0,2.38,b.cz);
+      bx(b.cw*.86,.1,b.cl*.55,0,2.82,b.cz,cage);
+      bx(2.55,.22,.42,0,1.35,2.42,cage);
+      bx(2.55,.22,.42,0,1.35,-2.42,cage);
+      if(b.neon){
+        const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+1.1,b.l+.8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.neon,transparent:true,opacity:.65,depthWrite:false}));
+        u.position.y=.14;g.add(u);
+      }
+      return g;
+    }
 
     if(b.f1){
       g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
