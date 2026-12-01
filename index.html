@@ -431,16 +431,31 @@
       bx(1.32,.07,3.1,0,.38,-.1,cf);
       const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.75,b.l+.65).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x00ffe1,transparent:true,opacity:.65,depthWrite:false}));
       u.position.y=.13;g.add(u);
-      // 4 rodas abertas de F1
+      // 4 rodas abertas de F1 + braços de suspensão (frente e traseira bem posicionadas)
       [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
-        const w=new THREE.Group(),z=sz*(sz>0?1.68:-1.65),x=sx*(sz>0?1.02:1.08);
-        w.position.set(x,.48,z);
-        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.48,28).rotateZ(Math.PI/2),M(0x0c0c0f,.95,0));
+        const z=sz>0?1.68:-1.65;
+        const x=sx*(sz>0?1.04:1.10);
+        // Braços da suspensão ligando o chassi até o centro da roda
+        const arm1=new THREE.Mesh(new THREE.BoxGeometry(.85,.05,.08),cf);
+        arm1.position.set(sx*(x*.52),.48,z+(sz>0?.12:-.12));
+        arm1.rotation.y=-sx*sz*.22;
+        g.add(arm1);
+        const arm2=new THREE.Mesh(new THREE.BoxGeometry(.85,.05,.08),cf);
+        arm2.position.set(sx*(x*.52),.42,z+(sz>0?-.12:.12));
+        arm2.rotation.y=sx*sz*.22;
+        g.add(arm2);
+
+        const w=new THREE.Group();
+        w.position.set(x,.5,z);
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.5,28).rotateZ(Math.PI/2),M(0x0c0c0f,.95,0));
         tire.castShadow=true;
-        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.5,20).rotateZ(Math.PI/2),cf));
-        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.52,18).rotateZ(Math.PI/2),accent));
-        tire.add(new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,24).rotateY(Math.PI/2),sz>0?cyan:mag));
-        w.add(tire);g.add(w);g.userData.spin.push(tire);if(sz>0)g.userData.front.push(w);
+        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.52,20).rotateZ(Math.PI/2),cf));
+        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.54,18).rotateZ(Math.PI/2),accent));
+        tire.add(new THREE.Mesh(new THREE.TorusGeometry(.33,.035,8,24).rotateY(Math.PI/2),sz>0?cyan:mag));
+        w.add(tire);
+        g.add(w);
+        g.userData.spin.push(tire);
+        if(sz>0)g.userData.front.push(w);
       });
       flame(g,-.18,.68,-2.58,0x00ffe1);flame(g,.18,.68,-2.58,0xff2fd0);
       return g;
