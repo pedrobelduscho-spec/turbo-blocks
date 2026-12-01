@@ -49,7 +49,6 @@
     .fr{display:flex;align-items:center;gap:8px;margin:8px 0;text-align:left;background:#252540;padding:8px 10px;border-radius:12px}.fr .fn{flex:1}.fr small{display:block;opacity:.75;letter-spacing:1px}.dot{width:12px;height:12px;border-radius:50%;flex:none}
     .badge{font-size:12px;padding:3px 8px;border-radius:8px;background:#fff2;font-weight:700}
     .badge.ok{background:#4cd96433;color:#9dffb0;border:1px solid #4cd96488}
-    .badge.wait{background:#ffd93d2b;color:#ffd93d;border:1px solid #ffd93d77}
     .saved-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
     .chip{background:#2a2a47;border:2px solid #fff4;color:#fff;font-size:13px;padding:5px 10px;border-radius:10px;box-shadow:none}
     #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#1b1b2f;border:3px solid #ffd93d;border-radius:14px;padding:10px 18px;font-weight:700;display:none;z-index:30;max-width:88vw}
@@ -468,14 +467,18 @@
   const saveF=()=>{try{localStorage.setItem('tbr_friends',JSON.stringify(friends))}catch(e){}};
 
   const conns={},onl={};let peer=null,peerUp=false,tries=0,pend=null,out=null,acc=null,hostId=null,netT=0,tt;
-  // Sala multi-amigo: roomHostId = ID de quem criou a sala (null se for você criando)
-  let roomActive=false, roomHostId=null, roomCode='', roomMembers=[]; // [{id,name,car}]
+  let roomActive=false, roomHostId=null, roomCode='', roomMembers=[];
   const nm=v=>String(v||'Piloto').slice(0,14);
   function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3600)}
   const send=(id,m)=>{try{if(conns[id]&&conns[id].open)conns[id].send(m)}catch(e){}};
   const showMe=()=>{$('men').textContent=prof?prof.name:'';$('mid').textContent=prof?'ID: '+prof.id:''};
   const setBots=()=>{$('bt').textContent=botsOn?'Com bots':'Sem bots (contra o relógio)'};
   function status(t,c){$('mst').textContent=t;$('mst').style.color=c}
+
+  function refreshPresenceUI(){
+    renderF();
+    if($('roomModal').style.display==='flex')renderRoom();
+  }
 
   function startPeer(){
     if(!prof||!prof.id)return;
@@ -488,7 +491,7 @@
       const params=new URLSearchParams(location.search);
       const a=cleanId(params.get('add'));
       const joinRoom=cleanId(params.get('room'));
-      if(a){addFriend(a)}
+      if(a){addFriend(a,{silentToast:true})}
       if(a||joinRoom){try{history.replaceState(null,'',location.pathname)}catch(e){}}
       friends.forEach(f=>connectTo(f.id));
       if(joinRoom&&joinRoom!==prof.id){
@@ -502,7 +505,7 @@
             openRoomModal();
             toast('Entrou na sala de '+joinRoom+'!');
           }
-        },900);
+        },1100);
       }
     });
     peer.on('connection',c=>wire(c));
@@ -515,12 +518,40 @@
       }
     });
   }
-  function connectTo(id){if(!peer||!peerUp||(conns[id]&&conns[id].open))return;wire(peer.connect('tbr-'+id,{reliable:true,serialization:'json'}))}
-  function wire(c){const id=c.peer.slice(4),op=()=>{
-    conns[id]=c;onl[id]=true;c.send({t:'hi',name:prof.name});
-    if(roomActive&&roomHostId===prof.id)c.send({t:'r_sync',code:roomCode,members:roomMembers});
-    renderF();if($('roomModal').style.display==='flex')renderRoom()
-  };
+
+  // Retentativa periódica de presença para amigos da lista sem travar a rede
+  setInterval(()=>{
+    if(!peer||!peerUp||!prof)return;
+    friends.forEach(f=>{
+      if(conns[f.id]&&conns[f.id].open){
+        send(f.id,{t:'ping',name:prof.name});
+      }else{
+        connectTo(f.id);
+      }
+    });
+  },4000);
+
+  function connectTo(id,opts={}){
+    if(!peer||!peerUp)return null;
+    if(conns[id]&&conns[id].open){
+      if(opts.onReady)opts.onReady(conns[id]);
+      return conns[id];
+    }
+    const c=peer.connect('tbr-'+id,{reliable:true,serialization:'json'});
+    wire(c,opts);
+    return c;
+  }
+
+  function wire(c,opts={}){
+    const id=c.peer.slice(4);
+    let settled=false;
+    const op=()=>{
+      conns[id]=c;onl[id]=true;
+      c.send({t:'hi',name:prof.name});
+      if(roomActive&&roomHostId===prof.id)c.send({t:'r_sync',code:roomCode,members:roomMembers});
+      refreshPresenceUI();
+      if(!settled&&opts.onReady){settled=true;opts.onReady(c)}
+    };
     if(c.open)op();else c.on('open',op);
     c.on('data',m=>onData(id,m));
     c.on('close',()=>{
@@ -528,18 +559,78 @@
       if(roomActive){
         roomMembers=roomMembers.filter(m=>m.id!==id);
         if(roomHostId===prof.id)broadcastRoomSync();
-        if($('roomModal').style.display==='flex')renderRoom();
       }
-      dropNet(id);renderF()
+      dropNet(id);
+      refreshPresenceUI();
     });
-    c.on('error',()=>{})}
-  function addFriend(id){id=cleanId(id);if(!/^[A-Z0-9]{4,10}$/.test(id)||!prof||id===prof.id)return false;
-    if(!friends.find(f=>f.id===id)){friends.push({id,name:id});saveF()}connectTo(id);renderF();return true}
+    c.on('error',err=>{
+      if(conns[id]===c){delete conns[id];onl[id]=false}
+      refreshPresenceUI();
+      if(!settled&&opts.onFail){settled=true;opts.onFail(err)}
+    });
+  }
+
+  function verifyAndAddFriend(rawId){
+    const id=cleanId(rawId);
+    if(!/^[A-Z0-9]{4,10}$/.test(id)||!prof||id===prof.id){
+      toast('ID inválido');
+      return;
+    }
+    if(friends.some(f=>f.id===id)){
+      connectTo(id);
+      toast('Esse amigo já está na sua lista');
+      return;
+    }
+    if(!peer||!peerUp){
+      toast('Aguarde ficar online para verificar o ID');
+      return;
+    }
+    toast('Verificando ID '+id+'…');
+    let done=false;
+    const failTimer=setTimeout(()=>{
+      if(done)return;
+      done=true;
+      try{if(conns[id]&&!conns[id].open)conns[id].close()}catch(e){}
+      toast('Esse usuário não existe ou está offline no momento');
+    },4500);
+
+    connectTo(id,{
+      onReady:()=>{
+        if(done)return;
+        done=true;
+        clearTimeout(failTimer);
+        if(!friends.some(f=>f.id===id)){
+          friends.push({id,name:id});
+          saveF();
+        }
+        $('fi').value='';
+        refreshPresenceUI();
+        toast('Amigo adicionado e online!');
+      },
+      onFail:()=>{
+        if(done)return;
+        done=true;
+        clearTimeout(failTimer);
+        toast('Esse usuário não existe ou não está disponível');
+      }
+    });
+  }
+
+  function addFriend(id,opts={}){
+    id=cleanId(id);
+    if(!/^[A-Z0-9]{4,10}$/.test(id)||!prof||id===prof.id)return false;
+    if(!friends.find(f=>f.id===id)){friends.push({id,name:id});saveF()}
+    connectTo(id);
+    refreshPresenceUI();
+    if(!opts.silentToast)toast('Amigo adicionado!');
+    return true;
+  }
+
   function renderF(){const el=$('fl');el.innerHTML='';if(!friends.length){el.textContent='Sem amigos ainda. Cole o ID de alguém acima ou mande seu link.'}
     friends.forEach(f=>{const d=document.createElement('div');d.className='fr';const dot=document.createElement('span');dot.className='dot';dot.style.background=onl[f.id]?'#4cd964':'#888';
       const n=document.createElement('span');n.className='fn';n.textContent=f.name;const sm=document.createElement('small');sm.textContent=f.id+(onl[f.id]?' · online':' · offline');n.append(sm);
       const b=document.createElement('button');b.className='sm';b.textContent='Desafiar';b.disabled=!onl[f.id];b.onclick=()=>challenge(f.id);
-      const x=document.createElement('button');x.className='sm';x.textContent='✕';x.onclick=()=>{friends=friends.filter(y=>y.id!==f.id);saveF();renderF()};
+      const x=document.createElement('button');x.className='sm';x.textContent='✕';x.onclick=()=>{friends=friends.filter(y=>y.id!==f.id);saveF();refreshPresenceUI()};
       d.append(dot,n,b,x);el.append(d)})}
 
   function broadcastRoomSync(){
@@ -636,11 +727,20 @@
     const o=out;setTimeout(()=>{if(out===o){out=null;toast('Seu amigo não respondeu')}},25000)}
 
   function onData(id,m){if(!m||!m.t)return;
-    if(m.t==='hi'){
+    if(m.t==='hi'||m.t==='ping'){
+      onl[id]=true;
       const f=friends.find(x=>x.id===id);
-      if(f&&m.name&&f.name!==nm(m.name)){f.name=nm(m.name);saveF();renderF()}
+      if(f&&m.name&&f.name!==nm(m.name)){f.name=nm(m.name);saveF()}
       const rm=roomMembers.find(x=>x.id===id);
-      if(rm&&m.name){rm.name=nm(m.name);if($('roomModal').style.display==='flex')renderRoom()}
+      if(rm&&m.name){rm.name=nm(m.name)}
+      if(m.t==='ping')send(id,{t:'pong',name:prof.name});
+      refreshPresenceUI();
+    }
+    else if(m.t==='pong'){
+      onl[id]=true;
+      const f=friends.find(x=>x.id===id);
+      if(f&&m.name&&f.name!==nm(m.name)){f.name=nm(m.name);saveF()}
+      refreshPresenceUI();
     }
     else if(m.t==='r_inv'){
       if(state!=='menu'||pend||out){send(id,{t:'busy'});return}
@@ -651,12 +751,12 @@
     else if(m.t==='r_join'){
       if(!roomActive||roomHostId!==prof.id)return;
       const gName=nm(m.name);
-      if(!friends.find(f=>f.id===id)){friends.push({id,name:gName});saveF();renderF()}
+      if(!friends.find(f=>f.id===id)){friends.push({id,name:gName});saveF()}
       const idx=roomMembers.findIndex(x=>x.id===id);
       const entry={id,name:gName,car:+m.car||0};
       if(idx>=0)roomMembers[idx]=entry;else roomMembers.push(entry);
       broadcastRoomSync();
-      if($('roomModal').style.display==='flex')renderRoom();
+      refreshPresenceUI();
       toast(`${gName} entrou na sua sala!`);
     }
     else if(m.t==='r_sync'){
@@ -736,7 +836,7 @@
 
   $('fbtn').onclick=()=>{$('friends').style.display='flex';friends.forEach(f=>connectTo(f.id));renderF()};
   $('fclose').onclick=()=>$('friends').style.display='none';
-  $('fadd').onclick=()=>{if(addFriend($('fi').value)){$('fi').value='';toast('Amigo adicionado!')}else toast('ID inválido')};
+  $('fadd').onclick=()=>verifyAndAddFriend($('fi').value);
   $('iy').onclick=()=>{
     if(!pend)return;const p=pend;pend=null;$('invite').style.display='none';
     const car=(CARS[sel].unlock||0)>wins?0:sel;sel=car;
@@ -861,7 +961,6 @@
         const prevLap=r.l;
         const ni=near(r,r.idx);if(r.idx>N*.8&&ni<N*.2)r.l++;else if(r.idx<N*.2&&ni>N*.8)r.l--;r.idx=ni;r.lat=lat;
 
-        // Tempo por volta do jogador no modo Contra o Tempo
         if(r===player&&r.l>prevLap&&r.l>=1&&r.l<=LAPS){
           const lapDur=Math.max(.01,raceT-lapStartT);
           lapStartT=raceT;
