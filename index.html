@@ -167,6 +167,7 @@
     {n:'Verde Rally',c:0x2ecc71,v:58,acc:36,h:2.2,b:{w:2,h:.7,l:4,cw:1.7,ch:.7,cl:2,cz:-.4,sp:1,big:1}},
     {n:'Relâmpago Vermelho',c:0xd01c1c,v:63,acc:33,h:2.1,b:{w:2,h:.7,l:4.2,cw:1.55,ch:.6,cl:1.8,cz:-.2,sp:1,bolt:1}},
     {n:'Trator Turbo',c:0x2e8b2e,v:42,acc:26,h:1.7,b:{w:2.2,h:1,l:4.2,cw:1.7,ch:1.7,cl:1.7,cz:-.7,tractor:1}},
+    {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
     {n:'Rosa Encanto',c:0xff4fa3,v:70,acc:36,h:2.3,unlock:3,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xffa6d9}},
     {n:'Cometa GT',c:0x00c8ff,v:80,acc:40,h:2.4,unlock:6,nit:1.2,b:{w:2.1,h:.5,l:4.5,cw:1.45,ch:.48,cl:1.7,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0}},
     {n:'Supremo Dourado',c:0xf2b400,v:92,acc:48,h:2.7,unlock:10,nit:1.4,b:{w:2.2,h:.42,l:4.8,cw:1.4,ch:.42,cl:1.6,cz:-.1,sp:1,big:1,stripe:1,neon:0x00ffe1}},
@@ -317,7 +318,7 @@
     bx(b.w*.55,.15,.06,0,.72,b.l/2-.02,dark);bx(b.w*.55,.03,.07,0,.82,b.l/2-.02,chrome);
     bx(b.w+.06,.1,.55,0,.52,b.l/2-.05,dark);bx(b.w+.06,.1,.45,0,.52,-b.l/2+.05,dark);
     bx(.5,.16,.03,0,.68,-b.l/2-.02,M(0xf2f2f2,.5,0));bx(b.w+.1,.1,b.l*.78,0,.5,0,dark);
-    if(b.stripe)[-.28,.28].forEach(x=>bx(.3,.02,b.l-.6,x,top+.01,-.08,M(0xffffff,.4,.1)));
+    if(b.stripe)[-.28,.28].forEach(x=>bx(.3,.02,b.l-.6,x,top+.01,-.08,M(0x14151a,.4,.2)));
     if(b.sp){const wy=top+(b.big?.95:.55),wz=-b.l/2+.35;bx(b.w*.95,.1,.7,0,wy,wz,b.big?body:dark);
       [-1,1].forEach(s=>bx(.1,wy-top,.1,s*b.w*.32,top+(wy-top)/2,wz,dark))}
     const glowM=new THREE.MeshStandardMaterial({color:0x00ffe1,emissive:0x00ffe1,emissiveIntensity:2.5});
