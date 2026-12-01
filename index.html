@@ -200,6 +200,12 @@
       desc:'Circuito amplo com retas longas e curvas abertas de alta velocidade.',
       tension:.82,
       pts:[[0,-190],[180,-200],[280,-100],[275,75],[170,200],[0,230],[-180,195],[-275,75],[-270,-100],[-170,-195]]
+    },
+    {
+      name:'Mirante do Sol',
+      desc:'Nova pista com traçado panorâmico, curvas amplas e boas retas.',
+      tension:.85,
+      pts:[[0,-175],[155,-210],[265,-120],[210,15],[275,135],[150,235],[10,175],[-125,240],[-255,150],[-220,10],[-265,-115],[-145,-205]]
     }
   ];
   const CARS=[
@@ -259,7 +265,7 @@
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({map:grassT,roughness:1}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-  /* ---------- Pista dinâmica (3 pistas, curvas sem pontas e zebras maiores) ---------- */
+  /* ---------- Pista dinâmica (4 pistas, curvas sem pontas e zebras maiores) ---------- */
   let trackIdx=0, P=[], Nm=[], step=1, bx0=0, bx1=0, bz0=0, bz1=0, ms=1;
   const trackGroup=new THREE.Group();scene.add(trackGroup);
 
@@ -604,6 +610,10 @@
   const nm=v=>String(v||'Piloto').slice(0,14);
   function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3600)}
   const send=(id,m)=>{try{if(conns[id]&&conns[id].open)conns[id].send(m)}catch(e){}};
+  const broadcastPeers=m=>{
+    const ids=racers.filter(r=>r.net&&r.key&&r.key[0]==='p').map(r=>r.key.slice(2));
+    ids.forEach(id=>send(id,m));
+  };
   const showMe=()=>{$('men').textContent=prof?prof.name:'';$('mid').textContent=prof?'ID: '+prof.id:''};
   const setBots=()=>{$('bt').textContent=botsOn?'Com bots':'Sem bots (contra o relógio)'};
   function status(t,c){$('mst').textContent=t;$('mst').style.color=c}
@@ -991,15 +1001,40 @@
       send(id,{t:'go',hs:sl[0],gs:sl[1],bots,track:out.track||0});sel=out.car;const o={id,name:m.name,ci:+m.car||0,slot:sl[1]},tr=out.track||0;out=null;hostId=null;startRace({me:sl[0],track:tr,bots,opp:[o]})}
     else if((m.t==='dec'||m.t==='busy')&&out&&out.id===id){out=null;toast(m.t==='dec'?'Seu amigo recusou o desafio':'Seu amigo está ocupado')}
     else if(m.t==='go'&&acc&&acc.id===id){const a=acc;acc=null;hostId=id;sel=a.car;startRace({me:+m.gs,track:+m.track||0,bots:a.bots||[],netBots:true,opp:[{id,name:a.name,ci:a.hostCar,slot:+m.hs}]})}
+    else if(m.t==='r_fin'){
+      const target=racers.find(x=>x.key===m.key);
+      if(target)assignFinishPos(target,+m.pos||0);
+    }
     else if(m.t==='st')netIn(id,m)}
 
   function assignFinishPos(r,remotePos=0){
-    if(r.fin)return;
+    if(r.fin)return +r.fin;
     const taken=new Set(racers.map(x=>x.fin||0).filter(Boolean));
     let p=(remotePos>0 && !taken.has(remotePos))?remotePos:1;
     while(taken.has(p))p++;
     r.fin=p;
     if(r.fin>finished)finished=r.fin;
+    return p;
+  }
+
+  function finishPlayer(){
+    if(!player||player.fin)return;
+    const pos=assignFinishPos(player);
+    broadcastPeers({t:'r_fin',key:'p:'+prof.id,pos});
+    state='done';
+    const t=raceT;
+    let ex=`<div style="font-size:26px;margin-top:6px">Tempo total: ${fmt(t)}</div>`,rec=false;
+    if(!bestT||t<bestT){rec=!!bestT;bestT=t;try{localStorage.setItem('tbr_best',t)}catch(e){}}
+    if(lapTimes.length){
+      const bestThisRun=Math.min(...lapTimes);
+      ex+=`<div class="lap-box"><b>Tempos das 3 voltas (Melhor da corrida: ${fmt(bestThisRun)}):</b><br>`+
+        lapTimes.map((lt,idx)=>`• Volta ${idx+1}: <b>${fmt(lt)}</b>`).join('<br>')+'</div>';
+    }
+    const win=ranked&&pos===1;
+    if(win){const old=wins;wins++;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+      ex+=`<div style="font-size:26px;margin-top:6px">Vitórias: ${wins}</div>`;CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:30px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})}
+    won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?'<div class="vit">3 VOLTAS COMPLETAS!</div>':`Você terminou em ${pos}º lugar!`)+ex;
+    $('end').style.display='flex';
   }
 
   function netIn(id,m){
@@ -1217,19 +1252,10 @@
             const t=P[(ni+1)%N],u=P[(ni+N-1)%N],ta=Math.atan2(t.x-u.x,t.z-u.z),ad=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
             let d=ad(ta,r.a);if(Math.abs(d)>Math.PI/2)d=ad(ta+Math.PI,r.a);
             r.s*=1-Math.min(.18,(.04+Math.abs(Math.sin(d))*.9)*dt);r.a+=d*.22;r.mesh.position.set(r.x,0,r.z);r.mesh.rotation.y=r.a;r.lat=lim}}
-        if(r.l>=LAPS&&!r.fin){assignFinishPos(r);if(r===player){state='done';const t=raceT;
-          let ex=`<div style="font-size:26px;margin-top:6px">Tempo total: ${fmt(t)}</div>`,rec=false;
-          if(!bestT||t<bestT){rec=!!bestT;bestT=t;try{localStorage.setItem('tbr_best',t)}catch(e){}}
-          if(lapTimes.length){
-            const bestThisRun=Math.min(...lapTimes);
-            ex+=`<div class="lap-box"><b>Tempos das 3 voltas (Melhor da corrida: ${fmt(bestThisRun)}):</b><br>`+
-              lapTimes.map((lt,idx)=>`• Volta ${idx+1}: <b>${fmt(lt)}</b>`).join('<br>')+'</div>';
-          }
-          const win=ranked&&r.fin===1;
-          if(win){const old=wins;wins++;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
-            ex+=`<div style="font-size:26px;margin-top:6px">Vitórias: ${wins}</div>`;CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:30px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})}
-          won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?'<div class="vit">3 VOLTAS COMPLETAS!</div>':`Você terminou em ${r.fin}º lugar!`)+ex;
-          $('end').style.display='flex'}}});
+        if(r.l>=LAPS&&!r.fin){
+          if(r===player)finishPlayer();
+          else assignFinishPos(r);
+        }});
       for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){const a=racers[i],b=racers[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
         if(d<2.6&&d>.01){const o=(2.6-d)/2,nx=dx/d,nz=dz/d,ka=a.net?0:b.net?2:1,kb=b.net?0:a.net?2:1;a.x-=nx*o*ka;a.z-=nz*o*ka;b.x+=nx*o*kb;b.z+=nz*o*kb;if(!a.net)a.s*=.985;if(!b.net)b.s*=.985}}
       const sorted=[...racers].sort((a,b)=>{
