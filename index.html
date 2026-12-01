@@ -58,8 +58,11 @@
     .tag-pill.bot{background:#64b5f633;color:#90caf9}
     .tag-pill.king{background:#ffd93d33;color:#ffd93d}
     .tag-pill.friend{background:#81c78433;color:#a5d6a7}
-    #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:270px;text-align:left}
-    #me b{font-size:20px;display:block}#mid{opacity:.85;letter-spacing:2px}
+    #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:290px;text-align:left}
+    .me-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    #men{font-size:20px;font-weight:700}
+    .win-pill{display:inline-flex;align-items:center;gap:4px;background:#ffd93d2b;border:1.5px solid #ffd93d;color:#ffd93d;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.2}
+    #mid{opacity:.85;letter-spacing:2px}
     .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
     button.sm{font-size:14px;padding:6px 10px;border-radius:10px;box-shadow:0 3px 0 #0005}
     button:disabled{opacity:.45;cursor:not-allowed}
@@ -85,7 +88,7 @@
 <body>
 <div id="menu">
   <div id="me">
-    <b id="men"></b>
+    <div class="me-top"><b id="men"></b><span class="win-pill" id="mwins">🏆 0</span></div>
     <span id="mid"></span>
     <div id="mst" style="margin-top:4px;font-size:14px"></div>
     <div class="row2">
@@ -878,6 +881,12 @@
   }catch(e){}
   const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
 
+  function renderProfileHeader(){
+    if($('men'))$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';
+    if($('mwins'))$('mwins').textContent=`🏆 ${wins}`;
+    if($('mid'))$('mid').textContent=prof?'ID: '+prof.id:'';
+  }
+
   function isAdmUser(){
     if(!prof||!prof.id||!prof.name)return false;
     return cleanId(prof.id)===ADM_ID && nm(prof.name)===ADM_NAME;
@@ -986,6 +995,7 @@
   }
 
   function showCar(){
+    renderProfileHeader();
     ensureValidSelection();
     if(prev)scene.remove(prev);
     prev=makeCar(CARS[sel]);prev.position.y=.6;scene.add(prev);
@@ -1275,7 +1285,7 @@
     const ids=racers.filter(r=>r.net&&r.key&&r.key[0]==='p').map(r=>r.key.slice(2));
     ids.forEach(id=>send(id,m));
   };
-  const showMe=()=>{$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';$('mid').textContent=prof?'ID: '+prof.id:''};
+  const showMe=()=>renderProfileHeader();
   const setBots=()=>{$('bt').textContent=botsOn?'Com bots':'Sem bots (contra o relógio)'};
   function status(t,c){$('mst').textContent=t;$('mst').style.color=c}
 
@@ -1726,6 +1736,7 @@
       ex+=`<div style="font-size:20px;margin-top:4px;color:${beat?'#9dffb0':'#ff8a8a'}">Tempo alvo (2 voltas): ${fmt(targetTime2Lap)} · ${beat?'RECORD BATIDO!':'NÃO BATEU O TEMPO'}</div>`;
       if(beat){
         const old=wins;wins+=2;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        renderProfileHeader();
         ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">+2 VITÓRIAS! Total de vitórias: ${wins}</div>`;
         CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
       }else{
@@ -1750,6 +1761,7 @@
     }
     const win=ranked&&pos===1;
     if(win){const old=wins;wins++;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+      renderProfileHeader();
       ex+=`<div style="font-size:22px;margin-top:4px">Vitórias: ${wins}</div>`;CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})}
     won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?`<div class="vit">${activeLaps} VOLTAS COMPLETAS!</div>`:`Você terminou em ${pos}º lugar!`)+ex;
     renderEndStandings(getSortedRacers());
