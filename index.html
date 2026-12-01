@@ -230,7 +230,6 @@
       pts:[[0,-175],[155,-210],[265,-120],[210,15],[275,135],[150,235],[10,175],[-125,240],[-255,150],[-220,10],[-265,-115],[-145,-205]]
     }
   ];
-  // Base 100 equivale a: v=108, acc=59.4, h=2.925, nit=1.98 -> 90% disso dá ~97.2, 53.5, 2.63, 1.78
   const CARS=[
     {n:'Raio GT',c:0xe63946,v:64,acc:30,h:2.0,b:{w:2,h:.55,l:4.3,cw:1.6,ch:.55,cl:1.9,cz:-.2,sp:1}},
     {n:'Muscle V8',c:0x2a6fdb,v:60,acc:34,h:1.7,b:{w:2.2,h:.7,l:4.7,cw:1.8,ch:.6,cl:2,cz:-.6,stripe:1}},
@@ -248,8 +247,8 @@
     {n:'Scuderia 30',c:0xff1e27,v:103,acc:54,h:2.95,nit:1.7,unlock:30,b:{w:2.22,h:.42,l:4.85,cw:1.52,ch:.44,cl:1.75,cz:-.18,sp:1,wingH:.32,neon:0xff3b30,classicRed:1}},
     {n:'Valkyrie Nova',c:0x6d1bff,v:105,acc:56,h:2.95,nit:1.8,unlock:50,b:{w:2.3,h:.38,l:5.0,cw:1.45,ch:.44,cl:1.8,cz:-.1,sp:1,big:1,stripe:1,neon:0xff2fd0,hyper:1}},
     {n:'Rosso Corsac',c:0xe1061b,v:108,acc:58,h:3.0,unlock:75,nit:1.85,b:{w:2.28,h:.4,l:4.95,cw:1.52,ch:.42,cl:1.75,cz:-.22,sp:1,big:1,stripe:1,neon:0xff3b30,hyper:1,rosso:1}},
-    {n:'Apex Zero F1',c:0x111524,v:114,acc:62,h:3.15,nit:2.0,b:{w:2.38,h:.34,l:5.35,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1}},
-    {n:'Apex Prime F1',c:0xf8fafc,v:120,acc:66,h:3.25,nit:2.2,b:{w:2.4,h:.34,l:5.4,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0xffd43b,f1:1,whiteGold:1}},
+    {n:'Apex Zero F1',c:0x111524,v:114,acc:62,h:3.15,unlock:90,nit:2.0,b:{w:2.38,h:.34,l:5.35,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1}},
+    {n:'Apex Prime F1',c:0xf8fafc,v:120,acc:66,h:3.25,unlock:110,nit:2.2,b:{w:2.4,h:.34,l:5.4,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0xffd43b,f1:1,whiteGold:1}},
     {
       n:'F1 Dami P&A',
       c:0x1b1236,
@@ -467,7 +466,6 @@
           q.strokeText(ch,128,67);
           q.fillStyle=fg;q.fillText(ch,128,67);
         });
-        // Lado direito (+X): letra P (Pedro) | Lado esquerdo (-X): letra A
         const texRightP=mkLetter('P','#ffffff','#16192b','#ff2e93');
         const texLeftA=mkLetter('A','#ffe6f3','#2a1026','#ffd43b');
         const mP=new THREE.MeshStandardMaterial({map:texRightP,roughness:.25,metalness:.2,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
@@ -538,7 +536,7 @@
         g.userData.spin.push(tire);
         if(sz>0)g.userData.front.push(w);
       });
-      flame(g,-.18,.68,-2.58,pa?0xff4fa3:(wg?0xffd43b:0x00ffe1));flame(g,.18,.68,-2.58,pa?0xffd43b:(wg?0xff9f1c:0xff2fd0));
+      flame(g,-.18,.68,-2.58,pa?0xff4fa3:(wg?0xffd43b:0x00ffe1));flame(g,.18,.68,-2.58,pa?0xff4fa3:(wg?0xff9f1c:0xff2fd0));
       return g;
     }
 
