@@ -76,6 +76,7 @@
     .king-picker-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .king-car-only-name{flex:1;font-size:24px;font-weight:700;color:#ffd93d;text-align:center}
     .shop-card{background:#252540;border:2px solid #fff3;border-radius:16px;padding:12px 14px;margin:10px 0;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .shop-card.mythic{border-color:#ffd93d88;background:linear-gradient(135deg,#252540,#2d1b4e)}
     .shop-info{flex:1}
     .shop-title{font-size:18px;font-weight:700;color:#ffd93d}
     .shop-sub{font-size:13px;opacity:.88;margin-top:2px}
@@ -372,13 +373,27 @@
       b:{w:2.38,h:.35,l:5.3,cw:1.22,ch:.38,cl:1.52,cz:-.24,neon:0x00ffe1,f1:1}
     },
     {
+      id:'shop_sovereign',
+      n:'Eclipse Sovereign',
+      tier:'Supremo · $ 10.000',
+      price:10000,
+      c:0x141a2b,
+      v:138,
+      acc:78,
+      h:3.55,
+      nit:2.7,
+      shopUnlock:true,
+      b:{w:2.32,h:.44,l:5.15,cw:1.58,ch:.68,cl:2.05,cz:-.15,neon:0x00f5ff,eclipseSovereign:true}
+    },
+    {
       n:'Rei do Asfalto',
       c:0x3b1266,
-      v:112,
-      acc:60,
-      h:2.95,
-      nit:1.95,
+      v:95,
+      acc:48,
+      h:2.55,
+      nit:1.35,
       kingUnlock:true,
+      kingSkill:.87,
       b:{w:2.45,h:.78,l:5.15,cw:1.62,ch:.58,cl:1.85,cz:-.22,neon:0xffd43b,kingHybrid:true}
     },
     {
@@ -629,7 +644,95 @@
     const add=(geo,mat,x,y,z,sh=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=sh;g.add(m);return m};
     const bx=(w,h,l,x,y,z,mat)=>add(new THREE.BoxGeometry(w,h,l),mat,x,y,z);
     const y0=.5+b.h/2,top=y0+b.h/2,hy=.5+b.h*.65,tfC=b.ch*.8,tbC=b.ch*.55;
-    {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.pinkAceF1GT?0xff4fa3:(cn?0x00f5ff:0x000000),map:SHT,transparent:true,opacity:b.pinkAceF1GT?.72:(cn?.75:.55),depthWrite:false}));sh.position.y=.11;g.add(sh)}
+    {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.pinkAceF1GT?0xff4fa3:(b.eclipseSovereign?0x00f5ff:(cn?0x00f5ff:0x000000)),map:SHT,transparent:true,opacity:(b.pinkAceF1GT||b.eclipseSovereign)?.74:(cn?.75:.55),depthWrite:false}));sh.position.y=.11;g.add(sh)}
+
+    if(b.eclipseSovereign){
+      g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+      const sovHull=new THREE.MeshPhysicalMaterial({
+        color:0x141928,roughness:.16,metalness:.9,clearcoat:1,clearcoatRoughness:.04,
+        iridescence:1,iridescenceIOR:1.9,iridescenceThicknessRange:[280,740],envMap:ENV,envMapIntensity:1.45
+      });
+      const sovCanopy=new THREE.MeshPhysicalMaterial({
+        color:0x082838,roughness:.03,metalness:.92,clearcoat:1,envMap:ENV,envMapIntensity:1.8,
+        emissive:0x00a8cc,emissiveIntensity:.38
+      });
+      const sovCyan=new THREE.MeshStandardMaterial({color:0x80ffff,emissive:0x00f5ff,emissiveIntensity:3.5});
+      const sovGold=new THREE.MeshPhysicalMaterial({color:0xffd43b,roughness:.16,metalness:.94,clearcoat:1,envMap:ENV,envMapIntensity:1.45});
+
+      /* Base larga e esculpida sem cara de F1 nem monster truck */
+      bx(1.88,.2,4.35,0,.44,0,cf);
+      add(slab(2.26,.46,4.95,.55,.35,.12),sovHull,0,.72,0);
+      /* Cavas integradas e discretas em volta das rodas */
+      [-1,1].forEach(s=>{
+        add(slab(.34,.26,1.35,.22,.22,.05),sovHull,s*1.06,.66,1.42);
+        add(slab(.34,.26,1.35,.22,.22,.05),sovHull,s*1.06,.66,-1.42);
+        /* Faixas laterais em ouro + ciano */
+        bx(.05,.05,3.4,s*1.14,.84,0,sovGold);
+        bx(.04,.04,3.1,s*1.15,.72,0,sovCyan);
+        /* Faróis em lâmina ciano */
+        bx(.52,.11,.08,s*.72,.82,2.44,sovCyan);
+        bx(.56,.04,.1,s*.72,.89,2.44,sovGold);
+        /* Lanterna traseira contínua em barra */
+        bx(.58,.12,.08,s*.72,.84,-2.45,sovCyan);
+        flame(g,s*.52,.72,-2.58,0x00f5ff);
+      });
+      bx(1.56,.04,.09,0,.84,-2.46,sovCyan);
+
+      /* Domo/bolha futurista de vidro com arco dourado */
+      const dome=new THREE.Mesh(new THREE.SphereGeometry(.88,24,18,0,Math.PI*2,0,Math.PI*.56),sovCanopy);
+      dome.scale.set(1.06,.64,1.38);
+      dome.position.set(0,.92,-.18);
+      dome.castShadow=true;
+      g.add(dome);
+      const arch=new THREE.Mesh(new THREE.TorusGeometry(.86,.04,10,28,Math.PI),sovGold);
+      arch.rotation.x=Math.PI/2;
+      arch.scale.set(1.04,1.34,1);
+      arch.position.set(0,.96,-.18);
+      g.add(arch);
+
+      /* Aerofólio traseiro pequenininho, baixo e bem agressivo */
+      [-1,1].forEach(s=>{
+        const strut=new THREE.Mesh(new THREE.BoxGeometry(.05,.24,.28),sovGold);
+        strut.position.set(s*.58,1.02,-2.12);
+        strut.rotation.x=-.22;
+        g.add(strut);
+      });
+      const miniWing=new THREE.Mesh(new THREE.BoxGeometry(1.48,.055,.32),sovHull);
+      miniWing.position.set(0,1.15,-2.18);
+      miniWing.rotation.x=.14;
+      miniWing.castShadow=true;
+      g.add(miniWing);
+      const miniWingTrim=new THREE.Mesh(new THREE.BoxGeometry(1.52,.025,.34),sovCyan);
+      miniWingTrim.position.set(0,1.185,-2.18);
+      miniWingTrim.rotation.x=.14;
+      g.add(miniWingTrim);
+
+      /* Sub-brilho ciano no chão */
+      const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.95,b.l+.75).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x00f5ff,transparent:true,opacity:.72,depthWrite:false}));
+      u.position.y=.13;g.add(u);
+
+      /* Rodas esportivas de aro fechado ciano/ouro */
+      [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
+        const w=new THREE.Group();
+        w.position.set(sx*1.04,.52,sz*1.42);
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.44,28).rotateZ(Math.PI/2),M(0x0c0d10,.95,0));
+        tire.castShadow=true;tire.userData.r=.52;
+        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.46,24).rotateZ(Math.PI/2),sovGold));
+        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.49,22).rotateZ(Math.PI/2),sovCyan));
+        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.52,16).rotateZ(Math.PI/2),sovHull));
+        for(let k=0;k<6;k++){
+          const sp=new THREE.Mesh(new THREE.BoxGeometry(.50,.045,.07),sovGold);
+          sp.rotation.x=k*Math.PI/6;
+          tire.add(sp);
+        }
+        w.add(tire);
+        g.add(w);
+        g.userData.spin.push(tire);
+        if(sz>0)g.userData.front.push(w);
+      });
+      flame(g,0,.74,-2.62,0xffd43b);
+      return g;
+    }
 
     if(b.pinkAceF1GT){
       g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
@@ -1260,13 +1363,14 @@
       const owned=ownedShopIds.includes(car.id);
       const canAfford=cash>=(car.price||0);
       const carIdx=CARS.indexOf(car);
+      const isMythic=(car.price||0)>=10000;
       const row=document.createElement('div');
-      row.className='shop-card';
+      row.className='shop-card'+(isMythic?' mythic':'');
 
       const info=document.createElement('div');
       info.className='shop-info';
       info.innerHTML=`<div class="shop-title">${car.n} <span class="badge">${car.tier||''}</span></div>
-        <div class="shop-sub">Vel ${car.v} · Acel ${car.acc} · Curvas ${Math.round(car.h*30)}</div>
+        <div class="shop-sub">Vel ${car.v} · Acel ${car.acc} · Curvas ${Math.round(car.h*30)} · Nitro ${(car.nit||1).toFixed(1)}</div>
         <div class="shop-price">${owned?'✔ Comprado e liberado':`Preço: ${fmtMoney(car.price)}`}</div>`;
 
       const btn=document.createElement('button');
@@ -1420,10 +1524,10 @@
     const accDisp=d.stat85?85:(d.stat90?90:d.acc);
     const hDisp=d.stat85?85:(d.stat90?90:d.h);
     const nitDisp=d.stat90?90:(d.nit||1);
-    const vMax=(d.stat85||d.stat90)?100:124;
-    const accMax=(d.stat85||d.stat90)?100:69;
-    const hMax=(d.stat85||d.stat90)?100:3.32;
-    const nitMax=d.stat90?100:2.35;
+    const vMax=(d.stat85||d.stat90)?100:138;
+    const accMax=(d.stat85||d.stat90)?100:78;
+    const hMax=(d.stat85||d.stat90)?100:3.55;
+    const nitMax=d.stat90?100:2.7;
     const isKingChallenge=isKingChallengerCar(d);
     const tag=!allowed?' 🔒':(isKingChallenge?' 👑':'');
     $('cn').textContent=d.n+tag;
@@ -1549,9 +1653,10 @@
   function spawn(def,color,slot,isPlayer,customName='',isKing=false){
     const mesh=makeCar(def,color);scene.add(mesh);
     const row=Math.floor(slot/2),side=slot%2?1:-1,i=(N-10-row*5+N)%N,p=P[i],n=Nm[i],t=P[(i+1)%N].clone().sub(p).normalize();
+    const baseSkill=isKing?(def.kingSkill??.87):(.86+Math.random()*.11);
     const r={mesh,def,name:customName||(isPlayer?(prof?prof.name:'Você'):'Bot'),
       x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,
-      off:(Math.random()-.5)*8,nitro:.35,nOn:false,lock:false,nb:false,skill:isKing?.96:(.86+Math.random()*.11),fin:0,finTime:0,col:'#'+new THREE.Color(color).getHexString()};
+      off:isKing?((Math.random()-.5)*3):((Math.random()-.5)*8),nitro:.35,nOn:false,lock:false,nb:false,skill:baseSkill,fin:0,finTime:0,col:'#'+new THREE.Color(color).getHexString()};
     r.idx=near(r,-1);r.lat=lat;racers.push(r);return r}
 
   function label(r){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="bold 36px 'Fredoka',sans-serif";g.textAlign='center';g.lineWidth=8;g.strokeStyle='#1b1b2f';g.strokeText(r.name,128,44);g.fillStyle=r.isKing?'#ffd93d':'#fff';g.fillText(r.name,128,44);
@@ -1584,7 +1689,7 @@
       const playerDef=CARS[sel]||CARS[0];
       player=spawn(playerDef,playerDef.c,1,true,prof?prof.name:'Você',false);
       const kingRacer=spawn(kingDef,kingDef.c,0,false,'Rei do Asfalto',true);
-      kingRacer.skill=.96;
+      kingRacer.skill=kingDef.kingSkill??.87;
       kingRacer.off=0;
       label(kingRacer);
     }else{
@@ -1643,8 +1748,11 @@
   function autopilot(r,dt){
     const ti=(r.idx+Math.floor(14+r.s*.28))%N,t=P[ti],n=Nm[ti],tx=t.x+n.x*r.off,tz=t.z+n.z*r.off;
     let da=Math.atan2(tx-r.x,tz-r.z)-r.a;da=Math.atan2(Math.sin(da),Math.cos(da));
-    if(!r.nOn&&r.nitro>.9&&Math.abs(da)<.12)r.nOn=true;if(r.nOn&&(r.nitro<=.02||Math.abs(da)>.3))r.nOn=false;
-    const want=r.def.v*r.skill*(1-Math.min(.45,Math.abs(da)*.95))*(r.nOn?1.3:1);
+    const nitroTrig=r.isKing?.96:.9;
+    if(!r.nOn&&r.nitro>nitroTrig&&Math.abs(da)<.1)r.nOn=true;if(r.nOn&&(r.nitro<=.08||Math.abs(da)>.25))r.nOn=false;
+    const cornerPenalty=r.isKing?1.15:.95;
+    const nitroBoost=r.isKing?1.2:1.3;
+    const want=r.def.v*r.skill*(1-Math.min(.48,Math.abs(da)*cornerPenalty))*(r.nOn?nitroBoost:1);
     drive(r,r.s<want?1:-.3,THREE.MathUtils.clamp(da*2.4,-1,1),dt)}
 
   /* ---------- Loop ---------- */
