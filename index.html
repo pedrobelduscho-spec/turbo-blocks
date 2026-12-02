@@ -32,6 +32,7 @@
     #liveBoard .lb-title{font-weight:700;color:#ffd93d;font-size:13px;margin-bottom:4px;letter-spacing:.5px}
     .lb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px;border-radius:7px;margin:2px 0;background:#ffffff10}
     .lb-row.me{background:#ffd93d33;border:1px solid #ffd93d88;font-weight:700}
+    .lb-row.elim{opacity:.45;text-decoration:line-through;background:#ff3b3022}
     .lb-left{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .lb-dot{width:8px;height:8px;border-radius:50%;flex:none}
     .lb-lap{opacity:.82;font-size:11px;flex:none}
@@ -58,6 +59,7 @@
     .tag-pill.bot{background:#64b5f633;color:#90caf9}
     .tag-pill.king{background:#ffd93d33;color:#ffd93d}
     .tag-pill.friend{background:#81c78433;color:#a5d6a7}
+    .tag-pill.elim{background:#ff525233;color:#ff8a8a}
     #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:305px;text-align:left}
     .me-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
     #men{font-size:20px;font-weight:700}
@@ -341,7 +343,7 @@
       b:{w:2.36,h:.38,l:5.25,cw:1.34,ch:.42,cl:1.62,cz:-.22,neon:0xff66c4,pinkAceF1GT:true}
     },
     {
-      n:'Carro do Gelo #15',
+      n:'Snow Turbo',
       c:0x0ea5e9,
       v:106,
       acc:57,
@@ -1072,7 +1074,7 @@
     [-1,1].forEach(s=>{
       bx(.05,b.ch*.9,.12,s*b.cw*.46,top+b.ch*.5,b.cz,(cn||isIce)?iceGlowMat:body);
       bx(.28,.12,.14,s*(b.cw/2+.14),top+.12,b.cz+b.cl*.18,(cn||isIce)?iceGlowMat:body);
-      [.3,-.3].forEach(f=>bx(.02,b.h*.85,.03,s*(b.w/2+.01),y0,b.cz+b.cl*f,(cn||isIce)?iceGlowMat:dark));
+      if(!isIce)[.3,-.3].forEach(f=>bx(.02,b.h*.85,.03,s*(b.w/2+.01),y0,b.cz+b.cl*f,(cn||isIce)?iceGlowMat:dark));
       bx(.5,.18,.08,s*b.w*.32,hy,b.l/2-.22,head);
       bx(.55,.14,.08,s*b.w*.34,hy,-(b.l/2-.12),tail);
       add(new THREE.CylinderGeometry(.07,.07,.3,10).rotateX(Math.PI/2),(cn||isIce)?iceGlowMat:chrome,s*b.w*.28,.45+liftY,-b.l/2-.1)});
@@ -1083,17 +1085,16 @@
     if(b.stripe)[-.28,.28].forEach(x=>bx(.3,.02,b.l-.6,x,top+.01,-.08,isIce?iceGlowMat:(cn?cyanGlowMat:(b.rosso?accent:M(0x14151a,.4,.2)))));
     if(isIce){
       const num15Tex=tex(256,128,q=>{
-        q.fillStyle='#e0f7ff';q.fillRect(0,0,256,128);
-        q.strokeStyle='#0369a1';q.lineWidth=10;q.strokeRect(6,6,244,116);
+        q.clearRect(0,0,256,128);
         q.textAlign='center';q.textBaseline='middle';
-        q.font="italic 900 84px 'Arial Black',Impact,sans-serif";
-        q.lineJoin='round';q.lineWidth=12;q.strokeStyle='#0c4a6e';
+        q.font="italic 900 94px 'Arial Black',Impact,sans-serif";
+        q.lineJoin='round';q.lineWidth=14;q.strokeStyle='#082f49';
         q.strokeText('15',128,68);
-        q.fillStyle='#0284c7';q.fillText('15',128,68);
+        q.fillStyle='#e0f7ff';q.fillText('15',128,68);
       });
-      const num15Mat=new THREE.MeshStandardMaterial({map:num15Tex,roughness:.25,metalness:.2,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+      const num15Mat=new THREE.MeshStandardMaterial({map:num15Tex,transparent:true,roughness:.35,metalness:.1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
       [-1,1].forEach(s=>{
-        const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.54),num15Mat);
+        const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.24,.58),num15Mat);
         plate.position.set(s*(b.w/2+.022),y0+.02,.08);
         plate.rotation.y=s*(Math.PI/2);
         g.add(plate);
@@ -1187,10 +1188,11 @@
     [-1,1].forEach(s=>flame(g,s*b.w*.28,.45+liftY,-b.l/2-.2,isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xff4d2e:b.hyper?0x38a8ff:undefined))));
     return g}
 
-  /* ---------- Estado & Desafio do Tempo / Corrida contra o Rei / Loja ---------- */
-  let won=false,fwT=0,ranked=false,timeTrial=false,kingMode=false,state='menu',sel=0,racers=[],player=null,countT=0,raceT=0,finished=0,lat=0;
+  /* ---------- Estado & Modos (Normal / Desafio 2 Voltas / Eliminação / Rei) ---------- */
+  let won=false,fwT=0,ranked=false,timeTrial=false,kingMode=false,eliminationMode=false,state='menu',sel=0,racers=[],player=null,countT=0,raceT=0,finished=0,lat=0;
   let lapStartT=0,lapTimes=[],bestLapT=0,bannerTimer=0;
   let challenge2LapMode=false, targetTime2Lap=0, challengeWon2=false;
+  let elimProcessedLap=0;
   let kingPickIdx=0, pendingKingDef=null;
   let prof=null,savedList=[],accountsStore={},friends=[],botsOn=true;
   const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
@@ -1210,6 +1212,8 @@
     bestLapT=+localStorage.getItem('tbr_best_lap')||0;
     trackIdx=+(localStorage.getItem('tbr_track')||0);
     challenge2LapMode=localStorage.getItem('tbr_2lap_mode')==='1';
+    eliminationMode=localStorage.getItem('tbr_elim_mode')==='1';
+    if(challenge2LapMode&&eliminationMode)eliminationMode=false;
     huntUnlocked=localStorage.getItem('tbr_hunt_cyan_x')==='1';
     kingUnlocked=localStorage.getItem('tbr_king_unlocked')==='1';
   }catch(e){}
@@ -1488,8 +1492,16 @@
 
   function setModeBtn(){
     if($('md')){
-      $('md').textContent=challenge2LapMode?`Desafio 2 Voltas (+2V / +$${CHALLENGE_2LAP_CASH})`:'Modo Normal (3V)';
-      $('md').style.background=challenge2LapMode?'#ffd93d':'#fff';
+      if(eliminationMode){
+        $('md').textContent='Modo: Eliminação';
+        $('md').style.background='#5efaff';
+      }else if(challenge2LapMode){
+        $('md').textContent=`Desafio 2V (+2V / +$${CHALLENGE_2LAP_CASH})`;
+        $('md').style.background='#ffd93d';
+      }else{
+        $('md').textContent='Modo Normal (3V)';
+        $('md').style.background='#fff';
+      }
     }
   }
   setModeBtn();
@@ -1526,6 +1538,15 @@
   function updateTimeTrialHud(){
     const el=$('ttHud');
     if(state==='menu'){el.style.display='none';return}
+    if(eliminationMode){
+      el.style.display='block';
+      const alive=racers.filter(x=>!x.elim);
+      const isFinal=alive.length<=2||player?.l>=activeLaps-1;
+      el.innerHTML=`<div><b>MODO ELIMINAÇÃO</b></div>
+        <div>Vivos na pista: <b>${alive.length}/${racers.length}</b> · Voltas: <b>${activeLaps}</b></div>
+        <div style="color:${isFinal?'#ffd93d':'#5efaff'}">${isFinal?'FINAL! Quem passar primeiro vence!':'Último ao fechar a volta é eliminado!'}</div>`;
+      return;
+    }
     if(kingMode){
       el.style.display='block';
       const kingCar=racers.find(r=>r.isKing);
@@ -1589,11 +1610,14 @@
           :((d.unlock||0)>wins
             ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
             :`<span style="color:#9dffb0">Vitórias: ${wins} · ${fmtMoney(cash)}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
+    const modeInfo=eliminationMode
+      ?`<div style="margin-top:4px;font-size:13px;color:#5efaff">Eliminação: voltas = nº de jogadores · último de cada volta sai · sobrando 2 vira final!</div>`
+      :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b> e <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`;
     const extraInfo=d.kingUnlock
       ?(kingUnlocked
         ?`<div style="margin-top:4px;font-size:13px;color:#9dffb0">Você já derrotou o Rei do Asfalto e pode correr com ele!</div>`
         :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Clique em <b>Encarar o Rei!</b> para escolher qual carro você quer usar.</div>`)
-      :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b> e <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`;
+      :modeInfo;
     $('st').innerHTML=bar('Velocidade',vDisp,vMax)+bar('Aceleração',accDisp,accMax)+bar('Curvas',hDisp,hMax)+bar('Nitro',nitDisp,nitMax)+
             `<div style="margin-top:8px;font-size:15px">${statusLine}</div>`+extraInfo;
     $('go').textContent=isKingChallenge?'Encarar o Rei!':'Correr!';
@@ -1648,6 +1672,9 @@
       if(a.fin&&b.fin)return a.fin-b.fin;
       if(a.fin)return -1;
       if(b.fin)return 1;
+      if(a.elim&&b.elim)return (b.elimOrder||0)-(a.elimOrder||0);
+      if(a.elim)return 1;
+      if(b.elim)return -1;
       return trackScore(b)-trackScore(a);
     });
   }
@@ -1657,8 +1684,8 @@
     if(!box||state==='menu')return;
     box.innerHTML=sorted.map((r,i)=>{
       const isMe=(r===player);
-      const lapDisp=r.fin?'FIM':`V${Math.min(activeLaps,Math.max(1,r.l+1))}`;
-      return `<div class="lb-row ${isMe?'me':''}">
+      const lapDisp=r.elim?'OUT':(r.fin?'FIM':`V${Math.min(activeLaps,Math.max(1,r.l+1))}`);
+      return `<div class="lb-row ${isMe?'me':''} ${r.elim?'elim':''}">
         <span class="lb-left"><b>${i+1}º</b><span class="lb-dot" style="background:${r.col}"></span><span>${r.name}</span></span>
         <span class="lb-lap">${lapDisp}</span>
       </div>`;
@@ -1671,10 +1698,14 @@
     const rowsHtml=sorted.map((r,idx)=>{
       const posNum=r.fin||(idx+1);
       const isMe=(r===player);
-      const roleTag=isMe
-        ?`<span class="tag-pill">Você</span>`
-        :(r.isKing?`<span class="tag-pill king">Rei</span>`:(r.net?`<span class="tag-pill friend">Amigo</span>`:`<span class="tag-pill bot">Bot</span>`));
-      const timeText=r.finTime?fmt(r.finTime):(r.fin?`Chegou (${posNum}º)`:`Volta ${Math.min(activeLaps,Math.max(1,r.l+1))}/${activeLaps}`);
+      const roleTag=r.elim
+        ?`<span class="tag-pill elim">Eliminado V${r.elimLap||'?'}</span>`
+        :(isMe
+          ?`<span class="tag-pill">Você</span>`
+          :(r.isKing?`<span class="tag-pill king">Rei</span>`:(r.net?`<span class="tag-pill friend">Amigo</span>`:`<span class="tag-pill bot">Bot</span>`)));
+      const timeText=r.elim
+        ?`Eliminado na Volta ${r.elimLap||'?'}`
+        :(r.finTime?fmt(r.finTime):(r.fin?`Chegou (${posNum}º)`:`Volta ${Math.min(activeLaps,Math.max(1,r.l+1))}/${activeLaps}`));
       return `<tr class="${isMe?'me-row':''}">
         <td><b>${posNum}º</b></td>
         <td>${r.name}${roleTag}</td>
@@ -1698,12 +1729,61 @@
     const mass=def.b?.monsterTruck?2.1:(def.b?.tractor?1.8:1.15);
     const rad=Math.max(1.35,(def.b?.w||2)*.64);
     const r={mesh,def,name:customName||(isPlayer?(prof?prof.name:'Você'):'Bot'),
-      x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,
+      x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,elim:false,elimLap:0,elimOrder:0,
       off:isKing?((Math.random()-.5)*3):((Math.random()-.5)*8),nitro:.35,nOn:false,lock:false,nb:false,skill:baseSkill,fin:0,finTime:0,col:'#'+new THREE.Color(color).getHexString()};
     r.idx=near(r,-1);r.lat=lat;racers.push(r);return r}
 
   function label(r){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="bold 36px 'Fredoka',sans-serif";g.textAlign='center';g.lineWidth=8;g.strokeStyle='#1b1b2f';g.strokeText(r.name,128,44);g.fillStyle=r.isKing?'#ffd93d':'#fff';g.fillText(r.name,128,44);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));sp.scale.set(6,1.5,1);sp.position.y=3.4;sp.renderOrder=5;r.mesh.add(sp)}
+
+  function eliminateRacer(r,lapNum){
+    if(!r||r.elim||r.fin)return;
+    r.elim=true;
+    r.elimLap=lapNum;
+    r.elimOrder=racers.filter(x=>x.elim).length;
+    r.s=0;r.vx=0;r.vz=0;r.nb=false;
+    r.mesh.visible=false;
+  }
+
+  function finishEliminatedPlayer(){
+    if(!player||player.fin)return;
+    player.fin=racers.filter(x=>!x.elim&&x!==player).length+1;
+    player.finTime=raceT;
+    state='done';
+    const elimLapDisp=player.elimLap||1;
+    $('endt').innerHTML=`<div class="vit">ELIMINADO!</div>
+      <div style="font-size:22px;margin-top:4px;color:#ff8a8a">Você ficou em último na Volta ${elimLapDisp} e saiu da disputa.</div>`;
+    renderEndStandings(getSortedRacers());
+    $('end').style.display='flex';
+  }
+
+  function checkEliminationRound(completedLap){
+    if(!eliminationMode||completedLap<1||completedLap<=elimProcessedLap)return;
+    const alive=racers.filter(x=>!x.elim&&!x.fin);
+    if(alive.length<=2){
+      elimProcessedLap=completedLap;
+      return;
+    }
+    const orderedAlive=[...alive].sort((a,b)=>trackScore(b)-trackScore(a));
+    const victim=orderedAlive[orderedAlive.length-1];
+    if(!victim)return;
+    elimProcessedLap=completedLap;
+    eliminateRacer(victim,completedLap);
+    const remainingAfter=racers.filter(x=>!x.elim&&!x.fin).length;
+
+    if(victim===player){
+      finishEliminatedPlayer();
+      return;
+    }
+
+    if(remainingAfter<=2){
+      showLapBanner(`${victim.name} eliminado!`,'Sobraram 2! Última volta é a FINAL — quem passar primeiro vence!','#ffd93d');
+      toast(`${victim.name} eliminado! Final entre os 2 últimos!`);
+    }else{
+      showLapBanner(`${victim.name} eliminado!`,`Fim da Volta ${completedLap} · Restam ${remainingAfter} na pista`,'#ff8a8a');
+      toast(`${victim.name} foi eliminado na Volta ${completedLap}!`);
+    }
+  }
 
   function startRace(cfg){
     ensureValidSelection();
@@ -1716,20 +1796,17 @@
       buildTrack(+cfg.track);
       try{localStorage.setItem('tbr_track',String(trackIdx))}catch(e){}
     }
-    audioInit();if(prev)scene.remove(prev);ped.visible=false;racers.forEach(r=>scene.remove(r.mesh));racers=[];finished=0;won=false;raceT=0;lapStartT=0;lapTimes=[];challengeWon2=false;
+    audioInit();if(prev)scene.remove(prev);ped.visible=false;racers.forEach(r=>scene.remove(r.mesh));racers=[];finished=0;won=false;raceT=0;lapStartT=0;lapTimes=[];challengeWon2=false;elimProcessedLap=0;
     $('lapBanner').style.display='none';$('endBoard').innerHTML='';
     const opp=cfg.opp||[];
     kingMode=!!cfg.kingMode;
-    const isChallenge=!kingMode&&!!cfg.challenge2Lap&&opp.length===0&&cfg.bots.length===0;
-    activeLaps=kingMode?KING_LAPS:(isChallenge?CHALLENGE_LAPS:DEFAULT_LAPS);
-    targetTime2Lap=isChallenge?calcTargetTime2Lap(CARS[sel]):0;
-    ranked=!kingMode&&!isChallenge&&(cfg.bots.length>0||opp.length>0);
-    timeTrial=!kingMode&&!ranked&&!isChallenge;
-    ['friends','invite','profile','roomModal','kingModal','shopModal'].forEach(i=>{if($(i))$(i).style.display='none'});
+    const isElim=!kingMode&&!!eliminationMode;
+    const isChallenge=!kingMode&&!isElim&&!!cfg.challenge2Lap&&opp.length===0&&cfg.bots.length===0;
 
     if(kingMode){
       const kingDef=cfg.kingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
       const playerDef=CARS[sel]||CARS[0];
+      activeLaps=KING_LAPS;
       player=spawn(playerDef,playerDef.c,1,true,prof?prof.name:'Você',false);
       const kingRacer=spawn(kingDef,kingDef.c,0,false,'Rei do Asfalto',true);
       kingRacer.skill=kingDef.kingSkill??.87;
@@ -1739,7 +1816,13 @@
       player=spawn(CARS[sel],CARS[sel].c,cfg.me,true,prof?prof.name:'Você',false);
       opp.forEach(o=>{const d=CARS[o.ci]||CARS[0],r=spawn(d,d.c,o.slot,false,nm(o.name),false);r.net=1;r.key='p:'+o.id;r.tx=r.x;r.tz=r.z;r.ta=r.a;label(r)});
       cfg.bots.forEach((b,i)=>{const r=spawn(POOL[b.ci]||POOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`,false);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
+      activeLaps=isElim?Math.max(1,racers.length):(isChallenge?CHALLENGE_LAPS:DEFAULT_LAPS);
     }
+
+    targetTime2Lap=isChallenge?calcTargetTime2Lap(CARS[sel]):0;
+    ranked=!kingMode&&!isChallenge&&(cfg.bots.length>0||opp.length>0||isElim);
+    timeTrial=!kingMode&&!ranked&&!isChallenge;
+    ['friends','invite','profile','roomModal','kingModal','shopModal'].forEach(i=>{if($(i))$(i).style.display='none'});
 
     positionHuntRelic();
     huntActive=!huntUnlocked&&!kingMode;
@@ -1754,6 +1837,11 @@
       return;
     }
     if(!canUseCar(chosen))return;
+    if(eliminationMode){
+      const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
+      startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))});
+      return;
+    }
     if(challenge2LapMode){
       startRace({me:0,track:trackIdx,opp:[],bots:[],challenge2Lap:true});
       return;
@@ -1763,6 +1851,7 @@
 
   /* ---------- Física ---------- */
   function drive(r,thr,str,dt){
+    if(r.elim){r.s=0;r.nb=false;return}
     const d=r.def,onGrass=r.lat>W/2+CURB_W;
     if(r.lock&&r.nitro>=.25)r.lock=false;
     const nb=r.nOn&&r.nitro>0&&!r.lock;r.nb=nb;
@@ -1796,6 +1885,7 @@
     m.userData.spin.forEach(t=>t.rotation.x+=r.s*dt/(t.userData.r||.46));
     m.userData.front.forEach(w=>w.rotation.y=THREE.MathUtils.lerp(w.rotation.y,str*.45,.25))}
   function autopilot(r,dt){
+    if(r.elim){drive(r,0,0,dt);return}
     const ti=(r.idx+Math.floor(14+r.s*.28))%N,t=P[ti],n=Nm[ti],tx=t.x+n.x*r.off,tz=t.z+n.z*r.off;
     let da=Math.atan2(tx-r.x,tz-r.z)-r.a;da=Math.atan2(Math.sin(da),Math.cos(da));
     const nitroTrig=r.isKing?.96:.9;
@@ -1807,7 +1897,9 @@
 
   function resolveCarCollisions(){
     for(let i=0;i<racers.length;i++){
+      if(racers[i].elim)continue;
       for(let j=i+1;j<racers.length;j++){
+        if(racers[j].elim)continue;
         const a=racers[i],b=racers[j];
         const dx=b.x-a.x,dz=b.z-a.z;
         const dist=Math.hypot(dx,dz);
@@ -1872,7 +1964,7 @@
       const[hx,hz]=mp(huntRelic.position.x,huntRelic.position.z);
       mm.fillStyle='#00f5ff';mm.beginPath();mm.arc(hx,hz,4.5,0,7);mm.fill();
     }
-    racers.forEach(r=>{const[a,b]=mp(r.x,r.z);mm.fillStyle=r.col;mm.beginPath();mm.arc(a,b,r===player?6:4,0,7);mm.fill();if(r===player){mm.strokeStyle='#000';mm.lineWidth=2;mm.stroke()}})}
+    racers.forEach(r=>{if(r.elim)return;const[a,b]=mp(r.x,r.z);mm.fillStyle=r.col;mm.beginPath();mm.arc(a,b,r===player?6:4,0,7);mm.fill();if(r===player){mm.strokeStyle='#000';mm.lineWidth=2;mm.stroke()}})}
 
   /* ---------- Online: conexão entre redes diferentes via PeerJS + STUN ---------- */
   try{prof=JSON.parse(localStorage.getItem('tbr_prof'))}catch(e){}
@@ -2464,19 +2556,32 @@
     };
     up('p:'+id,m.p);(m.b||[]).forEach((a,i)=>up('b:'+i,a));
   }
-  function netStep(r,dt){const k=1-Math.exp(-14*dt);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;r.a+=Math.atan2(Math.sin(r.ta-r.a),Math.cos(r.ta-r.a))*k;
+  function netStep(r,dt){if(r.elim){r.mesh.visible=false;return}const k=1-Math.exp(-14*dt);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;r.a+=Math.atan2(Math.sin(r.ta-r.a),Math.cos(r.ta-r.a))*k;
     const m=r.mesh;m.position.set(r.x,0,r.z);m.rotation.y=r.a;m.userData.spin.forEach(t=>t.rotation.x+=r.s*dt/(t.userData.r||.46));(m.userData.flames||[]).forEach(f=>{f.visible=!!r.nb;if(r.nb)f.scale.set(1,1,.8+Math.random()*.6)})}
   function netTick(dt){if(!player||state==='menu')return;netT+=dt;if(netT<.05)return;netT=0;
     const ids=racers.filter(r=>r.net&&r.key[0]==='p').map(r=>r.key.slice(2));if(!ids.length)return;
     const pk=r=>[+r.x.toFixed(2),+r.z.toFixed(2),+r.a.toFixed(3),+r.s.toFixed(1),r.l,r.idx,r.nb?1:0,r.fin?1:0,r.fin||0,+(r.finTime||0).toFixed(2)],m={t:'st',p:pk(player)},bots=racers.filter(r=>!r.net&&r.key&&r.key[0]==='b');
     if(bots.length){m.b=[];bots.forEach(r=>m.b[+r.key.slice(2)]=pk(r))}ids.forEach(id=>send(id,m))}
   function dropNet(id){if(state==='menu')return;racers=racers.filter(r=>{const g=r.net&&(r.key==='p:'+id||(r.key[0]==='b'&&hostId===id));if(g)scene.remove(r.mesh);return !g})}
-  function backToMenu(){racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;huntActive=false;if(huntRelic)huntRelic.visible=false;state='menu';ped.visible=true;
+  function backToMenu(){racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;elimProcessedLap=0;huntActive=false;if(huntRelic)huntRelic.visible=false;state='menu';ped.visible=true;
     $('ttHud').style.display='none';$('lapBanner').style.display='none';$('endBoard').innerHTML='';
     if(AC){eg.gain.value=0;ng.gain.value=0}showCar();updateTrackUI();$('menu').style.display='flex';$('hud').style.display='none';$('end').style.display='none';$('big').textContent=''}
   $('again').onclick=backToMenu;
   $('bt').onclick=()=>{botsOn=!botsOn;try{localStorage.setItem('tbr_bots',botsOn?'1':'0')}catch(e){}setBots()};setBots();
-  $('md').onclick=()=>{challenge2LapMode=!challenge2LapMode;try{localStorage.setItem('tbr_2lap_mode',challenge2LapMode?'1':'0')}catch(e){}setModeBtn();showCar()};
+  $('md').onclick=()=>{
+    if(!eliminationMode&&!challenge2LapMode){
+      eliminationMode=true;challenge2LapMode=false;
+    }else if(eliminationMode){
+      eliminationMode=false;challenge2LapMode=true;
+    }else{
+      eliminationMode=false;challenge2LapMode=false;
+    }
+    try{
+      localStorage.setItem('tbr_elim_mode',eliminationMode?'1':'0');
+      localStorage.setItem('tbr_2lap_mode',challenge2LapMode?'1':'0');
+    }catch(e){}
+    setModeBtn();showCar();
+  };
   $('roomBotsBtn').onclick=()=>{botsOn=!botsOn;try{localStorage.setItem('tbr_bots',botsOn?'1':'0')}catch(e){}setBots();renderRoom()};
 
   function copyText(t,okMsg){
@@ -2653,6 +2758,7 @@
       if(state==='count'){countT-=dt;const c=Math.ceil(countT-.4);$('big').textContent=c>0?c:'VAI!';if(countT<=0){state='race';$('big').textContent=''}}
       if(state==='race'||state==='done')raceT+=state==='race'?dt:0;
       racers.forEach(r=>{
+        if(r.elim){r.mesh.visible=false;return}
         if(r.net){netStep(r,dt);return}
         if(state==='count'){drive(r,0,0,dt)}
         else if(r===player&&!r.fin){r.nOn=!!(keys.KeyT||keys.ShiftLeft);const L=keys.ArrowLeft||keys.KeyA,Rt=keys.ArrowRight||keys.KeyD;
@@ -2677,11 +2783,14 @@
           }
         }
 
-        if(r===player&&r.l>prevLap&&r.l>=1&&r.l<=activeLaps){
+        if(r===player&&r.l>prevLap&&r.l>=1){
           const lapDur=Math.max(.01,raceT-lapStartT);
           lapStartT=raceT;
           lapTimes.push(lapDur);
-          if(kingMode){
+          if(eliminationMode){
+            checkEliminationRound(r.l);
+            if(state==='done')return;
+          }else if(kingMode){
             if(r.l<activeLaps){
               showLapBanner(`Volta 1/${activeLaps} concluída!`,'Continue na cola e passe o Rei do Asfalto!','#ffd93d');
             }
@@ -2708,18 +2817,21 @@
           }
         }
 
-        if(r.l>=activeLaps&&!r.fin){
+        if(r.l>=activeLaps&&!r.fin&&!r.elim){
           if(r===player)finishPlayer();
           else assignFinishPos(r,0,raceT);
         }});
       resolveCarCollisions();
       const sorted=getSortedRacers();
       updateLiveBoard(sorted);
-      $('pos').innerHTML=kingMode
-        ?`VS REI<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · ${sorted.indexOf(player)+1}º</small>`
-        :(challenge2LapMode
-          ?`2 VOLTAS<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · +2 vitórias</small>`
-          :`${sorted.indexOf(player)+1}º<small>de ${racers.length} · volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps}</small>`);
+      const aliveCount=racers.filter(x=>!x.elim).length;
+      $('pos').innerHTML=eliminationMode
+        ?`ELIM<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · vivos ${aliveCount}</small>`
+        :(kingMode
+          ?`VS REI<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · ${sorted.indexOf(player)+1}º</small>`
+          :(challenge2LapMode
+            ?`2 VOLTAS<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · +2 vitórias</small>`
+            :`${sorted.indexOf(player)+1}º<small>de ${racers.length} · volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps}</small>`));
       updateTimeTrialHud();
       $('spd').innerHTML=`${Math.max(0,Math.round(player.s*3.2))}<small> km/h</small>`;
       const fx=Math.sin(player.a),fz=Math.cos(player.a),k=1-Math.exp(-6*dt);
