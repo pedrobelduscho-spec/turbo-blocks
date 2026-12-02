@@ -28,14 +28,14 @@
     #pos{position:fixed;top:16px;right:20px;font-size:54px;font-weight:700;text-align:right;line-height:1}
     #pos small{display:block;font-size:22px}
     #ttHud{position:fixed;top:116px;right:20px;background:#1b1b2fb8;border:2px solid #fff6;border-radius:14px;padding:8px 12px;font-size:15px;text-align:right;display:none;line-height:1.35}
-    #liveBoard{position:fixed;top:14px;left:14px;background:#1b1b2fc4;border:2px solid #fff6;border-radius:14px;padding:8px 12px;min-width:190px;max-width:250px;font-size:13px;pointer-events:none}
+    #liveBoard{position:fixed;top:14px;left:14px;background:#1b1b2fc4;border:2px solid #fff6;border-radius:14px;padding:8px 12px;min-width:190px;max-width:255px;font-size:13px;pointer-events:none}
     #liveBoard .lb-title{font-weight:700;color:#ffd93d;font-size:13px;margin-bottom:4px;letter-spacing:.5px}
     .lb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px;border-radius:7px;margin:2px 0;background:#ffffff10}
     .lb-row.me{background:#ffd93d33;border:1px solid #ffd93d88;font-weight:700}
     .lb-row.elim{opacity:.45;text-decoration:line-through;background:#ff3b3022}
     .lb-left{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .lb-dot{width:8px;height:8px;border-radius:50%;flex:none}
-    .lb-lap{opacity:.82;font-size:11px;flex:none}
+    .lb-lap{opacity:.9;font-size:11px;flex:none}
     #lapBanner{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:#1b1b2fe6;border:3px solid #ffd93d;border-radius:18px;padding:12px 22px;text-align:center;font-size:22px;font-weight:700;display:none;pointer-events:none;z-index:15;box-shadow:0 6px 0 #0006}
     #lapBanner small{display:block;font-size:15px;font-weight:500;margin-top:3px}
     #spd{position:fixed;bottom:18px;right:24px;font-size:64px;font-weight:700;line-height:1;text-align:right}
@@ -60,6 +60,7 @@
     .tag-pill.king{background:#ffd93d33;color:#ffd93d}
     .tag-pill.friend{background:#81c78433;color:#a5d6a7}
     .tag-pill.elim{background:#ff525233;color:#ff8a8a}
+    .tag-pill.gem{background:#d946ef33;color:#f5d0fe}
     #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:305px;text-align:left}
     .me-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
     #men{font-size:20px;font-weight:700}
@@ -71,12 +72,17 @@
     button.sm{font-size:14px;padding:6px 10px;border-radius:10px;box-shadow:0 3px 0 #0005}
     button:disabled{opacity:.45;cursor:not-allowed}
     .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;z-index:20}
-    .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(480px,92vw);text-align:center;max-height:86vh;overflow:auto}
+    .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(500px,92vw);text-align:center;max-height:88vh;overflow:auto}
     .box h2{margin:0 0 8px}
-    .box input{font:600 17px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:62%;margin:6px 4px;text-transform:none}
+    .box input{font:600 17px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:66%;margin:6px 4px;text-transform:none}
+    .field-lbl{display:block;font-size:13px;font-weight:700;color:#ffd93d;margin-top:6px}
     .king-picker{margin:14px 0;background:#252540;border:2px solid #ffd93d88;border-radius:16px;padding:14px}
     .king-picker-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .king-car-only-name{flex:1;font-size:24px;font-weight:700;color:#ffd93d;text-align:center}
+    .king-car-only-name{flex:1;font-size:22px;font-weight:700;color:#ffd93d;text-align:center}
+    .room-car-box{margin:10px 0;background:#252540;border:2px solid #5efaff88;border-radius:16px;padding:12px}
+    .room-car-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .room-car-title{flex:1;font-size:19px;font-weight:700;color:#ffd93d}
+    .room-car-stats{font-size:12px;opacity:.88;margin-top:4px}
     .shop-card{background:#252540;border:2px solid #fff3;border-radius:16px;padding:12px 14px;margin:10px 0;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px}
     .shop-card.mythic{border-color:#ffd93d88;background:linear-gradient(135deg,#252540,#2d1b4e)}
     .shop-info{flex:1}
@@ -180,15 +186,17 @@
 
 <div id="profile" class="modal" style="display:flex">
   <div class="box">
-    <h2>Quem vai correr?</h2>
-    <p style="margin:0 0 8px;font-size:16px">Digite seu nome ou cole um ID para entrar e recuperar suas vitórias.</p>
+    <h2>Conta / ID</h2>
+    <p style="margin:0 0 8px;font-size:15px">Escolha ou digite seu nome e seu código/ID de piloto.</p>
+    <span class="field-lbl">Seu nome</span>
     <input id="pn" maxlength="14" placeholder="Seu nome no jogo" autocomplete="off"><br>
-    <input id="pidIn" maxlength="10" placeholder="Seu ID" autocomplete="off" style="text-transform:uppercase"><br>
+    <span class="field-lbl">Seu código / ID</span>
+    <input id="pidIn" maxlength="10" placeholder="Seu ID (ex: A7K3P9)" autocomplete="off" style="text-transform:uppercase"><br>
     <div id="savedProfilesWrap" style="display:none">
-      <div style="font-size:13px;opacity:.8;margin-top:6px">Contas salvas neste computador:</div>
+      <div style="font-size:13px;opacity:.8;margin-top:6px">Contas salvas neste navegador:</div>
       <div id="savedProfiles" class="saved-list"></div>
     </div>
-    <button id="pok" style="margin-top:10px">Entrar e salvar</button>
+    <button id="pok" style="margin-top:10px;background:#ffd93d">Salvar e entrar</button>
     <button id="pcancel" class="sm" style="display:none;margin-left:8px">Voltar</button>
   </div>
 </div>
@@ -197,6 +205,15 @@
   <div class="box">
     <h2>Sala de Amigos</h2>
     <div id="roomCodeTxt" style="font-size:15px;color:#ffd93d;margin-bottom:8px"></div>
+    <div class="room-car-box">
+      <div style="font-size:13px;color:#5efaff;font-weight:700;margin-bottom:4px">Seu carro na sala:</div>
+      <div class="room-car-row">
+        <button type="button" class="sm" id="rcpv">◀</button>
+        <div class="room-car-title" id="rcarname"></div>
+        <button type="button" class="sm" id="rcnx">▶</button>
+      </div>
+      <div class="room-car-stats" id="rcarstats"></div>
+    </div>
     <div class="track-box" style="margin-bottom:10px">
       <div class="track-top">
         <button type="button" class="sm" id="rtpv">◀</button>
@@ -208,6 +225,7 @@
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
       <button class="sm" id="copyRoomLink">Copiar link da sala</button>
       <button class="sm" id="roomBotsBtn"></button>
+      <button class="sm" id="cancelRoomBtn" style="background:#ff8a8a"></button>
     </div>
     <div style="font-size:15px;font-weight:700;margin-top:8px;text-align:left">Seus amigos (desafie quem está online):</div>
     <div id="roomFriendsList"></div>
@@ -255,8 +273,9 @@
 
   /* ---------- Config ---------- */
   const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, KING_LAPS=2, W=24, CURB_W=2.8, N=1000;
+  const GEM_TOTAL=30, GEM_COLLECT_RADIUS=3.3;
   const ADM_ID='10PA13A', ADM_NAME='Pontin';
-  const WIN_CASH_REWARD=150, CHALLENGE_2LAP_CASH=250;
+  const WIN_CASH_REWARD=150, CHALLENGE_2LAP_CASH=250, SNOW_UNLOCK_WINS=10;
   const PEER_ICE_CONFIG={
     config:{
       iceServers:[
@@ -306,7 +325,7 @@
     },
     {
       name:'Corrida Gelada',
-      desc:'Cenário invernal com neve nas árvores, montanhas e chão, mantendo aderência normal da pista.',
+      desc:'Cenário invernal com neve nas árvores, montanhas e chão. Ganhe 10 aqui para liberar o Snow Turbo!',
       tension:.84,
       snow:true,
       pts:[[0,-165],[155,-185],[250,-90],[215,40],[255,145],[120,215],[-25,175],[-145,225],[-245,120],[-215,-25],[-250,-135],[-125,-195]]
@@ -349,6 +368,7 @@
       acc:57,
       h:2.92,
       nit:1.85,
+      iceWinsUnlock:SNOW_UNLOCK_WINS,
       b:{w:2.28,h:.48,l:4.95,cw:1.52,ch:.46,cl:1.82,cz:-.18,sp:1,wingH:.22,stripe:1,neon:0x67e8f9,hyper:1,iceRacer15:true}
     },
     {
@@ -437,7 +457,7 @@
       b:{w:2.38,h:.35,l:5.35,cw:1.18,ch:.38,cl:1.5,cz:-.24,neon:0xff4fa3,f1:1,damiPA:true}
     }
   ];
-  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock);
+  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock);
   const SHOP_CARS=CARS.filter(c=>c.shopUnlock);
   const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
 
@@ -482,7 +502,7 @@
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),groundMat);
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-  /* ---------- Relíquia Secreta da Caçada na Pista ---------- */
+  /* ---------- Relíquia Secreta da Caçada & Gemas do Pique-Gema ---------- */
   let huntRelic=null, huntNodeIdx=0, huntActive=false;
   function createHuntRelic(){
     const grp=new THREE.Group();
@@ -506,6 +526,73 @@
     return grp;
   }
   huntRelic=createHuntRelic();
+
+  const gemGroup=new THREE.Group();
+  scene.add(gemGroup);
+  let gems=[];
+  const GEM_PALETTE=[0x22d3ee,0xe879f9,0xfacc15,0x4ade80,0x38bdf8];
+
+  function clearGems(){
+    while(gemGroup.children.length){
+      const ch=gemGroup.children.pop();
+      if(ch.geometry)ch.geometry.dispose();
+    }
+    gems=[];
+  }
+
+  function spawnGemsForTrack(){
+    clearGems();
+    if(!P.length)return;
+    const startIdx=Math.floor(N*.07);
+    const spanIdx=Math.floor(N*.88);
+    for(let i=0;i<GEM_TOTAL;i++){
+      const frac=GEM_TOTAL>1?(i/(GEM_TOTAL-1)):0;
+      const nodeIdx=(startIdx+Math.floor(frac*spanIdx))%N;
+      const latPattern=[-7.2,-3.6,0,3.6,7.2,-4.8,4.8];
+      const latOff=latPattern[(i*3+trackIdx)%latPattern.length];
+      const pt=P[nodeIdx];
+      const nm=Nm[nodeIdx];
+      const x=pt.x+nm.x*latOff;
+      const z=pt.z+nm.z*latOff;
+      const colHex=GEM_PALETTE[i%GEM_PALETTE.length];
+
+      const grp=new THREE.Group();
+      grp.position.set(x,1.35,z);
+      const crystal=new THREE.Mesh(
+        new THREE.OctahedronGeometry(.82,0),
+        new THREE.MeshStandardMaterial({
+          color:colHex,
+          emissive:colHex,
+          emissiveIntensity:2.6,
+          roughness:.18,
+          metalness:.25
+        })
+      );
+      crystal.scale.set(.85,1.25,.85);
+      const halo=new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map:glow(.75),
+          color:colHex,
+          transparent:true,
+          opacity:.65,
+          blending:THREE.AdditiveBlending,
+          depthWrite:false
+        })
+      );
+      halo.scale.set(4.6,4.6,1);
+      grp.add(crystal,halo);
+      gemGroup.add(grp);
+      gems.push({
+        id:i,
+        x,
+        z,
+        collected:false,
+        mesh:grp,
+        crystal,
+        phase:i*.65
+      });
+    }
+  }
 
   /* ---------- Pista dinâmica ---------- */
   let trackIdx=0, P=[], Nm=[], step=1, bx0=0, bx1=0, bz0=0, bz1=0, ms=1, trackLen=800;
@@ -637,6 +724,7 @@
     P.forEach(p=>{bx0=Math.min(bx0,p.x);bx1=Math.max(bx1,p.x);bz0=Math.min(bz0,p.z);bz1=Math.max(bz1,p.z)});
     ms=140/Math.max(bx1-bx0,bz1-bz0);
     positionHuntRelic();
+    clearGems();
     updateTrackUI();
   }
 
@@ -1188,8 +1276,8 @@
     [-1,1].forEach(s=>flame(g,s*b.w*.28,.45+liftY,-b.l/2-.2,isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xff4d2e:b.hyper?0x38a8ff:undefined))));
     return g}
 
-  /* ---------- Estado & Modos (Normal / Desafio 2 Voltas / Eliminação / Rei) ---------- */
-  let won=false,fwT=0,ranked=false,timeTrial=false,kingMode=false,eliminationMode=false,state='menu',sel=0,racers=[],player=null,countT=0,raceT=0,finished=0,lat=0;
+  /* ---------- Estado & Modos ---------- */
+  let won=false,fwT=0,ranked=false,timeTrial=false,kingMode=false,eliminationMode=false,gemHuntMode=false,state='menu',sel=0,racers=[],player=null,countT=0,raceT=0,finished=0,lat=0;
   let lapStartT=0,lapTimes=[],bestLapT=0,bannerTimer=0;
   let challenge2LapMode=false, targetTime2Lap=0, challengeWon2=false;
   let elimProcessedLap=0;
@@ -1202,18 +1290,25 @@
   const ped=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6,.6,32),new THREE.MeshStandardMaterial({color:0x2b2d42,roughness:.5}));
   ped.position.y=.3;ped.receiveShadow=true;scene.add(ped);
   let prev;
-  let wins=0,cash=0,ownedShopIds=[],bestT=0,huntUnlocked=false,kingUnlocked=false;
+  let wins=0,iceWins=0,cash=0,ownedShopIds=[],bestT=0,huntUnlocked=false,kingUnlocked=false;
   try{
     wins=+localStorage.getItem('tbr_wins')||0;
+    iceWins=+localStorage.getItem('tbr_ice_wins')||0;
     cash=+localStorage.getItem('tbr_cash')||0;
     ownedShopIds=JSON.parse(localStorage.getItem('tbr_shop_owned'))||[];
     if(!Array.isArray(ownedShopIds))ownedShopIds=[];
     bestT=+localStorage.getItem('tbr_best')||0;
     bestLapT=+localStorage.getItem('tbr_best_lap')||0;
     trackIdx=+(localStorage.getItem('tbr_track')||0);
-    challenge2LapMode=localStorage.getItem('tbr_2lap_mode')==='1';
-    eliminationMode=localStorage.getItem('tbr_elim_mode')==='1';
-    if(challenge2LapMode&&eliminationMode)eliminationMode=false;
+    const savedMode=localStorage.getItem('tbr_game_mode')||'';
+    if(savedMode==='gem'){gemHuntMode=true}
+    else if(savedMode==='elim'){eliminationMode=true}
+    else if(savedMode==='2lap'){challenge2LapMode=true}
+    else{
+      challenge2LapMode=localStorage.getItem('tbr_2lap_mode')==='1';
+      eliminationMode=localStorage.getItem('tbr_elim_mode')==='1';
+      if(challenge2LapMode&&eliminationMode)eliminationMode=false;
+    }
     huntUnlocked=localStorage.getItem('tbr_hunt_cyan_x')==='1';
     kingUnlocked=localStorage.getItem('tbr_king_unlocked')==='1';
   }catch(e){}
@@ -1253,6 +1348,7 @@
       id:cId,
       name:cName,
       wins:Math.max(+(baseRec.wins||0),+(snapshot?.wins??wins)||0),
+      iceWins:Math.max(+(baseRec.iceWins||0),+(snapshot?.iceWins??iceWins)||0),
       cash:Math.max(+(baseRec.cash||0),+(snapshot?.cash??cash)||0),
       ownedShopIds:mergedOwned,
       bestT:(snapshot?.bestT??bestT)||baseRec.bestT||0,
@@ -1279,6 +1375,11 @@
       ...sameIdRecs.map(x=>+(x.wins||0)),
       +(incomingSnap?.wins||0)
     );
+    const bestIceWins=Math.max(
+      +(exactRec.iceWins||0),
+      ...sameIdRecs.map(x=>+(x.iceWins||0)),
+      +(incomingSnap?.iceWins||0)
+    );
     const bestCash=Math.max(
       +(exactRec.cash||0),
       ...sameIdRecs.map(x=>+(x.cash||0)),
@@ -1299,6 +1400,7 @@
     const hasKing=!!(exactRec.kingUnlocked||sameIdRecs.some(x=>x.kingUnlocked)||incomingSnap?.kingUnlocked);
 
     wins=bestWins;
+    iceWins=bestIceWins;
     cash=bestCash;
     ownedShopIds=mergedOwned;
     bestT=Number.isFinite(bestTotal)?bestTotal:0;
@@ -1308,6 +1410,7 @@
 
     try{
       localStorage.setItem('tbr_wins',String(wins));
+      localStorage.setItem('tbr_ice_wins',String(iceWins));
       localStorage.setItem('tbr_cash',String(cash));
       localStorage.setItem('tbr_shop_owned',JSON.stringify(ownedShopIds));
       if(bestT>0)localStorage.setItem('tbr_best',String(bestT));
@@ -1316,7 +1419,7 @@
       localStorage.setItem('tbr_king_unlocked',kingUnlocked?'1':'0');
     }catch(e){}
 
-    persistAccountProgress(cName,cId,{wins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+    persistAccountProgress(cName,cId,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
     renderProfileHeader();
     if(state==='menu')showCar();
   }
@@ -1324,6 +1427,7 @@
   function syncWalletStorage(){
     try{
       localStorage.setItem('tbr_cash',String(cash));
+      localStorage.setItem('tbr_ice_wins',String(iceWins));
       localStorage.setItem('tbr_shop_owned',JSON.stringify(ownedShopIds));
     }catch(e){}
     if(prof&&prof.id){
@@ -1331,6 +1435,7 @@
       const k=accountKey(prof.name,prof.id);
       if(accountsStore[k]){
         accountsStore[k].cash=cash;
+        accountsStore[k].iceWins=iceWins;
         accountsStore[k].ownedShopIds=[...ownedShopIds];
         accountsStore[k].updatedAt=Date.now();
         try{localStorage.setItem('tbr_accounts_v1',JSON.stringify(accountsStore))}catch(e){}
@@ -1384,6 +1489,7 @@
     if(d.huntUnlock)return !!huntUnlocked;
     if(d.kingUnlock)return !!kingUnlocked;
     if(d.shopUnlock)return ownedShopIds.includes(d.id);
+    if(d.iceWinsUnlock)return iceWins>=(d.iceWinsUnlock||SNOW_UNLOCK_WINS);
     return (d.unlock||0)<=wins;
   }
 
@@ -1492,7 +1598,10 @@
 
   function setModeBtn(){
     if($('md')){
-      if(eliminationMode){
+      if(gemHuntMode){
+        $('md').textContent='Modo: Pique-Gema (30)';
+        $('md').style.background='#e879f9';
+      }else if(eliminationMode){
         $('md').textContent='Modo: Eliminação';
         $('md').style.background='#5efaff';
       }else if(challenge2LapMode){
@@ -1517,6 +1626,7 @@
   function changeTrack(delta){
     buildTrack(trackIdx+delta);
     try{localStorage.setItem('tbr_track',String(trackIdx))}catch(e){}
+    if(state==='menu')showCar();
     if(roomActive&&roomHostId===prof?.id)broadcastRoomSync();
   }
 
@@ -1535,9 +1645,22 @@
     bannerTimer=setTimeout(()=>{el.style.display='none'},2800);
   }
 
+  function getRemainingGemsCount(){
+    return gems.filter(g=>!g.collected).length;
+  }
+
   function updateTimeTrialHud(){
     const el=$('ttHud');
     if(state==='menu'){el.style.display='none';return}
+    if(gemHuntMode){
+      el.style.display='block';
+      const remG=getRemainingGemsCount();
+      const myG=player?.gems||0;
+      el.innerHTML=`<div><b>PIQUE-GEMA</b></div>
+        <div>Gemas na pista: <b>${remG}/${GEM_TOTAL}</b></div>
+        <div style="color:#f5d0fe">Suas gemas: <b>💎 ${myG}</b> · Pegou, some!</div>`;
+      return;
+    }
     if(eliminationMode){
       el.style.display='block';
       const alive=racers.filter(x=>!x.elim);
@@ -1593,10 +1716,15 @@
     const isKingChallenge=isKingChallengerCar(d);
     const tag=!allowed?' 🔒':(isKingChallenge?' 👑':'');
     $('cn').textContent=d.n+tag;
+    const needIce=d.iceWinsUnlock||SNOW_UNLOCK_WINS;
     const statusLine=d.admOnly
       ?(allowed
         ?`<span style="color:#ffd93d">★ Exclusivo do ADM (90 em tudo · Lado P / Lado A)</span>`
         :`<span style="color:#ff8a8a">Exclusivo da conta ADM (Pontin · 10PA13A)</span>`)
+      :d.iceWinsUnlock
+        ?(allowed
+          ?`<span style="color:#9dffb0">❄ Liberado! Vitórias no gelo: ${iceWins}/${needIce}</span>`
+          :`<span style="color:#5efaff">❄ Ganhe ${needIce} corridas na Corrida Gelada para liberar (${Math.min(iceWins,needIce)}/${needIce})</span>`)
       :d.shopUnlock
         ?(allowed
           ?`<span style="color:#9dffb0">✔ Comprado na Loja · Saldo: ${fmtMoney(cash)}</span>`
@@ -1609,10 +1737,12 @@
           ?`<span style="color:#5efaff">✦ Conquistado na caçada!</span>`
           :((d.unlock||0)>wins
             ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
-            :`<span style="color:#9dffb0">Vitórias: ${wins} · ${fmtMoney(cash)}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
-    const modeInfo=eliminationMode
-      ?`<div style="margin-top:4px;font-size:13px;color:#5efaff">Eliminação: voltas = nº de jogadores · último de cada volta sai · sobrando 2 vira final!</div>`
-      :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b> e <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`;
+            :`<span style="color:#9dffb0">Vitórias: ${wins} · Gelo: ${iceWins} · ${fmtMoney(cash)}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
+    const modeInfo=gemHuntMode
+      ?`<div style="margin-top:4px;font-size:13px;color:#f5d0fe">Pique-Gema: <b>${GEM_TOTAL} gemas</b> na pista! Pegou, some. Quem pegar mais vence!</div>`
+      :(eliminationMode
+        ?`<div style="margin-top:4px;font-size:13px;color:#5efaff">Eliminação: voltas = nº de jogadores · último de cada volta sai · sobrando 2 vira final!</div>`
+        :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b> e <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`);
     const extraInfo=d.kingUnlock
       ?(kingUnlocked
         ?`<div style="margin-top:4px;font-size:13px;color:#9dffb0">Você já derrotou o Rei do Asfalto e pode correr com ele!</div>`
@@ -1668,6 +1798,12 @@
   }
 
   function getSortedRacers(){
+    if(gemHuntMode){
+      return [...racers].sort((a,b)=>{
+        if((b.gems||0)!==(a.gems||0))return (b.gems||0)-(a.gems||0);
+        return trackScore(b)-trackScore(a);
+      });
+    }
     return [...racers].sort((a,b)=>{
       if(a.fin&&b.fin)return a.fin-b.fin;
       if(a.fin)return -1;
@@ -1684,10 +1820,12 @@
     if(!box||state==='menu')return;
     box.innerHTML=sorted.map((r,i)=>{
       const isMe=(r===player);
-      const lapDisp=r.elim?'OUT':(r.fin?'FIM':`V${Math.min(activeLaps,Math.max(1,r.l+1))}`);
+      const rightDisp=gemHuntMode
+        ?`💎 ${r.gems||0}`
+        :(r.elim?'OUT':(r.fin?'FIM':`V${Math.min(activeLaps,Math.max(1,r.l+1))}`));
       return `<div class="lb-row ${isMe?'me':''} ${r.elim?'elim':''}">
         <span class="lb-left"><b>${i+1}º</b><span class="lb-dot" style="background:${r.col}"></span><span>${r.name}</span></span>
-        <span class="lb-lap">${lapDisp}</span>
+        <span class="lb-lap">${rightDisp}</span>
       </div>`;
     }).join('');
   }
@@ -1696,27 +1834,31 @@
     const wrap=$('endBoard');
     if(!wrap)return;
     const rowsHtml=sorted.map((r,idx)=>{
-      const posNum=r.fin||(idx+1);
+      const posNum=gemHuntMode?(idx+1):(r.fin||(idx+1));
       const isMe=(r===player);
-      const roleTag=r.elim
-        ?`<span class="tag-pill elim">Eliminado V${r.elimLap||'?'}</span>`
-        :(isMe
-          ?`<span class="tag-pill">Você</span>`
-          :(r.isKing?`<span class="tag-pill king">Rei</span>`:(r.net?`<span class="tag-pill friend">Amigo</span>`:`<span class="tag-pill bot">Bot</span>`)));
-      const timeText=r.elim
-        ?`Eliminado na Volta ${r.elimLap||'?'}`
-        :(r.finTime?fmt(r.finTime):(r.fin?`Chegou (${posNum}º)`:`Volta ${Math.min(activeLaps,Math.max(1,r.l+1))}/${activeLaps}`));
+      const roleTag=gemHuntMode
+        ?`<span class="tag-pill gem">💎 ${r.gems||0}</span>`
+        :(r.elim
+          ?`<span class="tag-pill elim">Eliminado V${r.elimLap||'?'}</span>`
+          :(isMe
+            ?`<span class="tag-pill">Você</span>`
+            :(r.isKing?`<span class="tag-pill king">Rei</span>`:(r.net?`<span class="tag-pill friend">Amigo</span>`:`<span class="tag-pill bot">Bot</span>`))));
+      const statusCol=gemHuntMode
+        ?`${r.gems||0} gemas`
+        :(r.elim
+          ?`Eliminado na Volta ${r.elimLap||'?'}`
+          :(r.finTime?fmt(r.finTime):(r.fin?`Chegou (${posNum}º)`:`Volta ${Math.min(activeLaps,Math.max(1,r.l+1))}/${activeLaps}`)));
       return `<tr class="${isMe?'me-row':''}">
         <td><b>${posNum}º</b></td>
         <td>${r.name}${roleTag}</td>
         <td>${r.def.n}</td>
-        <td>${timeText}</td>
+        <td>${statusCol}</td>
       </tr>`;
     }).join('');
     wrap.innerHTML=`<div class="standings-wrap">
-      <div class="standings-title">TABELA DE CLASSIFICAÇÃO FINAL</div>
+      <div class="standings-title">${gemHuntMode?'PLACAR FINAL — PIQUE-GEMA':'TABELA DE CLASSIFICAÇÃO FINAL'}</div>
       <table class="standings-table">
-        <thead><tr><th>Pos</th><th>Piloto</th><th>Carro</th><th>Tempo / Status</th></tr></thead>
+        <thead><tr><th>Pos</th><th>Piloto</th><th>Carro</th><th>${gemHuntMode?'Gemas':'Tempo / Status'}</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
     </div>`;
@@ -1729,7 +1871,7 @@
     const mass=def.b?.monsterTruck?2.1:(def.b?.tractor?1.8:1.15);
     const rad=Math.max(1.35,(def.b?.w||2)*.64);
     const r={mesh,def,name:customName||(isPlayer?(prof?prof.name:'Você'):'Bot'),
-      x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,elim:false,elimLap:0,elimOrder:0,
+      x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,elim:false,elimLap:0,elimOrder:0,gems:0,
       off:isKing?((Math.random()-.5)*3):((Math.random()-.5)*8),nitro:.35,nOn:false,lock:false,nb:false,skill:baseSkill,fin:0,finTime:0,col:'#'+new THREE.Color(color).getHexString()};
     r.idx=near(r,-1);r.lat=lat;racers.push(r);return r}
 
@@ -1785,6 +1927,59 @@
     }
   }
 
+  function collectGem(gem,collector){
+    if(!gem||gem.collected)return;
+    gem.collected=true;
+    gem.mesh.visible=false;
+    if(collector){
+      collector.gems=(collector.gems||0)+1;
+      if(collector===player){
+        toast(`💎 Pegou uma gema! Total: ${collector.gems}`);
+      }
+    }
+    if(gemHuntMode&&player&&prof&&prof.id){
+      broadcastPeers({t:'gem_hit',gid:gem.id,key:collector===player?('p:'+prof.id):(collector?.key||'')});
+    }
+    if(gemHuntMode&&getRemainingGemsCount()<=0&&state==='race'){
+      finishGemHunt();
+    }
+  }
+
+  function finishGemHunt(){
+    if(state==='done'||!player)return;
+    state='done';
+    const sorted=getSortedRacers();
+    const myRank=sorted.indexOf(player)+1;
+    const myGems=player.gems||0;
+    const winner=sorted[0];
+    const isSnowTrack=!!(TRACKS[trackIdx]&&TRACKS[trackIdx].snow);
+    let ex=`<div style="font-size:24px;margin-top:4px">Você pegou <b>💎 ${myGems}</b> gemas · <b>${myRank}º lugar</b></div>`;
+
+    const win=myRank===1 && myGems>0;
+    if(win){
+      const old=wins,oldIce=iceWins;wins++;
+      if(isSnowTrack)iceWins++;
+      cash+=WIN_CASH_REWARD;
+      try{localStorage.setItem('tbr_wins',wins);localStorage.setItem('tbr_ice_wins',iceWins)}catch(e){}
+      syncWalletStorage();
+      ex+=`<div style="font-size:22px;color:#ffd93d;margin-top:6px">Vitória no Pique-Gema! +${fmtMoney(WIN_CASH_REWARD)} (Saldo: ${fmtMoney(cash)})</div>`;
+      if(isSnowTrack){
+        const snowCar=CARS.find(c=>c.iceWinsUnlock);
+        if(snowCar&&oldIce<SNOW_UNLOCK_WINS&&iceWins>=SNOW_UNLOCK_WINS){
+          ex+=`<div style="font-size:24px;color:#5efaff">❄ ${SNOW_UNLOCK_WINS} vitórias no gelo! Você liberou o ${snowCar.n}!</div>`;
+        }
+      }
+      CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:24px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
+    }else if(winner){
+      ex+=`<div style="font-size:19px;opacity:.9;margin-top:4px">Campeão de gemas: <b>${winner.name}</b> (💎 ${winner.gems||0})</div>`;
+    }
+    if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+    won=win;
+    $('endt').innerHTML=(win?'<div class="vit">REI DAS GEMAS!</div>':'<div class="vit">FIM DO PIQUE-GEMA!</div>')+ex;
+    renderEndStandings(sorted);
+    $('end').style.display='flex';
+  }
+
   function startRace(cfg){
     ensureValidSelection();
     if(cfg.playerCarIdx!==undefined&&canUseCar(CARS[cfg.playerCarIdx])){
@@ -1800,8 +1995,9 @@
     $('lapBanner').style.display='none';$('endBoard').innerHTML='';
     const opp=cfg.opp||[];
     kingMode=!!cfg.kingMode;
-    const isElim=!kingMode&&!!eliminationMode;
-    const isChallenge=!kingMode&&!isElim&&!!cfg.challenge2Lap&&opp.length===0&&cfg.bots.length===0;
+    const isGem=!kingMode&&!!gemHuntMode;
+    const isElim=!kingMode&&!isGem&&!!eliminationMode;
+    const isChallenge=!kingMode&&!isElim&&!isGem&&!!cfg.challenge2Lap&&opp.length===0&&cfg.bots.length===0;
 
     if(kingMode){
       const kingDef=cfg.kingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
@@ -1819,13 +2015,20 @@
       activeLaps=isElim?Math.max(1,racers.length):(isChallenge?CHALLENGE_LAPS:DEFAULT_LAPS);
     }
 
+    if(isGem){
+      spawnGemsForTrack();
+      showLapBanner('PIQUE-GEMA!',`Colete o máximo das ${GEM_TOTAL} gemas! Pegou, a gema some!`,'#e879f9');
+    }else{
+      clearGems();
+    }
+
     targetTime2Lap=isChallenge?calcTargetTime2Lap(CARS[sel]):0;
-    ranked=!kingMode&&!isChallenge&&(cfg.bots.length>0||opp.length>0||isElim);
+    ranked=!kingMode&&!isChallenge&&(cfg.bots.length>0||opp.length>0||isElim||isGem);
     timeTrial=!kingMode&&!ranked&&!isChallenge;
     ['friends','invite','profile','roomModal','kingModal','shopModal'].forEach(i=>{if($(i))$(i).style.display='none'});
 
     positionHuntRelic();
-    huntActive=!huntUnlocked&&!kingMode;
+    huntActive=!huntUnlocked&&!kingMode&&!isGem;
     huntRelic.visible=huntActive;
     $('menu').style.display='none';$('hud').style.display='block';updateTimeTrialHud();state='count';countT=3.4}
 
@@ -1837,6 +2040,11 @@
       return;
     }
     if(!canUseCar(chosen))return;
+    if(gemHuntMode){
+      const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
+      startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.84+Math.random()*.12,off:(Math.random()-.5)*11}))});
+      return;
+    }
     if(eliminationMode){
       const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
       startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))});
@@ -1884,13 +2092,30 @@
     (m.userData.flames||[]).forEach(f=>{f.visible=nb;if(nb)f.scale.set(1,1,.8+Math.random()*.6)});
     m.userData.spin.forEach(t=>t.rotation.x+=r.s*dt/(t.userData.r||.46));
     m.userData.front.forEach(w=>w.rotation.y=THREE.MathUtils.lerp(w.rotation.y,str*.45,.25))}
+
   function autopilot(r,dt){
     if(r.elim){drive(r,0,0,dt);return}
-    const ti=(r.idx+Math.floor(14+r.s*.28))%N,t=P[ti],n=Nm[ti],tx=t.x+n.x*r.off,tz=t.z+n.z*r.off;
+    let tx,tz;
+    if(gemHuntMode&&gems.length){
+      let bestG=null,bestD=1e9;
+      for(let i=0;i<gems.length;i++){
+        const g=gems[i];
+        if(g.collected)continue;
+        const dist=Math.hypot(g.x-r.x,g.z-r.z);
+        if(dist<bestD){bestD=dist;bestG=g}
+      }
+      if(bestG){
+        tx=bestG.x;tz=bestG.z;
+      }
+    }
+    if(tx===undefined||tz===undefined){
+      const ti=(r.idx+Math.floor(14+r.s*.28))%N,t=P[ti],n=Nm[ti];
+      tx=t.x+n.x*r.off;tz=t.z+n.z*r.off;
+    }
     let da=Math.atan2(tx-r.x,tz-r.z)-r.a;da=Math.atan2(Math.sin(da),Math.cos(da));
     const nitroTrig=r.isKing?.96:.9;
     if(!r.nOn&&r.nitro>nitroTrig&&Math.abs(da)<.1)r.nOn=true;if(r.nOn&&(r.nitro<=.08||Math.abs(da)>.25))r.nOn=false;
-    const cornerPenalty=r.isKing?1.15:.95;
+    const cornerPenalty=gemHuntMode?1.25:(r.isKing?1.15:.95);
     const nitroBoost=r.isKing?1.2:1.3;
     const want=r.def.v*r.skill*(1-Math.min(.48,Math.abs(da)*cornerPenalty))*(r.nOn?nitroBoost:1);
     drive(r,r.s<want?1:-.3,THREE.MathUtils.clamp(da*2.4,-1,1),dt)}
@@ -1960,6 +2185,13 @@
   const mp=(x,z)=>[(x-(bx0+bx1)/2)*ms+80,(z-(bz0+bz1)/2)*ms+80];
   function minimap(){mm.clearRect(0,0,160,160);mm.lineWidth=7;mm.strokeStyle='#fff';mm.lineJoin='round';mm.beginPath();
     P.forEach((p,i)=>{const[a,b]=mp(p.x,p.z);i?mm.lineTo(a,b):mm.moveTo(a,b)});mm.closePath();mm.stroke();
+    if(gemHuntMode&&gems.length){
+      gems.forEach(g=>{
+        if(g.collected)return;
+        const[gx,gz]=mp(g.x,g.z);
+        mm.fillStyle='#e879f9';mm.beginPath();mm.arc(gx,gz,2.6,0,7);mm.fill();
+      });
+    }
     if(huntActive&&huntRelic&&huntRelic.visible){
       const[hx,hz]=mp(huntRelic.position.x,huntRelic.position.z);
       mm.fillStyle='#00f5ff';mm.beginPath();mm.arc(hx,hz,4.5,0,7);mm.fill();
@@ -2091,12 +2323,14 @@
       friends.forEach(f=>connectTo(f.id));
       if(joinRoom&&joinRoom!==prof.id){
         if(!friends.find(f=>f.id===joinRoom)){friends.push({id:joinRoom,name:joinRoom});saveF()}
+        const myCar=canUseCar(CARS[sel])?sel:(getUnlockedCarIndices()[0]??0);
+        sel=myCar;
         connectTo(joinRoom,{
           onReady:()=>{
             if(state==='menu'){
               roomActive=true;roomHostId=joinRoom;roomCode=joinRoom;
-              roomMembers=[{id:joinRoom,name:joinRoom,car:0},{id:prof.id,name:prof.name,car:canUseCar(CARS[sel])?sel:0}];
-              send(joinRoom,{t:'r_join',name:prof.name,car:canUseCar(CARS[sel])?sel:0});
+              roomMembers=[{id:joinRoom,name:joinRoom,car:0},{id:prof.id,name:prof.name,car:myCar}];
+              send(joinRoom,{t:'r_join',name:prof.name,car:myCar});
               openRoomModal();
               toast('Entrou na sala de '+joinRoom+'!');
             }
@@ -2291,6 +2525,57 @@
     roomMembers.forEach(m=>{if(m.id!==prof.id)send(m.id,{t:'r_sync',code:roomCode,members:roomMembers,track:trackIdx})});
   }
 
+  function changeRoomCar(delta){
+    const unlocked=getUnlockedCarIndices();
+    if(!unlocked.length)return;
+    const curPos=unlocked.indexOf(sel);
+    const basePos=curPos>=0?curPos:0;
+    sel=unlocked[(basePos+delta+unlocked.length)%unlocked.length];
+    showCar();
+    if(roomActive){
+      const meIdx=roomMembers.findIndex(m=>m.id===prof.id);
+      if(meIdx>=0)roomMembers[meIdx].car=sel;
+      if(roomHostId===prof.id){
+        broadcastRoomSync();
+      }else if(roomHostId){
+        send(roomHostId,{t:'r_car',car:sel});
+      }
+    }
+    renderRoom();
+  }
+
+  function kickFromRoom(targetId){
+    if(!roomActive||roomHostId!==prof.id||!targetId||targetId===prof.id)return;
+    const kicked=roomMembers.find(m=>m.id===targetId);
+    roomMembers=roomMembers.filter(m=>m.id!==targetId);
+    send(targetId,{t:'r_kick',by:prof.name});
+    broadcastRoomSync();
+    renderRoom();
+    toast(`${kicked?kicked.name:targetId} foi removido da sala.`);
+  }
+
+  function leaveOrCancelRoom(silent=false){
+    if(!roomActive){
+      $('roomModal').style.display='none';
+      return;
+    }
+    const isHost=(roomHostId===prof.id);
+    if(isHost){
+      roomMembers.forEach(m=>{
+        if(m.id!==prof.id)send(m.id,{t:'r_close',by:prof.name});
+      });
+      if(!silent)toast('Sala cancelada e fechada.');
+    }else{
+      if(roomHostId)send(roomHostId,{t:'r_leave'});
+      if(!silent)toast('Você saiu da sala.');
+    }
+    roomActive=false;
+    roomHostId=null;
+    roomCode='';
+    roomMembers=[];
+    $('roomModal').style.display='none';
+  }
+
   function openRoomModal(){
     if(!prof)return;
     ensureValidSelection();
@@ -2309,6 +2594,9 @@
 
   function renderRoom(){
     const isHost=(roomHostId===prof.id);
+    const carDef=CARS[sel]||CARS[0];
+    if($('rcarname'))$('rcarname').textContent=carDef.n;
+    if($('rcarstats'))$('rcarstats').textContent=`Vel ${carDef.v} · Acel ${carDef.acc} · Curvas ${Math.round(carDef.h*30)} · Nitro ${(carDef.nit||1).toFixed(1)}`;
     $('roomCodeTxt').textContent=isHost
       ?`Sua sala está aberta · Código: ${roomCode} (Você é o líder)`
       :`Sala de ${roomCode} · Aguardando o líder iniciar`;
@@ -2317,6 +2605,7 @@
     $('rtnx').disabled=!isHost;
     $('roomBotsBtn').textContent=botsOn?'Bots na sala: SIM':'Bots na sala: NÃO';
     $('roomBotsBtn').disabled=!isHost;
+    $('cancelRoomBtn').textContent=isHost?'Cancelar sala':'Sair da sala';
     $('startRoomRace').disabled=!isHost;
     $('startRoomRace').style.display=isHost?'inline-block':'none';
 
@@ -2346,10 +2635,20 @@
       const row=document.createElement('div');row.className='fr';
       const carName=(CARS[m.car]||CARS[0]).n;
       const fn=document.createElement('span');fn.className='fn';
-      fn.textContent=(m.id===prof.id?`${m.name} (Você)`:m.name);
+      fn.textContent=(m.id===prof.id?`${m.name} (Você)`:m.name)+(m.id===roomHostId?' · Líder':'');
       const sm=document.createElement('small');sm.textContent=`ID: ${m.id} · Carro: ${carName}`;fn.append(sm);
       const badge=document.createElement('span');badge.className='badge ok';badge.textContent='Pronto';
-      row.append(fn,badge);mBox.append(row);
+      row.append(fn,badge);
+      if(isHost&&m.id!==prof.id){
+        const rmBtn=document.createElement('button');
+        rmBtn.className='sm';
+        rmBtn.style.background='#ff8a8a';
+        rmBtn.textContent='✕';
+        rmBtn.title='Remover da sala';
+        rmBtn.onclick=()=>kickFromRoom(m.id);
+        row.append(rmBtn);
+      }
+      mBox.append(row);
     });
   }
 
@@ -2418,6 +2717,31 @@
       refreshPresenceUI();
       toast(`${gName} entrou na sua sala!`);
     }
+    else if(m.t==='r_car'){
+      if(!roomActive||roomHostId!==prof.id)return;
+      const rm=roomMembers.find(x=>x.id===id);
+      if(rm){rm.car=+m.car||0;broadcastRoomSync();renderRoom()}
+    }
+    else if(m.t==='r_leave'){
+      if(!roomActive||roomHostId!==prof.id)return;
+      const rm=roomMembers.find(x=>x.id===id);
+      roomMembers=roomMembers.filter(x=>x.id!==id);
+      broadcastRoomSync();
+      renderRoom();
+      if(rm)toast(`${rm.name} saiu da sala.`);
+    }
+    else if(m.t==='r_kick'){
+      if(!roomActive||roomHostId!==id)return;
+      roomActive=false;roomHostId=null;roomCode='';roomMembers=[];
+      $('roomModal').style.display='none';
+      toast(`Você foi removido da sala por ${nm(m.by||'o líder')}.`);
+    }
+    else if(m.t==='r_close'){
+      if(!roomActive||roomHostId!==id)return;
+      roomActive=false;roomHostId=null;roomCode='';roomMembers=[];
+      $('roomModal').style.display='none';
+      toast(`A sala foi cancelada por ${nm(m.by||'o líder')}.`);
+    }
     else if(m.t==='r_sync'){
       if(!roomActive||roomHostId!==id)return;
       roomCode=cleanId(m.code)||id;
@@ -2451,6 +2775,15 @@
       send(id,{t:'go',hs:sl[0],gs:sl[1],bots,track:out.track||0});sel=out.car;const o={id,name:m.name,ci:+m.car||0,slot:sl[1]},tr=out.track||0;out=null;hostId=null;startRace({me:sl[0],track:tr,bots,opp:[o]})}
     else if((m.t==='dec'||m.t==='busy')&&out&&out.id===id){out=null;toast(m.t==='dec'?'Seu amigo recusou o desafio':'Seu amigo está ocupado')}
     else if(m.t==='go'&&acc&&acc.id===id){const a=acc;acc=null;hostId=id;sel=a.car;startRace({me:+m.gs,track:+m.track||0,bots:a.bots||[],netBots:true,opp:[{id,name:a.name,ci:a.hostCar,slot:+m.hs}]})}
+    else if(m.t==='gem_hit'){
+      const g=gems.find(x=>x.id===+m.gid);
+      if(g&&!g.collected){
+        g.collected=true;g.mesh.visible=false;
+        const who=racers.find(x=>x.key===m.key);
+        if(who)who.gems=(who.gems||0)+1;
+        if(gemHuntMode&&getRemainingGemsCount()<=0&&state==='race')finishGemHunt();
+      }
+    }
     else if(m.t==='r_fin'){
       const target=racers.find(x=>x.key===m.key);
       if(target)assignFinishPos(target,+m.pos||0,+m.finTime||0);
@@ -2475,6 +2808,7 @@
     broadcastPeers({t:'r_fin',key:'p:'+prof.id,pos,finTime:t});
     state='done';
     let ex=`<div style="font-size:24px;margin-top:4px">Tempo total: ${fmt(t)}</div>`,rec=false;
+    const isSnowTrack=!!(TRACKS[trackIdx]&&TRACKS[trackIdx].snow);
 
     if(kingMode){
       const beatKing=pos===1;
@@ -2503,12 +2837,21 @@
       ex+=`<div style="font-size:20px;margin-top:4px;color:${beat?'#9dffb0':'#ff8a8a'}">Tempo alvo (2 voltas): ${fmt(targetTime2Lap)} · ${beat?'RECORD BATIDO!':'NÃO BATEU O TEMPO'}</div>`;
       if(beat){
         const old=wins;wins+=2;
+        if(isSnowTrack)iceWins+=2;
         cash+=CHALLENGE_2LAP_CASH;
-        try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        try{localStorage.setItem('tbr_wins',wins);localStorage.setItem('tbr_ice_wins',iceWins)}catch(e){}
         syncWalletStorage();
-        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,cash});
+        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash});
         renderProfileHeader();
         ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">+2 VITÓRIAS e +${fmtMoney(CHALLENGE_2LAP_CASH)}! Total: ${wins} vitórias · ${fmtMoney(cash)}</div>`;
+        if(isSnowTrack){
+          const snowCar=CARS.find(c=>c.iceWinsUnlock);
+          if(snowCar&&iceWins>=SNOW_UNLOCK_WINS){
+            ex+=`<div style="font-size:24px;color:#5efaff">❄ Você liberou o ${snowCar.n} (${iceWins}/${SNOW_UNLOCK_WINS} vitórias no gelo)!</div>`;
+          }else{
+            ex+=`<div style="font-size:18px;color:#5efaff">❄ Vitórias no gelo: ${iceWins}/${SNOW_UNLOCK_WINS}</div>`;
+          }
+        }
         CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
       }else{
         ex+=`<div style="font-size:18px;opacity:.9;margin-top:4px">Tente novamente para ganhar +2 vitórias e +${fmtMoney(CHALLENGE_2LAP_CASH)}!</div>`;
@@ -2532,15 +2875,24 @@
     }
     const win=ranked&&pos===1;
     if(win){
-      const old=wins;wins++;
+      const old=wins,oldIce=iceWins;wins++;
+      if(isSnowTrack)iceWins++;
       cash+=WIN_CASH_REWARD;
-      try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+      try{localStorage.setItem('tbr_wins',wins);localStorage.setItem('tbr_ice_wins',iceWins)}catch(e){}
       syncWalletStorage();
       renderProfileHeader();
       ex+=`<div style="font-size:22px;margin-top:4px">Vitórias: ${wins} · +${fmtMoney(WIN_CASH_REWARD)} (Saldo: ${fmtMoney(cash)})</div>`;
+      if(isSnowTrack){
+        const snowCar=CARS.find(c=>c.iceWinsUnlock);
+        if(snowCar&&oldIce<SNOW_UNLOCK_WINS&&iceWins>=SNOW_UNLOCK_WINS){
+          ex+=`<div style="font-size:26px;color:#5efaff">❄ ${SNOW_UNLOCK_WINS} vitórias no gelo! Você liberou o ${snowCar.n}!</div>`;
+        }else{
+          ex+=`<div style="font-size:18px;color:#5efaff">❄ Vitórias na Corrida Gelada: ${iceWins}/${SNOW_UNLOCK_WINS}</div>`;
+        }
+      }
       CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})
     }
-    if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+    if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
     won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?`<div class="vit">${activeLaps} VOLTAS COMPLETAS!</div>`:`Você terminou em ${pos}º lugar!`)+ex;
     renderEndStandings(getSortedRacers());
     $('end').style.display='flex';
@@ -2550,6 +2902,7 @@
     const up=(k,a)=>{
       const r=racers.find(x=>x.key===k);if(!r||!a)return;
       r.tx=a[0];r.tz=a[1];r.ta=a[2];r.s=a[3];r.l=a[4];r.idx=a[5];r.nb=!!a[6];
+      if(a[10]!==undefined)r.gems=+a[10]||0;
       if(a[7]&&!r.fin){
         assignFinishPos(r,+a[8]||0,+a[9]||0);
       }
@@ -2560,23 +2913,26 @@
     const m=r.mesh;m.position.set(r.x,0,r.z);m.rotation.y=r.a;m.userData.spin.forEach(t=>t.rotation.x+=r.s*dt/(t.userData.r||.46));(m.userData.flames||[]).forEach(f=>{f.visible=!!r.nb;if(r.nb)f.scale.set(1,1,.8+Math.random()*.6)})}
   function netTick(dt){if(!player||state==='menu')return;netT+=dt;if(netT<.05)return;netT=0;
     const ids=racers.filter(r=>r.net&&r.key[0]==='p').map(r=>r.key.slice(2));if(!ids.length)return;
-    const pk=r=>[+r.x.toFixed(2),+r.z.toFixed(2),+r.a.toFixed(3),+r.s.toFixed(1),r.l,r.idx,r.nb?1:0,r.fin?1:0,r.fin||0,+(r.finTime||0).toFixed(2)],m={t:'st',p:pk(player)},bots=racers.filter(r=>!r.net&&r.key&&r.key[0]==='b');
+    const pk=r=>[+r.x.toFixed(2),+r.z.toFixed(2),+r.a.toFixed(3),+r.s.toFixed(1),r.l,r.idx,r.nb?1:0,r.fin?1:0,r.fin||0,+(r.finTime||0).toFixed(2),r.gems||0],m={t:'st',p:pk(player)},bots=racers.filter(r=>!r.net&&r.key&&r.key[0]==='b');
     if(bots.length){m.b=[];bots.forEach(r=>m.b[+r.key.slice(2)]=pk(r))}ids.forEach(id=>send(id,m))}
   function dropNet(id){if(state==='menu')return;racers=racers.filter(r=>{const g=r.net&&(r.key==='p:'+id||(r.key[0]==='b'&&hostId===id));if(g)scene.remove(r.mesh);return !g})}
-  function backToMenu(){racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;elimProcessedLap=0;huntActive=false;if(huntRelic)huntRelic.visible=false;state='menu';ped.visible=true;
+  function backToMenu(){racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;elimProcessedLap=0;huntActive=false;if(huntRelic)huntRelic.visible=false;clearGems();state='menu';ped.visible=true;
     $('ttHud').style.display='none';$('lapBanner').style.display='none';$('endBoard').innerHTML='';
     if(AC){eg.gain.value=0;ng.gain.value=0}showCar();updateTrackUI();$('menu').style.display='flex';$('hud').style.display='none';$('end').style.display='none';$('big').textContent=''}
   $('again').onclick=backToMenu;
   $('bt').onclick=()=>{botsOn=!botsOn;try{localStorage.setItem('tbr_bots',botsOn?'1':'0')}catch(e){}setBots()};setBots();
   $('md').onclick=()=>{
-    if(!eliminationMode&&!challenge2LapMode){
-      eliminationMode=true;challenge2LapMode=false;
+    if(!eliminationMode&&!challenge2LapMode&&!gemHuntMode){
+      eliminationMode=true;challenge2LapMode=false;gemHuntMode=false;
     }else if(eliminationMode){
-      eliminationMode=false;challenge2LapMode=true;
+      eliminationMode=false;challenge2LapMode=true;gemHuntMode=false;
+    }else if(challenge2LapMode){
+      eliminationMode=false;challenge2LapMode=false;gemHuntMode=true;
     }else{
-      eliminationMode=false;challenge2LapMode=false;
+      eliminationMode=false;challenge2LapMode=false;gemHuntMode=false;
     }
     try{
+      localStorage.setItem('tbr_game_mode',gemHuntMode?'gem':(eliminationMode?'elim':(challenge2LapMode?'2lap':'normal')));
       localStorage.setItem('tbr_elim_mode',eliminationMode?'1':'0');
       localStorage.setItem('tbr_2lap_mode',challenge2LapMode?'1':'0');
     }catch(e){}
@@ -2610,6 +2966,9 @@
   $('cid').onclick=()=>{if(prof)copyText(prof.id,'ID copiado: '+prof.id)};
   $('cln').onclick=()=>{if(prof)copyText(getInviteLink(),'Link copiado! Mande para seu amigo')};
   $('copyRoomLink').onclick=()=>{if(prof)copyText(getInviteLink(`&room=${encodeURIComponent(roomCode||prof.id)}`),'Link da sala copiado!')};
+  $('rcpv').onclick=()=>changeRoomCar(-1);
+  $('rcnx').onclick=()=>changeRoomCar(1);
+  $('cancelRoomBtn').onclick=()=>leaveOrCancelRoom(false);
   $('roomBtn').onclick=openRoomModal;
   $('closeRoomModal').onclick=()=>$('roomModal').style.display='none';
   $('startRoomRace').onclick=startMultiRoomRace;
@@ -2655,6 +3014,7 @@
       btn.onclick=()=>{
         $('pn').value=item.name;
         $('pidIn').value=item.id;
+        enter();
       };
       box.appendChild(btn);
     });
@@ -2694,7 +3054,7 @@
     showCar();
     renderQr();
     startPeer();
-    toast(`Conta carregada: ${prof.name} (${prof.id}) · 🏆 ${wins} · ${fmtMoney(cash)}`);
+    toast(`Perfil ativo: ${prof.name} (${prof.id})`);
   }
 
   $('pok').onclick=enter;
@@ -2745,11 +3105,19 @@
     eo.frequency.setTargetAtTime((r.def.tractor?40:55)+k*170+(r.nb?40:0),t,.05);eg.gain.setTargetAtTime(muted?0:.04+.06*k,t,.05);ng.gain.setTargetAtTime(muted?0:(r.nb?.1:.01+k*.025),t,.05)}
   const clock=new THREE.Clock(),camP=new THREE.Vector3(),look=new THREE.Vector3();let ang=0;
   function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);fwUpdate(dt);netTick(dt);
+    const nowSec=performance.now()*.004;
+    if(gemHuntMode&&gems.length){
+      gems.forEach(g=>{
+        if(g.collected)return;
+        g.crystal.rotation.y+=dt*2.8;
+        g.mesh.position.y=1.35+Math.sin(nowSec+g.phase)*.22;
+      });
+    }
     if(huntActive&&huntRelic&&huntRelic.visible){
       huntRelic.userData.core.rotation.y+=dt*2.4;
       huntRelic.userData.core.rotation.x+=dt*1.3;
       huntRelic.userData.ring.rotation.z-=dt*1.9;
-      huntRelic.position.y=1.65+Math.sin(performance.now()*.004)*.28;
+      huntRelic.position.y=1.65+Math.sin(nowSec)*.28;
     }
     if(won&&state==='done'){fwT-=dt;if(fwT<=0){fwT=.25+Math.random()*.3;const ah=30+Math.random()*35,lt=(Math.random()-.5)*60;
       burst(player.x+Math.sin(player.a)*ah+Math.cos(player.a)*lt,16+Math.random()*22,player.z+Math.cos(player.a)*ah-Math.sin(player.a)*lt)}}
@@ -2767,6 +3135,17 @@
         const prevLap=r.l;
         const ni=near(r,r.idx);if(r.idx>N*.8&&ni<N*.2)r.l++;else if(r.idx<N*.2&&ni>N*.8)r.l--;r.idx=ni;r.lat=lat;
 
+        if(gemHuntMode&&state==='race'&&!r.fin){
+          for(let gi=0;gi<gems.length;gi++){
+            const g=gems[gi];
+            if(g.collected)continue;
+            if(Math.hypot(r.x-g.x,r.z-g.z)<GEM_COLLECT_RADIUS){
+              collectGem(g,r);
+              if(state==='done')return;
+            }
+          }
+        }
+
         if(r===player&&huntActive&&huntRelic&&huntRelic.visible){
           const dRelic=Math.hypot(r.x-huntRelic.position.x,r.z-huntRelic.position.z);
           if(dRelic<3.4){
@@ -2783,7 +3162,7 @@
           }
         }
 
-        if(r===player&&r.l>prevLap&&r.l>=1){
+        if(!gemHuntMode&&r===player&&r.l>prevLap&&r.l>=1){
           const lapDur=Math.max(.01,raceT-lapStartT);
           lapStartT=raceT;
           lapTimes.push(lapDur);
@@ -2817,7 +3196,7 @@
           }
         }
 
-        if(r.l>=activeLaps&&!r.fin&&!r.elim){
+        if(!gemHuntMode&&r.l>=activeLaps&&!r.fin&&!r.elim){
           if(r===player)finishPlayer();
           else assignFinishPos(r,0,raceT);
         }});
@@ -2825,13 +3204,16 @@
       const sorted=getSortedRacers();
       updateLiveBoard(sorted);
       const aliveCount=racers.filter(x=>!x.elim).length;
-      $('pos').innerHTML=eliminationMode
-        ?`ELIM<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · vivos ${aliveCount}</small>`
-        :(kingMode
-          ?`VS REI<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · ${sorted.indexOf(player)+1}º</small>`
-          :(challenge2LapMode
-            ?`2 VOLTAS<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · +2 vitórias</small>`
-            :`${sorted.indexOf(player)+1}º<small>de ${racers.length} · volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps}</small>`));
+      const remGemsNow=getRemainingGemsCount();
+      $('pos').innerHTML=gemHuntMode
+        ?`💎 ${player.gems||0}<small>restam ${remGemsNow}/${GEM_TOTAL} · ${sorted.indexOf(player)+1}º</small>`
+        :(eliminationMode
+          ?`ELIM<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · vivos ${aliveCount}</small>`
+          :(kingMode
+            ?`VS REI<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · ${sorted.indexOf(player)+1}º</small>`
+            :(challenge2LapMode
+              ?`2 VOLTAS<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · +2 vitórias</small>`
+              :`${sorted.indexOf(player)+1}º<small>de ${racers.length} · volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps}</small>`)));
       updateTimeTrialHud();
       $('spd').innerHTML=`${Math.max(0,Math.round(player.s*3.2))}<small> km/h</small>`;
       const fx=Math.sin(player.a),fz=Math.cos(player.a),k=1-Math.exp(-6*dt);
@@ -2839,9 +3221,9 @@
       look.set(player.x+fx*7,1.2,player.z+fz*7);cam.lookAt(look);
       cam.fov=THREE.MathUtils.lerp(cam.fov,62+Math.max(0,player.s)*.28+(player.nb?14:0),.08);cam.updateProjectionMatrix();
       sun.position.set(player.x+50,90,player.z+35);sun.target.position.set(player.x,0,player.z);
-      $('nb').style.width=player.nitro*100+'%';$('nit').classList.toggle('full',player.nitro>=1);$('nl').textContent=player.nb?'NITRO!!!':player.lock?'NITRO ESGOTADO · recarregando':player.nitro>=1?'NITRO PRONTO · segure T':'NITRO · carregando';
-      audioUpdate(player);minimap()}
-    sky.position.copy(cam.position);comp.render()}
+      $('nb').style.width=player.nitro*100+'%';$('nit').classList.toggle('full',player.nitro>=1);$('nl').textContent=player.nb?'NITRO!!!':player.lock?'RECARREGANDO…':'NITRO · segure T';
+      minimap();audioUpdate(player)}
+    sky.position.set(cam.position.x,0,cam.position.z);comp.render()}
   loop();
 </script>
 </body>
