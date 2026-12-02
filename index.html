@@ -301,6 +301,13 @@
         [0,260],[-165,260],[-255,250],[-265,165],
         [-265,0],[-265,-165],[-255,-250],[-165,-260]
       ]
+    },
+    {
+      name:'Corrida Gelada',
+      desc:'Cenário invernal com neve nas árvores, montanhas e chão, mantendo aderência normal da pista.',
+      tension:.84,
+      snow:true,
+      pts:[[0,-165],[155,-185],[250,-90],[215,40],[255,145],[120,215],[-25,175],[-145,225],[-245,120],[-215,-25],[-250,-135],[-125,-195]]
     }
   ];
   const CARS=[
@@ -457,9 +464,11 @@
     g.fillStyle='rgba(0,0,0,.2)';g.fillRect(w*.28,0,18,h);g.fillRect(w*.6,0,18,h);g.fillStyle='#f2f2f2';g.fillRect(7,0,6,h);g.fillRect(w-13,0,6,h);g.fillStyle='#f4d03f';g.fillRect(w/2-2,0,4,h*.5)});
   const curbT=tex(64,64,(g,w,h)=>{g.fillStyle='#e63946';g.fillRect(0,0,w,h/2);g.fillStyle='#fff';g.fillRect(0,h/2,w,h/2)});
   const grassT=tex(128,128,(g,w,h)=>{g.fillStyle='#4f9a35';g.fillRect(0,0,w,h);noise(g,w,h,2200,['#5cab3e','#448a2e','#6bb645','#3d7d2a'])},300,300);
+  const snowT=tex(128,128,(g,w,h)=>{g.fillStyle='#eef7ff';g.fillRect(0,0,w,h);noise(g,w,h,2200,['#ffffff','#dcebf7','#e4f1fc','#cfe3f4'])},300,300);
   const checkT=tex(64,16,(g)=>{for(let x=0;x<8;x++)for(let y=0;y<2;y++){g.fillStyle=(x+y)%2?'#fff':'#111';g.fillRect(x*8,y*8,8,8)}});
 
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),new THREE.MeshStandardMaterial({map:grassT,roughness:1}));
+  const groundMat=new THREE.MeshStandardMaterial({map:grassT,roughness:1});
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),groundMat);
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
   /* ---------- Relíquia Secreta da Caçada na Pista ---------- */
@@ -493,7 +502,7 @@
 
   function positionHuntRelic(){
     if(!huntRelic||!P.length)return;
-    const baseOffsets=[310,540,420,670,730];
+    const baseOffsets=[310,540,420,670,730,480];
     huntNodeIdx=(baseOffsets[trackIdx%baseOffsets.length]+trackIdx*73)%N;
     const pt=P[huntNodeIdx];
     const nm=Nm[huntNodeIdx];
@@ -508,6 +517,12 @@
       if(ch.geometry)ch.geometry.dispose();
     }
     const tr=TRACKS[trackIdx];
+    const isSnow=!!tr.snow;
+    groundMat.map=isSnow?snowT:grassT;
+    groundMat.needsUpdate=true;
+    scene.fog.color.setHex(isSnow?0xdbeefa:FOG);
+    document.body.style.background=isSnow?'#b8dcf5':'#8fd3ff';
+
     const ctrl=tr.pts.map(([x,z])=>new THREE.Vector3(x,0,z));
     let curve=new THREE.CatmullRomCurve3(ctrl,true,'catmullrom',tr.tension??.82);
     const rawPts=curve.getSpacedPoints(N).slice(0,N);
@@ -591,16 +606,20 @@
     {const far=(x,z,m)=>{for(let i=0;i<N;i+=4)if(Math.hypot(P[i].x-x,P[i].z-z)<m)return false;return true};
       const mk=(geo,col,cnt)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:.9}),cnt);m.castShadow=true;m.userData.c=0;trackGroup.add(m);return m};
       const put=(m,x,y,z,s,sy=1)=>{if(m.userData.c>=m.count)return;m.setMatrixAt(m.userData.c++,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6,0)),new THREE.Vector3(s,s*sy,s)))};
-      const PN=150,BL=120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN),pc=[[3.6,4.6,5.2,0x1f6b35],[2.9,4.2,7.6,0x24793c],[2.0,3.6,9.8,0x2b8844]].map(([r,h,y,c])=>[mk(new THREE.ConeGeometry(r,h,7),c,PN),y]);
-      const bt=mk(new THREE.CylinderGeometry(.5,.7,4.5,6),0x6b4423,BL),bc=mk(new THREE.IcosahedronGeometry(3.6,1),0x3f9a3c,BL),bc2=mk(new THREE.IcosahedronGeometry(2.6,1),0x4fae44,BL);
+      const PN=150,BL=120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN);
+      const pineCols=isSnow?[0xdff2ff,0xeaf7ff,0xf5fbff]:[0x1f6b35,0x24793c,0x2b8844];
+      const pc=[[3.6,4.6,5.2,pineCols[0]],[2.9,4.2,7.6,pineCols[1]],[2.0,3.6,9.8,pineCols[2]]].map(([r,h,y,c])=>[mk(new THREE.ConeGeometry(r,h,7),c,PN),y]);
+      const bt=mk(new THREE.CylinderGeometry(.5,.7,4.5,6),0x6b4423,BL);
+      const bc=mk(new THREE.IcosahedronGeometry(3.6,1),isSnow?0xe8f5ff:0x3f9a3c,BL);
+      const bc2=mk(new THREE.IcosahedronGeometry(2.6,1),isSnow?0xf7fcff:0x4fae44,BL);
       let n=0,g0=0;while(n<PN&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.8;
       put(pt,x,1.5*s,z,s);pc.forEach(([m,y])=>put(m,x,y*s,z,s));n++}
       n=0;g0=0;while(n<BL&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.7;
       put(bt,x,2.2*s,z,s);put(bc,x,6.2*s,z,s,.85);put(bc2,x+1.5*s,7.6*s,z+1*s,s);n++}
-      const bu=mk(new THREE.IcosahedronGeometry(1.3,0),0x3b8a34,160);
+      const bu=mk(new THREE.IcosahedronGeometry(1.3,0),isSnow?0xeef8ff:0x3b8a34,160);
       for(let i=0;i<160;i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+9+Math.random()*10);put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
       for(let i=0;i<30;i++){const a=i/30*6.283+Math.random()*.2,r=520+Math.random()*80,h=40+Math.random()*80;
-        const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:i%3?0x4b7a4a:0x6b7d68,flatShading:true,roughness:1}));
+        const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:isSnow?(i%3?0xdbeefa:0xf3faff):(i%3?0x4b7a4a:0x6b7d68),flatShading:true,roughness:1}));
         m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);m.rotation.y=Math.random()*3;trackGroup.add(m)}}
 
     bx0=1e9;bx1=-1e9;bz0=1e9;bz1=-1e9;
@@ -659,26 +678,20 @@
       const sovCyan=new THREE.MeshStandardMaterial({color:0x80ffff,emissive:0x00f5ff,emissiveIntensity:3.5});
       const sovGold=new THREE.MeshPhysicalMaterial({color:0xffd43b,roughness:.16,metalness:.94,clearcoat:1,envMap:ENV,envMapIntensity:1.45});
 
-      /* Base larga e esculpida sem cara de F1 nem monster truck */
       bx(1.88,.2,4.35,0,.44,0,cf);
       add(slab(2.26,.46,4.95,.55,.35,.12),sovHull,0,.72,0);
-      /* Cavas integradas e discretas em volta das rodas */
       [-1,1].forEach(s=>{
         add(slab(.34,.26,1.35,.22,.22,.05),sovHull,s*1.06,.66,1.42);
         add(slab(.34,.26,1.35,.22,.22,.05),sovHull,s*1.06,.66,-1.42);
-        /* Faixas laterais em ouro + ciano */
         bx(.05,.05,3.4,s*1.14,.84,0,sovGold);
         bx(.04,.04,3.1,s*1.15,.72,0,sovCyan);
-        /* Faróis em lâmina ciano */
         bx(.52,.11,.08,s*.72,.82,2.44,sovCyan);
         bx(.56,.04,.1,s*.72,.89,2.44,sovGold);
-        /* Lanterna traseira contínua em barra */
         bx(.58,.12,.08,s*.72,.84,-2.45,sovCyan);
         flame(g,s*.52,.72,-2.58,0x00f5ff);
       });
       bx(1.56,.04,.09,0,.84,-2.46,sovCyan);
 
-      /* Domo/bolha futurista de vidro com arco dourado */
       const dome=new THREE.Mesh(new THREE.SphereGeometry(.88,24,18,0,Math.PI*2,0,Math.PI*.56),sovCanopy);
       dome.scale.set(1.06,.64,1.38);
       dome.position.set(0,.92,-.18);
@@ -690,7 +703,6 @@
       arch.position.set(0,.96,-.18);
       g.add(arch);
 
-      /* Aerofólio traseiro pequenininho, baixo e bem agressivo */
       [-1,1].forEach(s=>{
         const strut=new THREE.Mesh(new THREE.BoxGeometry(.05,.24,.28),sovGold);
         strut.position.set(s*.58,1.02,-2.12);
@@ -707,11 +719,9 @@
       miniWingTrim.rotation.x=.14;
       g.add(miniWingTrim);
 
-      /* Sub-brilho ciano no chão */
       const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.95,b.l+.75).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x00f5ff,transparent:true,opacity:.72,depthWrite:false}));
       u.position.y=.13;g.add(u);
 
-      /* Rodas esportivas de aro fechado ciano/ouro */
       [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
         const w=new THREE.Group();
         w.position.set(sx*1.04,.52,sz*1.42);
@@ -1654,8 +1664,10 @@
     const mesh=makeCar(def,color);scene.add(mesh);
     const row=Math.floor(slot/2),side=slot%2?1:-1,i=(N-10-row*5+N)%N,p=P[i],n=Nm[i],t=P[(i+1)%N].clone().sub(p).normalize();
     const baseSkill=isKing?(def.kingSkill??.87):(.86+Math.random()*.11);
+    const mass=def.b?.monsterTruck?2.1:(def.b?.tractor?1.8:1.15);
+    const rad=Math.max(1.35,(def.b?.w||2)*.64);
     const r={mesh,def,name:customName||(isPlayer?(prof?prof.name:'Você'):'Bot'),
-      x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,
+      x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,
       off:isKing?((Math.random()-.5)*3):((Math.random()-.5)*8),nitro:.35,nOn:false,lock:false,nb:false,skill:baseSkill,fin:0,finTime:0,col:'#'+new THREE.Color(color).getHexString()};
     r.idx=near(r,-1);r.lat=lat;racers.push(r);return r}
 
@@ -1739,7 +1751,14 @@
     const sp=Math.min(1,Math.abs(r.s)/12);
     const grip=onGrass?.78:1;
     r.a+=str*d.h*grip*dt*sp*Math.sign(r.s||1)*(1-.32*Math.min(1,Math.abs(r.s)/d.v));
-    r.x+=Math.sin(r.a)*r.s*dt;r.z+=Math.cos(r.a)*r.s*dt;
+
+    const fwdX=Math.sin(r.a),fwdZ=Math.cos(r.a);
+    const damp=Math.exp(-8*dt);
+    r.vx=(r.vx||0)*damp;
+    r.vz=(r.vz||0)*damp;
+    r.x+=(fwdX*r.s+(r.vx||0))*dt;
+    r.z+=(fwdZ*r.s+(r.vz||0))*dt;
+
     const m=r.mesh;m.position.set(r.x,0,r.z);m.rotation.y=r.a;m.rotation.z=-str*Math.min(1,r.s/d.v)*.04;
     m.userData.tail.emissiveIntensity=thr<0&&r.s>1?3.5:.9;
     (m.userData.flames||[]).forEach(f=>{f.visible=nb;if(nb)f.scale.set(1,1,.8+Math.random()*.6)});
@@ -1754,6 +1773,64 @@
     const nitroBoost=r.isKing?1.2:1.3;
     const want=r.def.v*r.skill*(1-Math.min(.48,Math.abs(da)*cornerPenalty))*(r.nOn?nitroBoost:1);
     drive(r,r.s<want?1:-.3,THREE.MathUtils.clamp(da*2.4,-1,1),dt)}
+
+  function resolveCarCollisions(){
+    for(let i=0;i<racers.length;i++){
+      for(let j=i+1;j<racers.length;j++){
+        const a=racers[i],b=racers[j];
+        const dx=b.x-a.x,dz=b.z-a.z;
+        const dist=Math.hypot(dx,dz);
+        const minDist=(a.rad||1.45)+(b.rad||1.45);
+        if(dist<minDist&&dist>.001){
+          const nx=dx/dist,nz=dz/dist;
+          const overlap=minDist-dist;
+          const ma=a.mass||1.15,mb=b.mass||1.15;
+          const totalM=ma+mb;
+
+          if(a.net&&!b.net){
+            b.x+=nx*overlap;b.z+=nz*overlap;
+          }else if(b.net&&!a.net){
+            a.x-=nx*overlap;a.z-=nz*overlap;
+          }else{
+            a.x-=nx*overlap*(mb/totalM);
+            a.z-=nz*overlap*(mb/totalM);
+            b.x+=nx*overlap*(ma/totalM);
+            b.z+=nz*overlap*(ma/totalM);
+          }
+
+          const afx=Math.sin(a.a),afz=Math.cos(a.a);
+          const bfx=Math.sin(b.a),bfz=Math.cos(b.a);
+          const avx=afx*a.s+(a.vx||0),avz=afz*a.s+(a.vz||0);
+          const bvx=bfx*b.s+(b.vx||0),bvz=bfz*b.s+(b.vz||0);
+          const relVx=bvx-avx,relVz=bvz-avz;
+          const velAlongNormal=relVx*nx+relVz*nz;
+
+          if(velAlongNormal<0){
+            const restitution=.38;
+            const imp=(-(1+restitution)*velAlongNormal)/((a.net?0:1/ma)+(b.net?0:1/mb));
+            const ix=imp*nx,iz=imp*nz;
+            if(!a.net){
+              a.vx=(a.vx||0)-ix/ma;
+              a.vz=(a.vz||0)-iz/ma;
+              const alongA=afx*ix+afz*iz;
+              a.s-=alongA/(ma*1.65);
+              a.a+=(nx*afz-nz*afx)*Math.min(.14,Math.abs(imp)*.004);
+            }
+            if(!b.net){
+              b.vx=(b.vx||0)+ix/mb;
+              b.vz=(b.vz||0)+iz/mb;
+              const alongB=bfx*ix+bfz*iz;
+              b.s+=alongB/(mb*1.65);
+              b.a-=(nx*bfz-nz*bfx)*Math.min(.14,Math.abs(imp)*.004);
+            }
+          }
+
+          if(!a.net)a.mesh.position.set(a.x,0,a.z);
+          if(!b.net)b.mesh.position.set(b.x,0,b.z);
+        }
+      }
+    }
+  }
 
   /* ---------- Loop ---------- */
   const mm=$('mm').getContext('2d');
@@ -2604,8 +2681,7 @@
           if(r===player)finishPlayer();
           else assignFinishPos(r,0,raceT);
         }});
-      for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){const a=racers[i],b=racers[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
-        if(d<2.6&&d>.01){const o=(2.6-d)/2,nx=dx/d,nz=dz/d,ka=a.net?0:b.net?2:1,kb=b.net?0:a.net?2:1;a.x-=nx*o*ka;a.z-=nz*o*ka;b.x+=nx*o*kb;b.z+=nz*o*kb;if(!a.net)a.s*=.985;if(!b.net)b.s*=.985}}
+      resolveCarCollisions();
       const sorted=getSortedRacers();
       updateLiveBoard(sorted);
       $('pos').innerHTML=kingMode
