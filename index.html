@@ -58,21 +58,28 @@
     .tag-pill.bot{background:#64b5f633;color:#90caf9}
     .tag-pill.king{background:#ffd93d33;color:#ffd93d}
     .tag-pill.friend{background:#81c78433;color:#a5d6a7}
-    #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:295px;text-align:left}
-    .me-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:305px;text-align:left}
+    .me-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
     #men{font-size:20px;font-weight:700}
+    .stat-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .win-pill{display:inline-flex;align-items:center;gap:4px;background:#ffd93d2b;border:1.5px solid #ffd93d;color:#ffd93d;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.2}
+    .cash-pill{display:inline-flex;align-items:center;gap:4px;background:#4cd96426;border:1.5px solid #4cd964;color:#9dffb0;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.2}
     #mid{opacity:.85;letter-spacing:2px}
     .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
     button.sm{font-size:14px;padding:6px 10px;border-radius:10px;box-shadow:0 3px 0 #0005}
     button:disabled{opacity:.45;cursor:not-allowed}
     .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;z-index:20}
-    .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(460px,92vw);text-align:center;max-height:86vh;overflow:auto}
+    .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(480px,92vw);text-align:center;max-height:86vh;overflow:auto}
     .box h2{margin:0 0 8px}
     .box input{font:600 17px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:62%;margin:6px 4px;text-transform:none}
     .king-picker{margin:14px 0;background:#252540;border:2px solid #ffd93d88;border-radius:16px;padding:14px}
     .king-picker-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .king-car-only-name{flex:1;font-size:24px;font-weight:700;color:#ffd93d;text-align:center}
+    .shop-card{background:#252540;border:2px solid #fff3;border-radius:16px;padding:12px 14px;margin:10px 0;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .shop-info{flex:1}
+    .shop-title{font-size:18px;font-weight:700;color:#ffd93d}
+    .shop-sub{font-size:13px;opacity:.88;margin-top:2px}
+    .shop-price{font-size:15px;font-weight:700;color:#9dffb0;margin-top:4px}
     .fr{display:flex;align-items:center;gap:8px;margin:8px 0;text-align:left;background:#252540;padding:8px 10px;border-radius:12px}.fr .fn{flex:1}.fr small{display:block;opacity:.75;letter-spacing:1px}.dot{width:12px;height:12px;border-radius:50%;flex:none}
     .badge{font-size:12px;padding:3px 8px;border-radius:8px;background:#fff2;font-weight:700}
     .badge.ok{background:#4cd96433;color:#9dffb0;border:1px solid #4cd96488}
@@ -91,10 +98,17 @@
 <body>
 <div id="menu">
   <div id="me">
-    <div class="me-top"><b id="men"></b><span class="win-pill" id="mwins">🏆 0</span></div>
+    <div class="me-top">
+      <b id="men"></b>
+      <div class="stat-pills">
+        <span class="win-pill" id="mwins">🏆 0</span>
+        <span class="cash-pill" id="mcash">$ 0</span>
+      </div>
+    </div>
     <span id="mid"></span>
     <div id="mst" style="margin-top:4px;font-size:14px"></div>
     <div class="row2">
+      <button class="sm" id="shopBtn" style="background:#ffd93d">Loja</button>
       <button class="sm" id="cid">Copiar ID</button>
       <button class="sm" id="cln">Copiar link</button>
       <button class="sm" id="roomBtn">Criar sala</button>
@@ -133,6 +147,16 @@
 <div id="big"></div>
 <div id="toast"></div>
 
+<div id="shopModal" class="modal">
+  <div class="box">
+    <h2>🛒 Loja de Carros</h2>
+    <div id="shopBalance" style="font-size:16px;font-weight:700;color:#9dffb0;margin-bottom:8px"></div>
+    <div style="font-size:13px;opacity:.85;margin-bottom:10px">Compre o carro e ele fica liberado para você correr. Ganhe <b>$ 150</b> por vitória!</div>
+    <div id="shopList"></div>
+    <button id="shopClose" style="margin-top:12px">Fechar</button>
+  </div>
+</div>
+
 <div id="kingModal" class="modal">
   <div class="box">
     <h2>👑 Rei do Asfalto</h2>
@@ -154,7 +178,7 @@
 <div id="profile" class="modal" style="display:flex">
   <div class="box">
     <h2>Quem vai correr?</h2>
-    <p style="margin:0 0 8px;font-size:16px">Digite seu nome ou cole um ID para entrar.</p>
+    <p style="margin:0 0 8px;font-size:16px">Digite seu nome ou cole um ID para entrar e recuperar suas vitórias.</p>
     <input id="pn" maxlength="14" placeholder="Seu nome no jogo" autocomplete="off"><br>
     <input id="pidIn" maxlength="10" placeholder="Seu ID" autocomplete="off" style="text-transform:uppercase"><br>
     <div id="savedProfilesWrap" style="display:none">
@@ -229,6 +253,7 @@
   /* ---------- Config ---------- */
   const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, KING_LAPS=2, W=24, CURB_W=2.8, N=1000, RAIL=W/2+CURB_W-.4;
   const ADM_ID='10PA13A', ADM_NAME='Pontin';
+  const WIN_CASH_REWARD=150, CHALLENGE_2LAP_CASH=250;
   const PEER_ICE_CONFIG={
     config:{
       iceServers:[
@@ -298,6 +323,55 @@
     {n:'Apex Zero F1',c:0x111524,v:114,acc:62,h:3.15,unlock:90,nit:2.0,b:{w:2.38,h:.34,l:5.35,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1}},
     {n:'Apex Prime F1',c:0xf8fafc,v:120,acc:66,h:3.25,unlock:110,nit:2.2,b:{w:2.4,h:.34,l:5.4,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0xffd43b,f1:1,whiteGold:1}},
     {
+      n:'Rosa As GT-F1',
+      c:0xff2a9d,
+      v:124,
+      acc:69,
+      h:3.32,
+      unlock:120,
+      nit:2.35,
+      b:{w:2.36,h:.38,l:5.25,cw:1.34,ch:.42,cl:1.62,cz:-.22,neon:0xff66c4,pinkAceF1GT:true}
+    },
+    {
+      id:'shop_cheap',
+      n:'Compacto Pop',
+      tier:'Barato',
+      price:450,
+      c:0x38bdf8,
+      v:66,
+      acc:34,
+      h:2.25,
+      nit:1.1,
+      shopUnlock:true,
+      b:{w:1.95,h:.66,l:3.75,cw:1.62,ch:.72,cl:1.95,cz:-.25,sp:1,neon:0x38bdf8}
+    },
+    {
+      id:'shop_mid',
+      n:'Vortex Street',
+      tier:'Médio',
+      price:1250,
+      c:0xf97316,
+      v:92,
+      acc:52,
+      h:2.75,
+      nit:1.55,
+      shopUnlock:true,
+      b:{w:2.18,h:.46,l:4.75,cw:1.5,ch:.48,cl:1.82,cz:-.18,sp:1,big:1,stripe:1,neon:0xffd43b,hyper:1}
+    },
+    {
+      id:'shop_expensive',
+      n:'Hyperion Apex',
+      tier:'Caro',
+      price:2800,
+      c:0xd946ef,
+      v:122,
+      acc:68,
+      h:3.28,
+      nit:2.25,
+      shopUnlock:true,
+      b:{w:2.38,h:.35,l:5.3,cw:1.22,ch:.38,cl:1.52,cz:-.24,neon:0x00ffe1,f1:1}
+    },
+    {
       n:'Rei do Asfalto',
       c:0x3b1266,
       v:112,
@@ -330,7 +404,8 @@
       b:{w:2.38,h:.35,l:5.35,cw:1.18,ch:.38,cl:1.5,cz:-.24,neon:0xff4fa3,f1:1,damiPA:true}
     }
   ];
-  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock);
+  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock);
+  const SHOP_CARS=CARS.filter(c=>c.shopUnlock);
   const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
 
   /* ---------- Cena ---------- */
@@ -535,13 +610,14 @@
     const cn=!!b.cyanNeon;
     const body=new THREE.MeshPhysicalMaterial({
       color:cn?0x062936:color,
-      roughness:b.whiteGold?.18:.24,
-      metalness:b.whiteGold?.68:.55,
+      roughness:b.whiteGold?.18:(b.pinkAceF1GT?.18:.24),
+      metalness:b.whiteGold?.68:(b.pinkAceF1GT?.78:.55),
       clearcoat:1,
       clearcoatRoughness:.05,
       envMap:ENV,
       envMapIntensity:1.15,
       ...(cn?{emissive:0x00e5ff,emissiveIntensity:.75}:{}),
+      ...(b.pinkAceF1GT?{iridescence:1,iridescenceIOR:1.75,iridescenceThicknessRange:[240,680],emissive:0xff1493,emissiveIntensity:.28}:{}),
       ...(b.hyper?{iridescence:1,iridescenceIOR:1.85,iridescenceThicknessRange:[260,720],metalness:.88,roughness:.2}:{})
     });
     const cyanGlowMat=new THREE.MeshStandardMaterial({color:0x5efaff,emissive:0x00f5ff,emissiveIntensity:3.4});
@@ -553,7 +629,95 @@
     const add=(geo,mat,x,y,z,sh=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=sh;g.add(m);return m};
     const bx=(w,h,l,x,y,z,mat)=>add(new THREE.BoxGeometry(w,h,l),mat,x,y,z);
     const y0=.5+b.h/2,top=y0+b.h/2,hy=.5+b.h*.65,tfC=b.ch*.8,tbC=b.ch*.55;
-    {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:cn?0x00f5ff:0x000000,map:SHT,transparent:true,opacity:cn?.75:.55,depthWrite:false}));sh.position.y=.11;g.add(sh)}
+    {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.pinkAceF1GT?0xff4fa3:(cn?0x00f5ff:0x000000),map:SHT,transparent:true,opacity:b.pinkAceF1GT?.72:(cn?.75:.55),depthWrite:false}));sh.position.y=.11;g.add(sh)}
+
+    if(b.pinkAceF1GT){
+      g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+      const pinkGlow=new THREE.MeshStandardMaterial({color:0xff85cc,emissive:0xff1e9e,emissiveIntensity:3.0});
+      const aceTex=tex(256,128,q=>{
+        q.fillStyle='#2b0820';q.fillRect(0,0,256,128);
+        q.strokeStyle='#ffd43b';q.lineWidth=8;q.strokeRect(8,8,240,112);
+        q.textAlign='center';q.textBaseline='middle';
+        q.font="italic 900 92px 'Arial Black',Impact,sans-serif";
+        q.lineJoin='round';q.lineWidth=14;q.strokeStyle='#ffd43b';
+        q.strokeText('A',128,67);
+        q.fillStyle='#ff66c4';q.fillText('A',128,67);
+      });
+      const aceMat=new THREE.MeshStandardMaterial({map:aceTex,roughness:.22,metalness:.25,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+
+      add(slab(1.18,.4,3.55,.32,.14,.12),body,0,.68,-.12);
+      add(slab(.74,.28,1.9,.46,.06,.22),body,0,.58,1.62);
+      bx(.18,.04,2.85,0,.89,.15,goldMat);
+      bx(.32,.04,1.45,0,.73,1.55,goldMat);
+
+      [-1,1].forEach(s=>{
+        add(slab(.78,.46,2.45,.36,.24,.1),body,s*.82,.68,-.32);
+        bx(.56,.24,.18,s*.82,.72,.82,cf);
+        bx(.06,.24,1.65,s*1.21,.64,-.28,pinkGlow);
+        bx(.44,.05,1.85,s*.82,.92,-.32,goldMat);
+        const acePlate=new THREE.Mesh(new THREE.PlaneGeometry(1.56,.44),aceMat);
+        acePlate.position.set(s*1.225,.69,-.32);
+        acePlate.rotation.y=s*(Math.PI/2);
+        g.add(acePlate);
+        bx(.34,.14,.1,s*.78,.68,2.48,head);
+        bx(.38,.12,.1,s*.82,.66,-2.48,tail);
+        flame(g,s*.48,.66,-2.65,0xff4fa3);
+      });
+
+      bx(.82,.16,1.25,0,.85,-.24,cf);
+      bx(.66,.26,.76,0,.92,-.52,glass);
+      add(new THREE.TorusGeometry(.42,.05,10,22,Math.PI).rotateX(Math.PI/2),goldMat,0,.96,.12);
+      add(slab(.4,.48,1.05,.25,.35,.15),body,0,1.08,-.66);
+      bx(.22,.24,.14,0,1.16,-.16,goldMat);
+
+      bx(2.56,.07,.62,0,.32,2.38,goldMat);
+      bx(2.46,.06,.34,0,.44,2.28,body);
+      [-1,1].forEach(s=>{
+        bx(.07,.38,.78,s*1.28,.46,2.34,body);
+        bx(.05,.05,.72,s*1.30,.62,2.34,pinkGlow);
+        bx(.08,.96,.82,s*1.02,.96,-2.28,goldMat);
+        bx(.05,.92,.76,s*1.05,.96,-2.28,pinkGlow);
+      });
+      bx(2.14,.09,.56,0,1.34,-2.3,body);
+      bx(2.18,.04,.6,0,1.40,-2.3,goldMat);
+      bx(2.04,.07,.38,0,1.08,-2.24,cf);
+      bx(1.44,.08,3.25,0,.40,-.1,cf);
+
+      const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.9,b.l+.75).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4fa3,transparent:true,opacity:.72,depthWrite:false}));
+      u.position.y=.13;g.add(u);
+
+      [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
+        const z=sz>0?1.72:-1.68;
+        const x=sx*(sz>0?1.12:1.18);
+        const arm1=new THREE.Mesh(new THREE.BoxGeometry(.92,.06,.09),goldMat);
+        arm1.position.set(sx*(x*.52),.50,z+(sz>0?.12:-.12));
+        arm1.rotation.y=-sx*sz*.22;
+        g.add(arm1);
+        const arm2=new THREE.Mesh(new THREE.BoxGeometry(.92,.06,.09),cf);
+        arm2.position.set(sx*(x*.52),.44,z+(sz>0?-.12:.12));
+        arm2.rotation.y=sx*sz*.22;
+        g.add(arm2);
+
+        const w=new THREE.Group();
+        w.position.set(x,.54,z);
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.54,.54,.56,28).rotateZ(Math.PI/2),M(0x0c0c0f,.95,0));
+        tire.castShadow=true;tire.userData.r=.54;
+        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.58,24).rotateZ(Math.PI/2),goldMat));
+        tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.61,20).rotateZ(Math.PI/2),pinkGlow));
+        tire.add(new THREE.Mesh(new THREE.TorusGeometry(.38,.038,8,24).rotateY(Math.PI/2),goldMat));
+        for(let k=0;k<6;k++){
+          const sp=new THREE.Mesh(new THREE.BoxGeometry(.62,.06,.12),M(0x161820,.45,.6));
+          sp.rotation.x=k*Math.PI/6;
+          tire.add(sp);
+        }
+        w.add(tire);
+        g.add(w);
+        g.userData.spin.push(tire);
+        if(sz>0)g.userData.front.push(w);
+      });
+      flame(g,0,.72,-2.66,0xffd43b);
+      return g;
+    }
 
     if(b.kingHybrid){
       g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
@@ -879,12 +1043,12 @@
     [-1,1].forEach(s=>flame(g,s*b.w*.28,.45,-b.l/2-.2,cn?0x00f5ff:(b.rosso?0xff4d2e:b.hyper?0x38a8ff:undefined)));
     return g}
 
-  /* ---------- Estado & Desafio do Tempo / Corrida contra o Rei ---------- */
+  /* ---------- Estado & Desafio do Tempo / Corrida contra o Rei / Loja ---------- */
   let won=false,fwT=0,ranked=false,timeTrial=false,kingMode=false,state='menu',sel=0,racers=[],player=null,countT=0,raceT=0,finished=0,lat=0;
   let lapStartT=0,lapTimes=[],bestLapT=0,bannerTimer=0;
   let challenge2LapMode=false, targetTime2Lap=0, challengeWon2=false;
   let kingPickIdx=0, pendingKingDef=null;
-  let prof=null,savedList=[],friends=[],botsOn=true;
+  let prof=null,savedList=[],accountsStore={},friends=[],botsOn=true;
   const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
   const $=id=>document.getElementById(id);
 
@@ -892,9 +1056,12 @@
   const ped=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6,.6,32),new THREE.MeshStandardMaterial({color:0x2b2d42,roughness:.5}));
   ped.position.y=.3;ped.receiveShadow=true;scene.add(ped);
   let prev;
-  let wins=0,bestT=0,huntUnlocked=false,kingUnlocked=false;
+  let wins=0,cash=0,ownedShopIds=[],bestT=0,huntUnlocked=false,kingUnlocked=false;
   try{
     wins=+localStorage.getItem('tbr_wins')||0;
+    cash=+localStorage.getItem('tbr_cash')||0;
+    ownedShopIds=JSON.parse(localStorage.getItem('tbr_shop_owned'))||[];
+    if(!Array.isArray(ownedShopIds))ownedShopIds=[];
     bestT=+localStorage.getItem('tbr_best')||0;
     bestLapT=+localStorage.getItem('tbr_best_lap')||0;
     trackIdx=+(localStorage.getItem('tbr_track')||0);
@@ -903,13 +1070,137 @@
     kingUnlocked=localStorage.getItem('tbr_king_unlocked')==='1';
   }catch(e){}
   const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
+  const fmtMoney=v=>`$ ${Math.max(0,Math.floor(+v||0)).toLocaleString('pt-BR')}`;
   const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
   const cleanId=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   const nm=v=>String(v||'Piloto').trim().slice(0,14)||'Piloto';
 
+  function accountKey(nameStr,idStr){
+    return `${nm(nameStr).toLowerCase()}::${cleanId(idStr)}`;
+  }
+
+  function loadAccountsStore(){
+    try{
+      const raw=JSON.parse(localStorage.getItem('tbr_accounts_v1'))||{};
+      accountsStore=(raw&&typeof raw==='object')?raw:{};
+    }catch(e){
+      accountsStore={};
+    }
+  }
+
+  function persistAccountProgress(nameStr,idStr,snapshot=null){
+    const cId=cleanId(idStr);
+    const cName=nm(nameStr);
+    if(!cId)return;
+    loadAccountsStore();
+    const k=accountKey(cName,cId);
+    const prevRec=accountsStore[k]||{};
+    const byIdRec=Object.values(accountsStore).find(x=>x&&cleanId(x.id)===cId)||{};
+    const baseRec={...byIdRec,...prevRec};
+    const mergedOwned=Array.from(new Set([
+      ...(Array.isArray(baseRec.ownedShopIds)?baseRec.ownedShopIds:[]),
+      ...(Array.isArray(snapshot?.ownedShopIds)?snapshot.ownedShopIds:ownedShopIds)
+    ]));
+    const nextRec={
+      id:cId,
+      name:cName,
+      wins:Math.max(+(baseRec.wins||0),+(snapshot?.wins??wins)||0),
+      cash:Math.max(+(baseRec.cash||0),+(snapshot?.cash??cash)||0),
+      ownedShopIds:mergedOwned,
+      bestT:(snapshot?.bestT??bestT)||baseRec.bestT||0,
+      bestLapT:(snapshot?.bestLapT??bestLapT)||baseRec.bestLapT||0,
+      huntUnlocked:!!(baseRec.huntUnlocked||(snapshot?.huntUnlocked??huntUnlocked)),
+      kingUnlocked:!!(baseRec.kingUnlocked||(snapshot?.kingUnlocked??kingUnlocked)),
+      updatedAt:Date.now()
+    };
+    accountsStore[k]=nextRec;
+    try{localStorage.setItem('tbr_accounts_v1',JSON.stringify(accountsStore))}catch(e){}
+    return nextRec;
+  }
+
+  function applyAccountProgress(nameStr,idStr,incomingSnap=null){
+    const cId=cleanId(idStr);
+    const cName=nm(nameStr);
+    if(!cId)return;
+    loadAccountsStore();
+    const k=accountKey(cName,cId);
+    const exactRec=accountsStore[k]||{};
+    const sameIdRecs=Object.values(accountsStore).filter(x=>x&&cleanId(x.id)===cId);
+    const bestWins=Math.max(
+      +(exactRec.wins||0),
+      ...sameIdRecs.map(x=>+(x.wins||0)),
+      +(incomingSnap?.wins||0)
+    );
+    const bestCash=Math.max(
+      +(exactRec.cash||0),
+      ...sameIdRecs.map(x=>+(x.cash||0)),
+      +(incomingSnap?.cash||0)
+    );
+    const mergedOwned=Array.from(new Set([
+      ...(Array.isArray(exactRec.ownedShopIds)?exactRec.ownedShopIds:[]),
+      ...sameIdRecs.flatMap(x=>Array.isArray(x.ownedShopIds)?x.ownedShopIds:[]),
+      ...(Array.isArray(incomingSnap?.ownedShopIds)?incomingSnap.ownedShopIds:[])
+    ]));
+    const bestTotal=Math.min(
+      ...[exactRec.bestT,...sameIdRecs.map(x=>x.bestT),incomingSnap?.bestT].filter(v=>typeof v==='number'&&v>0).concat([Infinity])
+    );
+    const bestLap=Math.min(
+      ...[exactRec.bestLapT,...sameIdRecs.map(x=>x.bestLapT),incomingSnap?.bestLapT].filter(v=>typeof v==='number'&&v>0).concat([Infinity])
+    );
+    const hasHunt=!!(exactRec.huntUnlocked||sameIdRecs.some(x=>x.huntUnlocked)||incomingSnap?.huntUnlocked);
+    const hasKing=!!(exactRec.kingUnlocked||sameIdRecs.some(x=>x.kingUnlocked)||incomingSnap?.kingUnlocked);
+
+    wins=bestWins;
+    cash=bestCash;
+    ownedShopIds=mergedOwned;
+    bestT=Number.isFinite(bestTotal)?bestTotal:0;
+    bestLapT=Number.isFinite(bestLap)?bestLap:0;
+    huntUnlocked=hasHunt;
+    kingUnlocked=hasKing;
+
+    try{
+      localStorage.setItem('tbr_wins',String(wins));
+      localStorage.setItem('tbr_cash',String(cash));
+      localStorage.setItem('tbr_shop_owned',JSON.stringify(ownedShopIds));
+      if(bestT>0)localStorage.setItem('tbr_best',String(bestT));
+      if(bestLapT>0)localStorage.setItem('tbr_best_lap',String(bestLapT));
+      localStorage.setItem('tbr_hunt_cyan_x',huntUnlocked?'1':'0');
+      localStorage.setItem('tbr_king_unlocked',kingUnlocked?'1':'0');
+    }catch(e){}
+
+    persistAccountProgress(cName,cId,{wins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+    renderProfileHeader();
+    if(state==='menu')showCar();
+  }
+
+  function syncWalletStorage(){
+    try{
+      localStorage.setItem('tbr_cash',String(cash));
+      localStorage.setItem('tbr_shop_owned',JSON.stringify(ownedShopIds));
+    }catch(e){}
+    if(prof&&prof.id){
+      loadAccountsStore();
+      const k=accountKey(prof.name,prof.id);
+      if(accountsStore[k]){
+        accountsStore[k].cash=cash;
+        accountsStore[k].ownedShopIds=[...ownedShopIds];
+        accountsStore[k].updatedAt=Date.now();
+        try{localStorage.setItem('tbr_accounts_v1',JSON.stringify(accountsStore))}catch(e){}
+      }
+    }
+    renderProfileHeader();
+  }
+
+  function addCash(amount){
+    const addV=Math.max(0,Math.floor(+amount||0));
+    cash+=addV;
+    syncWalletStorage();
+  }
+
   function renderProfileHeader(){
     if($('men'))$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';
     if($('mwins'))$('mwins').textContent=`🏆 ${wins}`;
+    if($('mcash'))$('mcash').textContent=fmtMoney(cash);
     if($('mid'))$('mid').textContent=prof?'ID: '+prof.id:'';
   }
 
@@ -944,6 +1235,7 @@
     if(d.admOnly)return isAdmUser();
     if(d.huntUnlock)return !!huntUnlocked;
     if(d.kingUnlock)return !!kingUnlocked;
+    if(d.shopUnlock)return ownedShopIds.includes(d.id);
     return (d.unlock||0)<=wins;
   }
 
@@ -952,6 +1244,66 @@
     CARS.forEach((d,i)=>{if(canUseCar(d))list.push(i)});
     return list.length?list:[0];
   }
+
+  function openShopModal(){
+    renderShop();
+    $('shopModal').style.display='flex';
+  }
+
+  function renderShop(){
+    renderProfileHeader();
+    if($('shopBalance'))$('shopBalance').textContent=`Seu saldo: ${fmtMoney(cash)}`;
+    const list=$('shopList');
+    if(!list)return;
+    list.innerHTML='';
+    SHOP_CARS.forEach(car=>{
+      const owned=ownedShopIds.includes(car.id);
+      const canAfford=cash>=(car.price||0);
+      const carIdx=CARS.indexOf(car);
+      const row=document.createElement('div');
+      row.className='shop-card';
+
+      const info=document.createElement('div');
+      info.className='shop-info';
+      info.innerHTML=`<div class="shop-title">${car.n} <span class="badge">${car.tier||''}</span></div>
+        <div class="shop-sub">Vel ${car.v} · Acel ${car.acc} · Curvas ${Math.round(car.h*30)}</div>
+        <div class="shop-price">${owned?'✔ Comprado e liberado':`Preço: ${fmtMoney(car.price)}`}</div>`;
+
+      const btn=document.createElement('button');
+      btn.className='sm';
+      if(owned){
+        btn.textContent='Selecionar';
+        btn.style.background='#4cd964';
+        btn.onclick=()=>{
+          if(carIdx>=0)sel=carIdx;
+          $('shopModal').style.display='none';
+          showCar();
+          toast(`${car.n} selecionado na garagem!`);
+        };
+      }else{
+        btn.textContent='Comprar';
+        btn.style.background=canAfford?'#ffd93d':'#fff';
+        btn.disabled=!canAfford;
+        btn.onclick=()=>{
+          if(ownedShopIds.includes(car.id))return;
+          if(cash<(car.price||0)){toast('Dinheiro insuficiente!');return}
+          cash-=(car.price||0);
+          ownedShopIds.push(car.id);
+          syncWalletStorage();
+          if(carIdx>=0)sel=carIdx;
+          showCar();
+          renderShop();
+          toast(`Você comprou o ${car.n}!`);
+        };
+      }
+
+      row.append(info,btn);
+      list.append(row);
+    });
+  }
+
+  $('shopBtn').onclick=openShopModal;
+  $('shopClose').onclick=()=>$('shopModal').style.display='none';
 
   function openKingCarPicker(kingDef){
     pendingKingDef=kingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
@@ -991,7 +1343,7 @@
 
   function setModeBtn(){
     if($('md')){
-      $('md').textContent=challenge2LapMode?'Desafio 2 Voltas (+2V)':'Modo Normal (3V)';
+      $('md').textContent=challenge2LapMode?`Desafio 2 Voltas (+2V / +$${CHALLENGE_2LAP_CASH})`:'Modo Normal (3V)';
       $('md').style.background=challenge2LapMode?'#ffd93d':'#fff';
     }
   }
@@ -1068,10 +1420,10 @@
     const accDisp=d.stat85?85:(d.stat90?90:d.acc);
     const hDisp=d.stat85?85:(d.stat90?90:d.h);
     const nitDisp=d.stat90?90:(d.nit||1);
-    const vMax=(d.stat85||d.stat90)?100:120;
-    const accMax=(d.stat85||d.stat90)?100:66;
-    const hMax=(d.stat85||d.stat90)?100:3.25;
-    const nitMax=d.stat90?100:2.2;
+    const vMax=(d.stat85||d.stat90)?100:124;
+    const accMax=(d.stat85||d.stat90)?100:69;
+    const hMax=(d.stat85||d.stat90)?100:3.32;
+    const nitMax=d.stat90?100:2.35;
     const isKingChallenge=isKingChallengerCar(d);
     const tag=!allowed?' 🔒':(isKingChallenge?' 👑':'');
     $('cn').textContent=d.n+tag;
@@ -1079,6 +1431,10 @@
       ?(allowed
         ?`<span style="color:#ffd93d">★ Exclusivo do ADM (90 em tudo · Lado P / Lado A)</span>`
         :`<span style="color:#ff8a8a">Exclusivo da conta ADM (Pontin · 10PA13A)</span>`)
+      :d.shopUnlock
+        ?(allowed
+          ?`<span style="color:#9dffb0">✔ Comprado na Loja · Saldo: ${fmtMoney(cash)}</span>`
+          :`<span style="color:#ffd93d">Disponível na Loja por ${fmtMoney(carPrice(d))} (Saldo: ${fmtMoney(cash)})</span>`)
       :d.kingUnlock
         ?(kingUnlocked
           ?`<span style="color:#ffd93d">👑 Rei conquistado! Garagem liberada</span>`
@@ -1087,17 +1443,20 @@
           ?`<span style="color:#5efaff">✦ Conquistado na caçada!</span>`
           :((d.unlock||0)>wins
             ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
-            :`<span style="color:#9dffb0">Vitórias: ${wins}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
+            :`<span style="color:#9dffb0">Vitórias: ${wins} · ${fmtMoney(cash)}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
     const extraInfo=d.kingUnlock
       ?(kingUnlocked
         ?`<div style="margin-top:4px;font-size:13px;color:#9dffb0">Você já derrotou o Rei do Asfalto e pode correr com ele!</div>`
         :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Clique em <b>Encarar o Rei!</b> para escolher qual carro você quer usar.</div>`)
-      :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b>!</div>`;
+      :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b> e <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`;
     $('st').innerHTML=bar('Velocidade',vDisp,vMax)+bar('Aceleração',accDisp,accMax)+bar('Curvas',hDisp,hMax)+bar('Nitro',nitDisp,nitMax)+
             `<div style="margin-top:8px;font-size:15px">${statusLine}</div>`+extraInfo;
     $('go').textContent=isKingChallenge?'Encarar o Rei!':'Correr!';
     const canStart=allowed||isKingChallenge;
     $('go').disabled=!canStart;$('go').style.opacity=!canStart?.45:1}
+
+  function carPrice(d){return d?.price||0}
+
   $('pv').onclick=()=>{
     const vis=getVisibleCarIndices();
     const pos=vis.indexOf(sel);
@@ -1112,6 +1471,10 @@
   };
   addEventListener('keydown',e=>{
     if(state!=='menu'||e.target.tagName==='INPUT')return;
+    if($('shopModal').style.display==='flex'){
+      if(e.code==='Escape')$('shopClose').click();
+      return;
+    }
     if($('kingModal').style.display==='flex'){
       if(e.code==='ArrowLeft')$('kprev').click();
       if(e.code==='ArrowRight')$('knext').click();
@@ -1214,7 +1577,7 @@
     targetTime2Lap=isChallenge?calcTargetTime2Lap(CARS[sel]):0;
     ranked=!kingMode&&!isChallenge&&(cfg.bots.length>0||opp.length>0);
     timeTrial=!kingMode&&!ranked&&!isChallenge;
-    ['friends','invite','profile','roomModal','kingModal'].forEach(i=>{if($(i))$(i).style.display='none'});
+    ['friends','invite','profile','roomModal','kingModal','shopModal'].forEach(i=>{if($(i))$(i).style.display='none'});
 
     if(kingMode){
       const kingDef=cfg.kingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
@@ -1288,16 +1651,21 @@
   /* ---------- Online: conexão entre redes diferentes via PeerJS + STUN ---------- */
   try{prof=JSON.parse(localStorage.getItem('tbr_prof'))}catch(e){}
   try{savedList=JSON.parse(localStorage.getItem('tbr_profiles'))||[]}catch(e){}
+  loadAccountsStore();
   try{friends=JSON.parse(localStorage.getItem('tbr_friends'))||[]}catch(e){}
   try{botsOn=localStorage.getItem('tbr_bots')!=='0'}catch(e){}
 
   function normalizeProfiles(){
+    loadAccountsStore();
     const raw=[];
     if(prof&&prof.id){
       raw.push({id:cleanId(prof.id),name:nm(prof.name)});
     }
     savedList.forEach(x=>{
       if(x&&x.id)raw.push({id:cleanId(x.id),name:nm(x.name)});
+    });
+    Object.values(accountsStore).forEach(accRec=>{
+      if(accRec&&accRec.id)raw.push({id:cleanId(accRec.id),name:nm(accRec.name)});
     });
 
     const byName=new Map();
@@ -1332,6 +1700,10 @@
       prof={...savedList[0]};
     }
 
+    if(prof&&prof.id){
+      persistAccountProgress(prof.name,prof.id);
+    }
+
     try{
       localStorage.setItem('tbr_profiles',JSON.stringify(savedList));
       if(prof&&prof.id)localStorage.setItem('tbr_prof',JSON.stringify(prof));
@@ -1340,6 +1712,7 @@
   }
 
   normalizeProfiles();
+  if(prof&&prof.id)applyAccountProgress(prof.name,prof.id);
   renderProfileHeader();
   showCar();
 
@@ -1790,10 +2163,12 @@
       if(beatKing){
         const firstTime=!!kingUnlocked;
         kingUnlocked=true;
+        addCash(WIN_CASH_REWARD);
         try{localStorage.setItem('tbr_king_unlocked','1')}catch(e){}
+        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{kingUnlocked:true,cash});
         const kingIdx=CARS.findIndex(c=>c.kingUnlock);
         if(kingIdx>=0)sel=kingIdx;
-        ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">👑 ${firstTime?'Você venceu o Rei novamente!':'REI DERROTADO! Rei do Asfalto liberado na sua garagem!'}</div>`;
+        ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">👑 ${firstTime?'Você venceu o Rei novamente!':'REI DERROTADO! Rei do Asfalto liberado na sua garagem!'} (+${fmtMoney(WIN_CASH_REWARD)})</div>`;
       }else{
         ex+=`<div style="font-size:20px;color:#ff8a8a;margin-top:6px">O Rei do Asfalto cruzou na frente (${pos}º lugar). Tente a Corrida contra o Rei de novo!</div>`;
       }
@@ -1809,12 +2184,16 @@
       challengeWon2=beat;
       ex+=`<div style="font-size:20px;margin-top:4px;color:${beat?'#9dffb0':'#ff8a8a'}">Tempo alvo (2 voltas): ${fmt(targetTime2Lap)} · ${beat?'RECORD BATIDO!':'NÃO BATEU O TEMPO'}</div>`;
       if(beat){
-        const old=wins;wins+=2;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        const old=wins;wins+=2;
+        cash+=CHALLENGE_2LAP_CASH;
+        try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        syncWalletStorage();
+        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,cash});
         renderProfileHeader();
-        ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">+2 VITÓRIAS! Total de vitórias: ${wins}</div>`;
+        ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">+2 VITÓRIAS e +${fmtMoney(CHALLENGE_2LAP_CASH)}! Total: ${wins} vitórias · ${fmtMoney(cash)}</div>`;
         CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
       }else{
-        ex+=`<div style="font-size:18px;opacity:.9;margin-top:4px">Tente novamente para ganhar +2 vitórias!</div>`;
+        ex+=`<div style="font-size:18px;opacity:.9;margin-top:4px">Tente novamente para ganhar +2 vitórias e +${fmtMoney(CHALLENGE_2LAP_CASH)}!</div>`;
       }
       if(lapTimes.length){
         ex+=`<div class="lap-box"><b>Tempos das 2 voltas:</b><br>`+
@@ -1834,9 +2213,16 @@
         lapTimes.map((lt,idx)=>`• Volta ${idx+1}: <b>${fmt(lt)}</b>`).join(' · ')+'</div>';
     }
     const win=ranked&&pos===1;
-    if(win){const old=wins;wins++;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+    if(win){
+      const old=wins;wins++;
+      cash+=WIN_CASH_REWARD;
+      try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+      syncWalletStorage();
       renderProfileHeader();
-      ex+=`<div style="font-size:22px;margin-top:4px">Vitórias: ${wins}</div>`;CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})}
+      ex+=`<div style="font-size:22px;margin-top:4px">Vitórias: ${wins} · +${fmtMoney(WIN_CASH_REWARD)} (Saldo: ${fmtMoney(cash)})</div>`;
+      CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})
+    }
+    if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
     won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?`<div class="vit">${activeLaps} VOLTAS COMPLETAS!</div>`:`Você terminou em ${pos}º lugar!`)+ex;
     renderEndStandings(getSortedRacers());
     $('end').style.display='flex';
@@ -1928,10 +2314,13 @@
     if(!savedList.length){wrap.style.display='none';return}
     wrap.style.display='block';
     savedList.forEach(item=>{
+      const rec=accountsStore[accountKey(item.name,item.id)]||{};
+      const wVal=+(rec.wins||0);
+      const cVal=+(rec.cash||0);
       const btn=document.createElement('button');
       btn.type='button';
       btn.className='chip';
-      btn.textContent=`${item.name} (${item.id})`;
+      btn.textContent=`${item.name} (${item.id}) · 🏆 ${wVal} · ${fmtMoney(cVal)}`;
       btn.onclick=()=>{
         $('pn').value=item.name;
         $('pidIn').value=item.id;
@@ -1967,13 +2356,14 @@
 
     prof={name:finalName,id:finalId};
     saveP();
+    applyAccountProgress(finalName,finalId);
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
     showCar();
     renderQr();
     startPeer();
-    toast(`Bem-vindo, ${prof.name} (${prof.id})!`);
+    toast(`Conta carregada: ${prof.name} (${prof.id}) · 🏆 ${wins} · ${fmtMoney(cash)}`);
   }
 
   $('pok').onclick=enter;
@@ -1982,6 +2372,7 @@
 
   if(prof&&prof.id){
     syncSavedProfiles();
+    applyAccountProgress(prof.name,prof.id);
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
@@ -1991,6 +2382,7 @@
   }else if(savedList.length){
     prof={...savedList[0]};
     saveP();
+    applyAccountProgress(prof.name,prof.id);
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
@@ -2050,6 +2442,7 @@
             huntUnlocked=true;
             huntRelic.visible=false;
             try{localStorage.setItem('tbr_hunt_cyan_x','1')}catch(e){}
+            if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{huntUnlocked:true});
             const idx=CARS.findIndex(c=>c.huntUnlock);
             if(idx>=0)sel=idx;
             burst(huntRelic.position.x,huntRelic.position.y+2,huntRelic.position.z);
@@ -2076,6 +2469,7 @@
             if(!bestLapT||lapDur<bestLapT){
               bestLapT=lapDur;
               try{localStorage.setItem('tbr_best_lap',bestLapT)}catch(e){}
+              if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{bestLapT});
             }
             if(lapTimes.length===1){
               showLapBanner(`Volta 1: ${fmt(lapDur)}`,'Na próxima volta, tente bater esse tempo!','#4cd964');
