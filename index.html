@@ -251,7 +251,7 @@
   import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
   /* ---------- Config ---------- */
-  const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, KING_LAPS=2, W=24, CURB_W=2.8, N=1000, RAIL=W/2+CURB_W-.4;
+  const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, KING_LAPS=2, W=24, CURB_W=2.8, N=1000;
   const ADM_ID='10PA13A', ADM_NAME='Pontin';
   const WIN_CASH_REWARD=150, CHALLENGE_2LAP_CASH=250;
   const PEER_ICE_CONFIG={
@@ -1615,15 +1615,25 @@
 
   /* ---------- Física ---------- */
   function drive(r,thr,str,dt){
-    const d=r.def,off=r.lat>W/2+CURB_W;if(r.lock&&r.nitro>=.25)r.lock=false;const nb=r.nOn&&r.nitro>0&&!r.lock;r.nb=nb;
-    if(nb){r.nitro=Math.max(0,r.nitro-dt*.35/(d.nit||1));if(r.nitro<=0)r.lock=true;if(thr<=0)thr=1}else r.nitro=Math.min(1,r.nitro+dt*(.03+.05*Math.min(1,Math.abs(r.s)/d.v))*(d.nit||1));
-    const mx=d.v*(off?.72:1)*(nb?1.35:1);
-    if(thr>0)r.s+=d.acc*(nb?2.4:1)*thr*dt*Math.max(0,1-r.s/mx);
+    const d=r.def,onGrass=r.lat>W/2+CURB_W;
+    if(r.lock&&r.nitro>=.25)r.lock=false;
+    const nb=r.nOn&&r.nitro>0&&!r.lock;r.nb=nb;
+    if(nb){r.nitro=Math.max(0,r.nitro-dt*.35/(d.nit||1));if(r.nitro<=0)r.lock=true;if(thr<=0)thr=1}
+    else r.nitro=Math.min(1,r.nitro+dt*(.03+.05*Math.min(1,Math.abs(r.s)/d.v))*(d.nit||1));
+
+    const grassCap=onGrass?.42:1;
+    const mx=d.v*grassCap*(nb?1.35:1);
+    const accelMul=(onGrass?.48:1)*(nb?2.4:1);
+    if(thr>0)r.s+=d.acc*accelMul*thr*dt*Math.max(0,1-r.s/Math.max(1,mx));
     else if(thr<0)r.s=Math.max(-14,r.s-(r.s>0?48:16)*-thr*dt);
-    r.s-=r.s*.22*dt+(thr===0?3*Math.sign(r.s)*dt:0);
-    if(r.s>mx)r.s-=(r.s-mx)*2.5*dt;
+
+    const drag=onGrass?2.2:.22;
+    r.s-=r.s*drag*dt+(thr===0?3*Math.sign(r.s)*dt:0);
+    if(r.s>mx)r.s-=(r.s-mx)*(onGrass?6.5:2.5)*dt;
+
     const sp=Math.min(1,Math.abs(r.s)/12);
-    r.a+=str*d.h*dt*sp*Math.sign(r.s||1)*(1-.32*Math.min(1,Math.abs(r.s)/d.v));
+    const grip=onGrass?.78:1;
+    r.a+=str*d.h*grip*dt*sp*Math.sign(r.s||1)*(1-.32*Math.min(1,Math.abs(r.s)/d.v));
     r.x+=Math.sin(r.a)*r.s*dt;r.z+=Math.cos(r.a)*r.s*dt;
     const m=r.mesh;m.position.set(r.x,0,r.z);m.rotation.y=r.a;m.rotation.z=-str*Math.min(1,r.s/d.v)*.04;
     m.userData.tail.emissiveIntensity=thr<0&&r.s>1?3.5:.9;
@@ -2482,11 +2492,6 @@
           }
         }
 
-        {const c=P[ni],n=Nm[ni],sd=(r.x-c.x)*n.x+(r.z-c.z)*n.z,lim=RAIL;
-          if(Math.abs(sd)>lim){const sg=Math.sign(sd);r.x=c.x+n.x*sg*lim;r.z=c.z+n.z*sg*lim;
-            const t=P[(ni+1)%N],u=P[(ni+N-1)%N],ta=Math.atan2(t.x-u.x,t.z-u.z),ad=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
-            let d=ad(ta,r.a);if(Math.abs(d)>Math.PI/2)d=ad(ta+Math.PI,r.a);
-            r.s*=1-Math.min(.18,(.04+Math.abs(Math.sin(d))*.9)*dt);r.a+=d*.22;r.mesh.position.set(r.x,0,r.z);r.mesh.rotation.y=r.a;r.lat=lim}}
         if(r.l>=activeLaps&&!r.fin){
           if(r===player)finishPlayer();
           else assignFinishPos(r,0,raceT);
