@@ -73,7 +73,9 @@
     .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;z-index:20}
     .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(480px,92vw);text-align:center;max-height:86vh;overflow:auto}
     .box h2{margin:0 0 8px}
-    .box input{font:600 17px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:62%;margin:6px 4px;text-transform:none}
+    .box input{font:600 17px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:66%;margin:6px 4px;text-transform:none}
+    .field-lbl{display:block;font-size:13px;font-weight:700;color:#ffd93d;margin-top:6px}
+    .pass-hint{font-size:12px;opacity:.85;margin:2px 0 8px}
     .king-picker{margin:14px 0;background:#252540;border:2px solid #ffd93d88;border-radius:16px;padding:14px}
     .king-picker-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .king-car-only-name{flex:1;font-size:24px;font-weight:700;color:#ffd93d;text-align:center}
@@ -180,15 +182,20 @@
 
 <div id="profile" class="modal" style="display:flex">
   <div class="box">
-    <h2>Quem vai correr?</h2>
-    <p style="margin:0 0 8px;font-size:16px">Digite seu nome ou cole um ID para entrar e recuperar suas vitórias.</p>
+    <h2>Conta / ID</h2>
+    <p style="margin:0 0 8px;font-size:15px">Seu nome, seu código/ID e sua senha (pode definir ou alterar quando quiser).</p>
+    <span class="field-lbl">Seu nome</span>
     <input id="pn" maxlength="14" placeholder="Seu nome no jogo" autocomplete="off"><br>
-    <input id="pidIn" maxlength="10" placeholder="Seu ID" autocomplete="off" style="text-transform:uppercase"><br>
+    <span class="field-lbl">Seu código / ID</span>
+    <input id="pidIn" maxlength="10" placeholder="Seu ID (ex: A7K3P9)" autocomplete="off" style="text-transform:uppercase"><br>
+    <span class="field-lbl">Sua senha</span>
+    <input id="ppassIn" type="password" maxlength="24" placeholder="Digite ou altere sua senha" autocomplete="off"><br>
+    <div class="pass-hint" id="passHint">Mínimo de 4 caracteres (letras, números ou símbolos). Se já tiver senha nessa conta, digite ela para acessar.</div>
     <div id="savedProfilesWrap" style="display:none">
-      <div style="font-size:13px;opacity:.8;margin-top:6px">Contas salvas neste computador:</div>
+      <div style="font-size:13px;opacity:.8;margin-top:6px">Contas salvas neste navegador:</div>
       <div id="savedProfiles" class="saved-list"></div>
     </div>
-    <button id="pok" style="margin-top:10px">Entrar e salvar</button>
+    <button id="pok" style="margin-top:10px;background:#ffd93d">Salvar / Acessar</button>
     <button id="pcancel" class="sm" style="display:none;margin-left:8px">Voltar</button>
   </div>
 </div>
@@ -256,7 +263,7 @@
   /* ---------- Config ---------- */
   const DEFAULT_LAPS=3, CHALLENGE_LAPS=2, KING_LAPS=2, W=24, CURB_W=2.8, N=1000;
   const ADM_ID='10PA13A', ADM_NAME='Pontin';
-  const WIN_CASH_REWARD=150, CHALLENGE_2LAP_CASH=250;
+  const WIN_CASH_REWARD=150, CHALLENGE_2LAP_CASH=250, SNOW_UNLOCK_WINS=10;
   const PEER_ICE_CONFIG={
     config:{
       iceServers:[
@@ -306,7 +313,7 @@
     },
     {
       name:'Corrida Gelada',
-      desc:'Cenário invernal com neve nas árvores, montanhas e chão, mantendo aderência normal da pista.',
+      desc:'Cenário invernal com neve nas árvores, montanhas e chão. Ganhe 10 aqui para liberar o Snow Turbo!',
       tension:.84,
       snow:true,
       pts:[[0,-165],[155,-185],[250,-90],[215,40],[255,145],[120,215],[-25,175],[-145,225],[-245,120],[-215,-25],[-250,-135],[-125,-195]]
@@ -349,6 +356,7 @@
       acc:57,
       h:2.92,
       nit:1.85,
+      iceWinsUnlock:SNOW_UNLOCK_WINS,
       b:{w:2.28,h:.48,l:4.95,cw:1.52,ch:.46,cl:1.82,cz:-.18,sp:1,wingH:.22,stripe:1,neon:0x67e8f9,hyper:1,iceRacer15:true}
     },
     {
@@ -437,7 +445,7 @@
       b:{w:2.38,h:.35,l:5.35,cw:1.18,ch:.38,cl:1.5,cz:-.24,neon:0xff4fa3,f1:1,damiPA:true}
     }
   ];
-  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock);
+  const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock);
   const SHOP_CARS=CARS.filter(c=>c.shopUnlock);
   const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
 
@@ -1188,7 +1196,7 @@
     [-1,1].forEach(s=>flame(g,s*b.w*.28,.45+liftY,-b.l/2-.2,isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xff4d2e:b.hyper?0x38a8ff:undefined))));
     return g}
 
-  /* ---------- Estado & Modos (Normal / Desafio 2 Voltas / Eliminação / Rei) ---------- */
+  /* ---------- Estado & Modos ---------- */
   let won=false,fwT=0,ranked=false,timeTrial=false,kingMode=false,eliminationMode=false,state='menu',sel=0,racers=[],player=null,countT=0,raceT=0,finished=0,lat=0;
   let lapStartT=0,lapTimes=[],bestLapT=0,bannerTimer=0;
   let challenge2LapMode=false, targetTime2Lap=0, challengeWon2=false;
@@ -1202,9 +1210,10 @@
   const ped=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6,.6,32),new THREE.MeshStandardMaterial({color:0x2b2d42,roughness:.5}));
   ped.position.y=.3;ped.receiveShadow=true;scene.add(ped);
   let prev;
-  let wins=0,cash=0,ownedShopIds=[],bestT=0,huntUnlocked=false,kingUnlocked=false;
+  let wins=0,iceWins=0,cash=0,ownedShopIds=[],bestT=0,huntUnlocked=false,kingUnlocked=false;
   try{
     wins=+localStorage.getItem('tbr_wins')||0;
+    iceWins=+localStorage.getItem('tbr_ice_wins')||0;
     cash=+localStorage.getItem('tbr_cash')||0;
     ownedShopIds=JSON.parse(localStorage.getItem('tbr_shop_owned'))||[];
     if(!Array.isArray(ownedShopIds))ownedShopIds=[];
@@ -1249,10 +1258,13 @@
       ...(Array.isArray(baseRec.ownedShopIds)?baseRec.ownedShopIds:[]),
       ...(Array.isArray(snapshot?.ownedShopIds)?snapshot.ownedShopIds:ownedShopIds)
     ]));
+    const nextPassword=(snapshot&&snapshot.password!==undefined)?String(snapshot.password):(baseRec.password||'');
     const nextRec={
       id:cId,
       name:cName,
+      password:nextPassword,
       wins:Math.max(+(baseRec.wins||0),+(snapshot?.wins??wins)||0),
+      iceWins:Math.max(+(baseRec.iceWins||0),+(snapshot?.iceWins??iceWins)||0),
       cash:Math.max(+(baseRec.cash||0),+(snapshot?.cash??cash)||0),
       ownedShopIds:mergedOwned,
       bestT:(snapshot?.bestT??bestT)||baseRec.bestT||0,
@@ -1264,6 +1276,23 @@
     accountsStore[k]=nextRec;
     try{localStorage.setItem('tbr_accounts_v1',JSON.stringify(accountsStore))}catch(e){}
     return nextRec;
+  }
+
+  function findAccountRecord(nameStr,idStr){
+    loadAccountsStore();
+    const cId=cleanId(idStr);
+    const cName=nm(nameStr);
+    if(cId){
+      const exact=accountsStore[accountKey(cName,cId)];
+      if(exact)return exact;
+      const byId=Object.values(accountsStore).find(x=>x&&cleanId(x.id)===cId);
+      if(byId)return byId;
+    }
+    if(cName){
+      const byName=Object.values(accountsStore).find(x=>x&&nm(x.name).toLowerCase()===cName.toLowerCase());
+      if(byName)return byName;
+    }
+    return null;
   }
 
   function applyAccountProgress(nameStr,idStr,incomingSnap=null){
@@ -1278,6 +1307,11 @@
       +(exactRec.wins||0),
       ...sameIdRecs.map(x=>+(x.wins||0)),
       +(incomingSnap?.wins||0)
+    );
+    const bestIceWins=Math.max(
+      +(exactRec.iceWins||0),
+      ...sameIdRecs.map(x=>+(x.iceWins||0)),
+      +(incomingSnap?.iceWins||0)
     );
     const bestCash=Math.max(
       +(exactRec.cash||0),
@@ -1297,8 +1331,10 @@
     );
     const hasHunt=!!(exactRec.huntUnlocked||sameIdRecs.some(x=>x.huntUnlocked)||incomingSnap?.huntUnlocked);
     const hasKing=!!(exactRec.kingUnlocked||sameIdRecs.some(x=>x.kingUnlocked)||incomingSnap?.kingUnlocked);
+    const savedPass=exactRec.password||(sameIdRecs.find(x=>x.password)?.password)||'';
 
     wins=bestWins;
+    iceWins=bestIceWins;
     cash=bestCash;
     ownedShopIds=mergedOwned;
     bestT=Number.isFinite(bestTotal)?bestTotal:0;
@@ -1308,6 +1344,7 @@
 
     try{
       localStorage.setItem('tbr_wins',String(wins));
+      localStorage.setItem('tbr_ice_wins',String(iceWins));
       localStorage.setItem('tbr_cash',String(cash));
       localStorage.setItem('tbr_shop_owned',JSON.stringify(ownedShopIds));
       if(bestT>0)localStorage.setItem('tbr_best',String(bestT));
@@ -1316,7 +1353,7 @@
       localStorage.setItem('tbr_king_unlocked',kingUnlocked?'1':'0');
     }catch(e){}
 
-    persistAccountProgress(cName,cId,{wins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+    persistAccountProgress(cName,cId,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked,password:savedPass});
     renderProfileHeader();
     if(state==='menu')showCar();
   }
@@ -1324,6 +1361,7 @@
   function syncWalletStorage(){
     try{
       localStorage.setItem('tbr_cash',String(cash));
+      localStorage.setItem('tbr_ice_wins',String(iceWins));
       localStorage.setItem('tbr_shop_owned',JSON.stringify(ownedShopIds));
     }catch(e){}
     if(prof&&prof.id){
@@ -1331,6 +1369,7 @@
       const k=accountKey(prof.name,prof.id);
       if(accountsStore[k]){
         accountsStore[k].cash=cash;
+        accountsStore[k].iceWins=iceWins;
         accountsStore[k].ownedShopIds=[...ownedShopIds];
         accountsStore[k].updatedAt=Date.now();
         try{localStorage.setItem('tbr_accounts_v1',JSON.stringify(accountsStore))}catch(e){}
@@ -1384,6 +1423,7 @@
     if(d.huntUnlock)return !!huntUnlocked;
     if(d.kingUnlock)return !!kingUnlocked;
     if(d.shopUnlock)return ownedShopIds.includes(d.id);
+    if(d.iceWinsUnlock)return iceWins>=(d.iceWinsUnlock||SNOW_UNLOCK_WINS);
     return (d.unlock||0)<=wins;
   }
 
@@ -1517,6 +1557,7 @@
   function changeTrack(delta){
     buildTrack(trackIdx+delta);
     try{localStorage.setItem('tbr_track',String(trackIdx))}catch(e){}
+    if(state==='menu')showCar();
     if(roomActive&&roomHostId===prof?.id)broadcastRoomSync();
   }
 
@@ -1593,10 +1634,15 @@
     const isKingChallenge=isKingChallengerCar(d);
     const tag=!allowed?' 🔒':(isKingChallenge?' 👑':'');
     $('cn').textContent=d.n+tag;
+    const needIce=d.iceWinsUnlock||SNOW_UNLOCK_WINS;
     const statusLine=d.admOnly
       ?(allowed
         ?`<span style="color:#ffd93d">★ Exclusivo do ADM (90 em tudo · Lado P / Lado A)</span>`
         :`<span style="color:#ff8a8a">Exclusivo da conta ADM (Pontin · 10PA13A)</span>`)
+      :d.iceWinsUnlock
+        ?(allowed
+          ?`<span style="color:#9dffb0">❄ Liberado! Vitórias no gelo: ${iceWins}/${needIce}</span>`
+          :`<span style="color:#5efaff">❄ Ganhe ${needIce} corridas na Corrida Gelada para liberar (${Math.min(iceWins,needIce)}/${needIce})</span>`)
       :d.shopUnlock
         ?(allowed
           ?`<span style="color:#9dffb0">✔ Comprado na Loja · Saldo: ${fmtMoney(cash)}</span>`
@@ -1609,7 +1655,7 @@
           ?`<span style="color:#5efaff">✦ Conquistado na caçada!</span>`
           :((d.unlock||0)>wins
             ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
-            :`<span style="color:#9dffb0">Vitórias: ${wins} · ${fmtMoney(cash)}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
+            :`<span style="color:#9dffb0">Vitórias: ${wins} · Gelo: ${iceWins} · ${fmtMoney(cash)}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
     const modeInfo=eliminationMode
       ?`<div style="margin-top:4px;font-size:13px;color:#5efaff">Eliminação: voltas = nº de jogadores · último de cada volta sai · sobrando 2 vira final!</div>`
       :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b> e <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`;
@@ -2475,6 +2521,7 @@
     broadcastPeers({t:'r_fin',key:'p:'+prof.id,pos,finTime:t});
     state='done';
     let ex=`<div style="font-size:24px;margin-top:4px">Tempo total: ${fmt(t)}</div>`,rec=false;
+    const isSnowTrack=!!(TRACKS[trackIdx]&&TRACKS[trackIdx].snow);
 
     if(kingMode){
       const beatKing=pos===1;
@@ -2503,12 +2550,21 @@
       ex+=`<div style="font-size:20px;margin-top:4px;color:${beat?'#9dffb0':'#ff8a8a'}">Tempo alvo (2 voltas): ${fmt(targetTime2Lap)} · ${beat?'RECORD BATIDO!':'NÃO BATEU O TEMPO'}</div>`;
       if(beat){
         const old=wins;wins+=2;
+        if(isSnowTrack)iceWins+=2;
         cash+=CHALLENGE_2LAP_CASH;
-        try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        try{localStorage.setItem('tbr_wins',wins);localStorage.setItem('tbr_ice_wins',iceWins)}catch(e){}
         syncWalletStorage();
-        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,cash});
+        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash});
         renderProfileHeader();
         ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">+2 VITÓRIAS e +${fmtMoney(CHALLENGE_2LAP_CASH)}! Total: ${wins} vitórias · ${fmtMoney(cash)}</div>`;
+        if(isSnowTrack){
+          const snowCar=CARS.find(c=>c.iceWinsUnlock);
+          if(snowCar&&iceWins>=SNOW_UNLOCK_WINS){
+            ex+=`<div style="font-size:24px;color:#5efaff">❄ Você liberou o ${snowCar.n} (${iceWins}/${SNOW_UNLOCK_WINS} vitórias no gelo)!</div>`;
+          }else{
+            ex+=`<div style="font-size:18px;color:#5efaff">❄ Vitórias no gelo: ${iceWins}/${SNOW_UNLOCK_WINS}</div>`;
+          }
+        }
         CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
       }else{
         ex+=`<div style="font-size:18px;opacity:.9;margin-top:4px">Tente novamente para ganhar +2 vitórias e +${fmtMoney(CHALLENGE_2LAP_CASH)}!</div>`;
@@ -2532,15 +2588,24 @@
     }
     const win=ranked&&pos===1;
     if(win){
-      const old=wins;wins++;
+      const old=wins,oldIce=iceWins;wins++;
+      if(isSnowTrack)iceWins++;
       cash+=WIN_CASH_REWARD;
-      try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+      try{localStorage.setItem('tbr_wins',wins);localStorage.setItem('tbr_ice_wins',iceWins)}catch(e){}
       syncWalletStorage();
       renderProfileHeader();
       ex+=`<div style="font-size:22px;margin-top:4px">Vitórias: ${wins} · +${fmtMoney(WIN_CASH_REWARD)} (Saldo: ${fmtMoney(cash)})</div>`;
+      if(isSnowTrack){
+        const snowCar=CARS.find(c=>c.iceWinsUnlock);
+        if(snowCar&&oldIce<SNOW_UNLOCK_WINS&&iceWins>=SNOW_UNLOCK_WINS){
+          ex+=`<div style="font-size:26px;color:#5efaff">❄ ${SNOW_UNLOCK_WINS} vitórias no gelo! Você liberou o ${snowCar.n}!</div>`;
+        }else{
+          ex+=`<div style="font-size:18px;color:#5efaff">❄ Vitórias na Corrida Gelada: ${iceWins}/${SNOW_UNLOCK_WINS}</div>`;
+        }
+      }
       CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})
     }
-    if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+    if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
     won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?`<div class="vit">${activeLaps} VOLTAS COMPLETAS!</div>`:`Você terminou em ${pos}º lugar!`)+ex;
     renderEndStandings(getSortedRacers());
     $('end').style.display='flex';
@@ -2648,13 +2713,16 @@
       const rec=accountsStore[accountKey(item.name,item.id)]||{};
       const wVal=+(rec.wins||0);
       const cVal=+(rec.cash||0);
+      const hasPass=!!String(rec.password||'');
       const btn=document.createElement('button');
       btn.type='button';
       btn.className='chip';
-      btn.textContent=`${item.name} (${item.id}) · 🏆 ${wVal} · ${fmtMoney(cVal)}`;
+      btn.textContent=`${item.name} (${item.id}) ${hasPass?'🔑 ':''}· 🏆 ${wVal} · ${fmtMoney(cVal)}`;
       btn.onclick=()=>{
         $('pn').value=item.name;
         $('pidIn').value=item.id;
+        $('ppassIn').value='';
+        $('ppassIn').focus();
       };
       box.appendChild(btn);
     });
@@ -2664,9 +2732,14 @@
     renderSavedChips();
     $('pn').value=prof?prof.name:'';
     $('pidIn').value=prof?prof.id:'';
+    $('ppassIn').value='';
+    const existing=prof?findAccountRecord(prof.name,prof.id):null;
+    $('passHint').textContent=(existing&&existing.password)
+      ?'Conta protegida por senha (mín. 4 caracteres). Digite sua senha atual para acessar ou alterar.'
+      :'Defina uma senha de pelo menos 4 caracteres (letras, números ou símbolos) para proteger sua conta.';
     $('pcancel').style.display=canCancel?'inline-block':'none';
     $('profile').style.display='flex';
-    $('pn').focus();
+    $('ppassIn').focus();
   }
 
   $('swbtn').onclick=()=>openProfileModal(true);
@@ -2676,6 +2749,7 @@
     normalizeProfiles();
     const rawName=$('pn').value.trim();
     const typedId=cleanId($('pidIn').value);
+    const typedPass=String($('ppassIn').value||'');
     const existingById=typedId?savedList.find(x=>x.id===typedId):null;
 
     if(!rawName&&!typedId){toast('Digite seu nome ou seu ID');return}
@@ -2685,21 +2759,48 @@
     const nameMatchAfter=savedList.find(x=>x.name.toLowerCase()===finalName.toLowerCase());
     const finalId=typedId||(nameMatchAfter?nameMatchAfter.id:(existingById?existingById.id:(prof&&prof.id?prof.id:gen())));
 
+    const targetRec=findAccountRecord(finalName,finalId);
+    const storedPass=targetRec?String(targetRec.password||''):'';
+
+    if(storedPass){
+      if(!typedPass){
+        toast('Essa conta tem senha! Digite sua senha para acessar.');
+        $('ppassIn').focus();
+        return;
+      }
+      if(typedPass!==storedPass){
+        toast('Senha incorreta! Tente novamente.');
+        $('ppassIn').focus();
+        return;
+      }
+    }else{
+      if(typedPass.length<4){
+        toast('Crie uma senha de pelo menos 4 caracteres (letras, números ou símbolos).');
+        $('ppassIn').focus();
+        return;
+      }
+    }
+
+    const finalPass=typedPass.length>=4?typedPass:storedPass;
     prof={name:finalName,id:finalId};
     saveP();
-    applyAccountProgress(finalName,finalId);
+    applyAccountProgress(finalName,finalId,{password:finalPass});
+    persistAccountProgress(finalName,finalId,{password:finalPass});
     $('profile').style.display='none';
     $('menu').style.display='flex';
     showMe();
     showCar();
     renderQr();
     startPeer();
-    toast(`Conta carregada: ${prof.name} (${prof.id}) · 🏆 ${wins} · ${fmtMoney(cash)}`);
+    toast(storedPass&&typedPass===storedPass
+      ?`Acesso liberado: ${prof.name} (${prof.id})`
+      :`Conta e senha salvas para ${prof.name} (${prof.id})!`);
   }
 
   $('pok').onclick=enter;
   $('pn').addEventListener('keydown',e=>{if(e.code==='Enter')enter()});
   $('pidIn').addEventListener('keydown',e=>{if(e.code==='Enter')enter()});
+  $('ppassIn').addEventListener('keydown',e=>{if(e.code==='Enter')enter()});
 
   if(prof&&prof.id){
     syncSavedProfiles();
