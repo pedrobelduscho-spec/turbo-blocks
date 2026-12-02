@@ -58,8 +58,11 @@
     .tag-pill.bot{background:#64b5f633;color:#90caf9}
     .tag-pill.king{background:#ffd93d33;color:#ffd93d}
     .tag-pill.friend{background:#81c78433;color:#a5d6a7}
-    #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:270px;text-align:left}
-    #me b{font-size:20px;display:block}#mid{opacity:.85;letter-spacing:2px}
+    #me{position:fixed;top:14px;left:14px;background:#1b1b2fd9;border:3px solid #fff;border-radius:16px;padding:10px 14px;font-size:16px;max-width:295px;text-align:left}
+    .me-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    #men{font-size:20px;font-weight:700}
+    .win-pill{display:inline-flex;align-items:center;gap:4px;background:#ffd93d2b;border:1.5px solid #ffd93d;color:#ffd93d;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.2}
+    #mid{opacity:.85;letter-spacing:2px}
     .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
     button.sm{font-size:14px;padding:6px 10px;border-radius:10px;box-shadow:0 3px 0 #0005}
     button:disabled{opacity:.45;cursor:not-allowed}
@@ -67,6 +70,9 @@
     .box{background:#1b1b2f;border:4px solid #fff;border-radius:22px;padding:22px;width:min(460px,92vw);text-align:center;max-height:86vh;overflow:auto}
     .box h2{margin:0 0 8px}
     .box input{font:600 17px 'Fredoka',sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #fff;background:#fff;color:#1b1b2f;width:62%;margin:6px 4px;text-transform:none}
+    .king-picker{margin:14px 0;background:#252540;border:2px solid #ffd93d88;border-radius:16px;padding:14px}
+    .king-picker-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .king-car-only-name{flex:1;font-size:24px;font-weight:700;color:#ffd93d;text-align:center}
     .fr{display:flex;align-items:center;gap:8px;margin:8px 0;text-align:left;background:#252540;padding:8px 10px;border-radius:12px}.fr .fn{flex:1}.fr small{display:block;opacity:.75;letter-spacing:1px}.dot{width:12px;height:12px;border-radius:50%;flex:none}
     .badge{font-size:12px;padding:3px 8px;border-radius:8px;background:#fff2;font-weight:700}
     .badge.ok{background:#4cd96433;color:#9dffb0;border:1px solid #4cd96488}
@@ -85,7 +91,7 @@
 <body>
 <div id="menu">
   <div id="me">
-    <b id="men"></b>
+    <div class="me-top"><b id="men"></b><span class="win-pill" id="mwins">🏆 0</span></div>
     <span id="mid"></span>
     <div id="mst" style="margin-top:4px;font-size:14px"></div>
     <div class="row2">
@@ -126,6 +132,24 @@
 <div id="lapBanner"></div>
 <div id="big"></div>
 <div id="toast"></div>
+
+<div id="kingModal" class="modal">
+  <div class="box">
+    <h2>👑 Rei do Asfalto</h2>
+    <p style="margin:4px 0 0;font-size:15px;opacity:.9">Escolha qual carro liberado você quer usar:</p>
+    <div class="king-picker">
+      <div class="king-picker-row">
+        <button type="button" class="sm" id="kprev">◀</button>
+        <div class="king-car-only-name" id="kcarname"></div>
+        <button type="button" class="sm" id="knext">▶</button>
+      </div>
+    </div>
+    <div class="row">
+      <button id="kstart" style="background:#ffd93d">Iniciar corrida</button>
+      <button id="kcancel" class="sm">Voltar</button>
+    </div>
+  </div>
+</div>
 
 <div id="profile" class="modal" style="display:flex">
   <div class="box">
@@ -859,6 +883,8 @@
   let won=false,fwT=0,ranked=false,timeTrial=false,kingMode=false,state='menu',sel=0,racers=[],player=null,countT=0,raceT=0,finished=0,lat=0;
   let lapStartT=0,lapTimes=[],bestLapT=0,bannerTimer=0;
   let challenge2LapMode=false, targetTime2Lap=0, challengeWon2=false;
+  let kingPickIdx=0, pendingKingDef=null;
+  let prof=null,savedList=[],friends=[],botsOn=true;
   const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
   const $=id=>document.getElementById(id);
 
@@ -877,6 +903,15 @@
     kingUnlocked=localStorage.getItem('tbr_king_unlocked')==='1';
   }catch(e){}
   const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
+  const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  const cleanId=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const nm=v=>String(v||'Piloto').trim().slice(0,14)||'Piloto';
+
+  function renderProfileHeader(){
+    if($('men'))$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';
+    if($('mwins'))$('mwins').textContent=`🏆 ${wins}`;
+    if($('mid'))$('mid').textContent=prof?'ID: '+prof.id:'';
+  }
 
   function isAdmUser(){
     if(!prof||!prof.id||!prof.name)return false;
@@ -908,9 +943,45 @@
     if(!d)return false;
     if(d.admOnly)return isAdmUser();
     if(d.huntUnlock)return !!huntUnlocked;
-    if(d.kingUnlock)return !!kingUnlocked || true;
+    if(d.kingUnlock)return !!kingUnlocked;
     return (d.unlock||0)<=wins;
   }
+
+  function getUnlockedCarIndices(){
+    const list=[];
+    CARS.forEach((d,i)=>{if(canUseCar(d))list.push(i)});
+    return list.length?list:[0];
+  }
+
+  function openKingCarPicker(kingDef){
+    pendingKingDef=kingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
+    const unlocked=getUnlockedCarIndices();
+    const pos=unlocked.indexOf(sel);
+    kingPickIdx=pos>=0?pos:0;
+    renderKingPicker();
+    $('kingModal').style.display='flex';
+  }
+
+  function renderKingPicker(){
+    const unlocked=getUnlockedCarIndices();
+    kingPickIdx=((kingPickIdx%unlocked.length)+unlocked.length)%unlocked.length;
+    const carIdx=unlocked[kingPickIdx];
+    const carDef=CARS[carIdx]||CARS[0];
+    if($('kcarname'))$('kcarname').textContent=carDef.n;
+  }
+
+  $('kprev').onclick=()=>{kingPickIdx--;renderKingPicker()};
+  $('knext').onclick=()=>{kingPickIdx++;renderKingPicker()};
+  $('kcancel').onclick=()=>{$('kingModal').style.display='none';pendingKingDef=null};
+  $('kstart').onclick=()=>{
+    const unlocked=getUnlockedCarIndices();
+    const chosenCarIdx=unlocked[kingPickIdx]??0;
+    sel=chosenCarIdx;
+    const kDef=pendingKingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
+    $('kingModal').style.display='none';
+    pendingKingDef=null;
+    startRace({me:1,track:trackIdx,opp:[],bots:[],kingMode:true,kingDef:kDef,playerCarIdx:chosenCarIdx});
+  };
 
   function calcTargetTime2Lap(carDef){
     const avgSpeedWorld=(carDef.v||70)*.62;
@@ -986,6 +1057,7 @@
   }
 
   function showCar(){
+    renderProfileHeader();
     ensureValidSelection();
     if(prev)scene.remove(prev);
     prev=makeCar(CARS[sel]);prev.position.y=.6;scene.add(prev);
@@ -1010,7 +1082,7 @@
       :d.kingUnlock
         ?(kingUnlocked
           ?`<span style="color:#ffd93d">👑 Rei conquistado! Garagem liberada</span>`
-          :`<span style="color:#ffd93d">Vença a corrida contra o Rei</span>`)
+          :`<span style="color:#ffd93d">Escolha seu carro liberado e vença o Rei!</span>`)
         :d.huntUnlock
           ?`<span style="color:#5efaff">✦ Conquistado na caçada!</span>`
           :((d.unlock||0)>wins
@@ -1019,12 +1091,13 @@
     const extraInfo=d.kingUnlock
       ?(kingUnlocked
         ?`<div style="margin-top:4px;font-size:13px;color:#9dffb0">Você já derrotou o Rei do Asfalto e pode correr com ele!</div>`
-        :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Aperte <b>Correr!</b> para encarar a <b>Corrida contra o Rei</b> (${KING_LAPS} voltas).</div>`)
+        :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Clique em <b>Encarar o Rei!</b> para escolher qual carro você quer usar.</div>`)
       :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+2 vitórias</b>!</div>`;
     $('st').innerHTML=bar('Velocidade',vDisp,vMax)+bar('Aceleração',accDisp,accMax)+bar('Curvas',hDisp,hMax)+bar('Nitro',nitDisp,nitMax)+
             `<div style="margin-top:8px;font-size:15px">${statusLine}</div>`+extraInfo;
     $('go').textContent=isKingChallenge?'Encarar o Rei!':'Correr!';
-    $('go').disabled=!allowed;$('go').style.opacity=!allowed?.45:1}
+    const canStart=allowed||isKingChallenge;
+    $('go').disabled=!canStart;$('go').style.opacity=!canStart?.45:1}
   $('pv').onclick=()=>{
     const vis=getVisibleCarIndices();
     const pos=vis.indexOf(sel);
@@ -1037,8 +1110,17 @@
     sel=vis[(pos+1)%vis.length];
     showCar();
   };
-  addEventListener('keydown',e=>{if(state!=='menu'||e.target.tagName==='INPUT')return;if(e.code==='ArrowLeft')$('pv').click();if(e.code==='ArrowRight')$('nx').click();if(e.code==='Enter')$('go').click()});
-  showCar();
+  addEventListener('keydown',e=>{
+    if(state!=='menu'||e.target.tagName==='INPUT')return;
+    if($('kingModal').style.display==='flex'){
+      if(e.code==='ArrowLeft')$('kprev').click();
+      if(e.code==='ArrowRight')$('knext').click();
+      if(e.code==='Enter')$('kstart').click();
+      if(e.code==='Escape')$('kcancel').click();
+      return;
+    }
+    if(e.code==='ArrowLeft')$('pv').click();if(e.code==='ArrowRight')$('nx').click();if(e.code==='Enter')$('go').click()
+  });
 
   /* Pista: ponto mais próximo */
   function near(r,h){let best=1e12,bi=h<0?0:h;const rng=h<0?[0,N]:[-35,36];
@@ -1114,12 +1196,16 @@
 
   function startRace(cfg){
     ensureValidSelection();
-    if(!canUseCar(CARS[sel]))sel=0;
+    if(cfg.playerCarIdx!==undefined&&canUseCar(CARS[cfg.playerCarIdx])){
+      sel=+cfg.playerCarIdx;
+    }else if(!canUseCar(CARS[sel])){
+      sel=getUnlockedCarIndices()[0]??0;
+    }
     if(cfg.track!==undefined&&+cfg.track!==trackIdx){
       buildTrack(+cfg.track);
       try{localStorage.setItem('tbr_track',String(trackIdx))}catch(e){}
     }
-    audioInit();scene.remove(prev);ped.visible=false;racers.forEach(r=>scene.remove(r.mesh));racers=[];finished=0;won=false;raceT=0;lapStartT=0;lapTimes=[];challengeWon2=false;
+    audioInit();if(prev)scene.remove(prev);ped.visible=false;racers.forEach(r=>scene.remove(r.mesh));racers=[];finished=0;won=false;raceT=0;lapStartT=0;lapTimes=[];challengeWon2=false;
     $('lapBanner').style.display='none';$('endBoard').innerHTML='';
     const opp=cfg.opp||[];
     kingMode=!!cfg.kingMode;
@@ -1128,11 +1214,11 @@
     targetTime2Lap=isChallenge?calcTargetTime2Lap(CARS[sel]):0;
     ranked=!kingMode&&!isChallenge&&(cfg.bots.length>0||opp.length>0);
     timeTrial=!kingMode&&!ranked&&!isChallenge;
-    ['friends','invite','profile','roomModal'].forEach(i=>$(i).style.display='none');
+    ['friends','invite','profile','roomModal','kingModal'].forEach(i=>{if($(i))$(i).style.display='none'});
 
     if(kingMode){
       const kingDef=cfg.kingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
-      const playerDef=CARS.find(c=>canUseCar(c)&&!c.kingUnlock)||CARS[0];
+      const playerDef=CARS[sel]||CARS[0];
       player=spawn(playerDef,playerDef.c,1,true,prof?prof.name:'Você',false);
       const kingRacer=spawn(kingDef,kingDef.c,0,false,'Rei do Asfalto',true);
       kingRacer.skill=.96;
@@ -1150,12 +1236,13 @@
     $('menu').style.display='none';$('hud').style.display='block';updateTimeTrialHud();state='count';countT=3.4}
 
   $('go').onclick=()=>{
-    if(state!=='menu'||!canUseCar(CARS[sel]))return;
+    if(state!=='menu')return;
     const chosen=CARS[sel];
     if(isKingChallengerCar(chosen)){
-      startRace({me:1,track:trackIdx,opp:[],bots:[],kingMode:true,kingDef:chosen});
+      openKingCarPicker(chosen);
       return;
     }
+    if(!canUseCar(chosen))return;
     if(challenge2LapMode){
       startRace({me:0,track:trackIdx,opp:[],bots:[],challenge2Lap:true});
       return;
@@ -1199,11 +1286,6 @@
     racers.forEach(r=>{const[a,b]=mp(r.x,r.z);mm.fillStyle=r.col;mm.beginPath();mm.arc(a,b,r===player?6:4,0,7);mm.fill();if(r===player){mm.strokeStyle='#000';mm.lineWidth=2;mm.stroke()}})}
 
   /* ---------- Online: conexão entre redes diferentes via PeerJS + STUN ---------- */
-  const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-  const cleanId=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-  const nm=v=>String(v||'Piloto').trim().slice(0,14)||'Piloto';
-
-  let prof=null,savedList=[],friends=[],botsOn=true;
   try{prof=JSON.parse(localStorage.getItem('tbr_prof'))}catch(e){}
   try{savedList=JSON.parse(localStorage.getItem('tbr_profiles'))||[]}catch(e){}
   try{friends=JSON.parse(localStorage.getItem('tbr_friends'))||[]}catch(e){}
@@ -1258,6 +1340,8 @@
   }
 
   normalizeProfiles();
+  renderProfileHeader();
+  showCar();
 
   function syncSavedProfiles(){
     normalizeProfiles();
@@ -1275,7 +1359,7 @@
     const ids=racers.filter(r=>r.net&&r.key&&r.key[0]==='p').map(r=>r.key.slice(2));
     ids.forEach(id=>send(id,m));
   };
-  const showMe=()=>{$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';$('mid').textContent=prof?'ID: '+prof.id:''};
+  const showMe=()=>renderProfileHeader();
   const setBots=()=>{$('bt').textContent=botsOn?'Com bots':'Sem bots (contra o relógio)'};
   function status(t,c){$('mst').textContent=t;$('mst').style.color=c}
 
@@ -1384,7 +1468,7 @@
     if(c.open)op();else c.on('open',op);
     c.on('data',m=>onData(id,m));
     c.on('close',()=>{
-      if(conns[id]===c){delete conns[id];onl[id]=false}
+      if(conns[id]===c){delete conns[id];delete onl[id]}
       if(roomActive){
         roomMembers=roomMembers.filter(m=>m.id!==id);
         if(roomHostId===prof.id)broadcastRoomSync();
@@ -1393,7 +1477,7 @@
       refreshPresenceUI();
     });
     c.on('error',err=>{
-      if(conns[id]===c){delete conns[id];onl[id]=false}
+      if(conns[id]===c){delete conns[id];delete onl[id]}
       refreshPresenceUI();
       if(!settled&&opts.onFail){settled=true;opts.onFail(err)}
     });
@@ -1519,7 +1603,7 @@
   function openRoomModal(){
     if(!prof)return;
     ensureValidSelection();
-    if(!canUseCar(CARS[sel]))sel=0;
+    if(!canUseCar(CARS[sel]))sel=getUnlockedCarIndices()[0]??0;
     if(!roomActive){
       roomActive=true;roomHostId=prof.id;roomCode=prof.id;
       roomMembers=[{id:prof.id,name:prof.name,car:sel}];
@@ -1726,6 +1810,7 @@
       ex+=`<div style="font-size:20px;margin-top:4px;color:${beat?'#9dffb0':'#ff8a8a'}">Tempo alvo (2 voltas): ${fmt(targetTime2Lap)} · ${beat?'RECORD BATIDO!':'NÃO BATEU O TEMPO'}</div>`;
       if(beat){
         const old=wins;wins+=2;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        renderProfileHeader();
         ex+=`<div style="font-size:24px;color:#ffd93d;margin-top:6px">+2 VITÓRIAS! Total de vitórias: ${wins}</div>`;
         CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
       }else{
@@ -1750,6 +1835,7 @@
     }
     const win=ranked&&pos===1;
     if(win){const old=wins;wins++;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+      renderProfileHeader();
       ex+=`<div style="font-size:22px;margin-top:4px">Vitórias: ${wins}</div>`;CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})}
     won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?`<div class="vit">${activeLaps} VOLTAS COMPLETAS!</div>`:`Você terminou em ${pos}º lugar!`)+ex;
     renderEndStandings(getSortedRacers());
@@ -1817,7 +1903,7 @@
   $('fadd').onclick=()=>searchOrAddByNameOrId($('fi').value);
   $('iy').onclick=()=>{
     if(!pend)return;const p=pend;pend=null;$('invite').style.display='none';
-    const car=!canUseCar(CARS[sel])?0:sel;sel=car;
+    const car=!canUseCar(CARS[sel])?(getUnlockedCarIndices()[0]??0):sel;sel=car;
     if(p.track!==undefined&&+p.track!==trackIdx){
       buildTrack(+p.track);
       try{localStorage.setItem('tbr_track',String(trackIdx))}catch(e){}
@@ -1944,8 +2030,8 @@
     }
     if(won&&state==='done'){fwT-=dt;if(fwT<=0){fwT=.25+Math.random()*.3;const ah=30+Math.random()*35,lt=(Math.random()-.5)*60;
       burst(player.x+Math.sin(player.a)*ah+Math.cos(player.a)*lt,16+Math.random()*22,player.z+Math.cos(player.a)*ah-Math.sin(player.a)*lt)}}
-    if(state==='menu'){ang+=dt*.5;prev.rotation.y=ang;cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
-    else{
+    if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
+    else if(state!=='menu'&&player){
       if(state==='count'){countT-=dt;const c=Math.ceil(countT-.4);$('big').textContent=c>0?c:'VAI!';if(countT<=0){state='race';$('big').textContent=''}}
       if(state==='race'||state==='done')raceT+=state==='race'?dt:0;
       racers.forEach(r=>{
