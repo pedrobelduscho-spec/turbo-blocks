@@ -329,6 +329,13 @@
             tension:.84,
             snow:true,
             pts:[[0,-165],[155,-185],[250,-90],[215,40],[255,145],[120,215],[-25,175],[-145,225],[-245,120],[-215,-25],[-250,-135],[-125,-195]]
+        },
+        {
+            name:'Bosque Fechado',
+            desc:'Corra cercado por uma floresta bem cheia de árvores em volta da pista.',
+            tension:.84,
+            forest:true,
+            pts:[[0,-170],[150,-190],[255,-95],[220,45],[250,155],[115,220],[-30,175],[-150,225],[-250,115],[-215,-30],[-245,-140],[-125,-195]]
         }
     ];
     const CARS=[
@@ -496,6 +503,7 @@
         g.fillStyle='rgba(0,0,0,.2)';g.fillRect(w*.28,0,18,h);g.fillRect(w*.6,0,18,h);g.fillStyle='#f2f2f2';g.fillRect(7,0,6,h);g.fillRect(w-13,0,6,h);g.fillStyle='#f4d03f';g.fillRect(w/2-2,0,4,h*.5)});
     const curbT=tex(64,64,(g,w,h)=>{g.fillStyle='#e63946';g.fillRect(0,0,w,h/2);g.fillStyle='#fff';g.fillRect(0,h/2,w,h/2)});
     const grassT=tex(128,128,(g,w,h)=>{g.fillStyle='#4f9a35';g.fillRect(0,0,w,h);noise(g,w,h,2200,['#5cab3e','#448a2e','#6bb645','#3d7d2a'])},300,300);
+    const forestGrassT=tex(128,128,(g,w,h)=>{g.fillStyle='#347629';g.fillRect(0,0,w,h);noise(g,w,h,2400,['#3f8831','#296120','#4d9c3a','#22521b'])},300,300);
     const snowT=tex(128,128,(g,w,h)=>{g.fillStyle='#eef7ff';g.fillRect(0,0,w,h);noise(g,w,h,2200,['#ffffff','#dcebf7','#e4f1fc','#cfe3f4'])},300,300);
     const checkT=tex(64,16,(g)=>{for(let x=0;x<8;x++)for(let y=0;y<2;y++){g.fillStyle=(x+y)%2?'#fff':'#111';g.fillRect(x*8,y*8,8,8)}});
 
@@ -601,7 +609,7 @@
 
     function positionHuntRelic(){
         if(!huntRelic||!P.length)return;
-        const baseOffsets=[310,540,420,670,730,480];
+        const baseOffsets=[310,540,420,670,730,480,590];
         huntNodeIdx=(baseOffsets[trackIdx%baseOffsets.length]+trackIdx*73)%N;
         const pt=P[huntNodeIdx];
         const nm=Nm[huntNodeIdx];
@@ -617,10 +625,11 @@
         }
         const tr=TRACKS[trackIdx];
         const isSnow=!!tr.snow;
-        groundMat.map=isSnow?snowT:grassT;
+        const isForest=!!tr.forest;
+        groundMat.map=isSnow?snowT:(isForest?forestGrassT:grassT);
         groundMat.needsUpdate=true;
-        scene.fog.color.setHex(isSnow?0xdbeefa:FOG);
-        document.body.style.background=isSnow?'#b8dcf5':'#8fd3ff';
+        scene.fog.color.setHex(isSnow?0xdbeefa:(isForest?0xc4dfc9:FOG));
+        document.body.style.background=isSnow?'#b8dcf5':(isForest?'#82c48c':'#8fd3ff');
 
         const ctrl=tr.pts.map(([x,z])=>new THREE.Vector3(x,0,z));
         let curve=new THREE.CatmullRomCurve3(ctrl,true,'catmullrom',tr.tension??.82);
@@ -705,20 +714,20 @@
         {const far=(x,z,m)=>{for(let i=0;i<N;i+=4)if(Math.hypot(P[i].x-x,P[i].z-z)<m)return false;return true};
             const mk=(geo,col,cnt)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:.9}),cnt);m.castShadow=true;m.userData.c=0;trackGroup.add(m);return m};
             const put=(m,x,y,z,s,sy=1)=>{if(m.userData.c>=m.count)return;m.setMatrixAt(m.userData.c++,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6,0)),new THREE.Vector3(s,s*sy,s)))};
-            const PN=150,BL=120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN);
-            const pineCols=isSnow?[0xdff2ff,0xeaf7ff,0xf5fbff]:[0x1f6b35,0x24793c,0x2b8844];
+            const PN=isForest?300:150,BL=isForest?240:120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN);
+            const pineCols=isSnow?[0xdff2ff,0xeaf7ff,0xf5fbff]:(isForest?[0x14532d,0x166534,0x15803d]:[0x1f6b35,0x24793c,0x2b8844]);
             const pc=[[3.6,4.6,5.2,pineCols[0]],[2.9,4.2,7.6,pineCols[1]],[2.0,3.6,9.8,pineCols[2]]].map(([r,h,y,c])=>[mk(new THREE.ConeGeometry(r,h,7),c,PN),y]);
             const bt=mk(new THREE.CylinderGeometry(.5,.7,4.5,6),0x6b4423,BL);
-            const bc=mk(new THREE.IcosahedronGeometry(3.6,1),isSnow?0xe8f5ff:0x3f9a3c,BL);
-            const bc2=mk(new THREE.IcosahedronGeometry(2.6,1),isSnow?0xf7fcff:0x4fae44,BL);
-            let n=0,g0=0;while(n<PN&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.8;
+            const bc=mk(new THREE.IcosahedronGeometry(3.6,1),isSnow?0xe8f5ff:(isForest?0x1f7a38:0x3f9a3c),BL);
+            const bc2=mk(new THREE.IcosahedronGeometry(2.6,1),isSnow?0xf7fcff:(isForest?0x2e9444:0x4fae44),BL);
+            let n=0,g0=0;while(n<PN&&g0<6000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=(isForest?.95:.8)+Math.random()*(isForest?1.05:.8);
             put(pt,x,1.5*s,z,s);pc.forEach(([m,y])=>put(m,x,y*s,z,s));n++}
-            n=0;g0=0;while(n<BL&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.7;
+            n=0;g0=0;while(n<BL&&g0<6000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=(isForest?.95:.8)+Math.random()*(isForest?.95:.7);
             put(bt,x,2.2*s,z,s);put(bc,x,6.2*s,z,s,.85);put(bc2,x+1.5*s,7.6*s,z+1*s,s);n++}
-            const bu=mk(new THREE.IcosahedronGeometry(1.3,0),isSnow?0xeef8ff:0x3b8a34,160);
-            for(let i=0;i<160;i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+9+Math.random()*10);put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
+            const bu=mk(new THREE.IcosahedronGeometry(1.3,0),isSnow?0xeef8ff:(isForest?0x257834:0x3b8a34),isForest?280:160);
+            for(let i=0;i<(isForest?280:160);i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+9+Math.random()*10);put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
             for(let i=0;i<30;i++){const a=i/30*6.283+Math.random()*.2,r=520+Math.random()*80,h=40+Math.random()*80;
-                const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:isSnow?(i%3?0xdbeefa:0xf3faff):(i%3?0x4b7a4a:0x6b7d68),flatShading:true,roughness:1}));
+                const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:isSnow?(i%3?0xdbeefa:0xf3faff):(isForest?(i%3?0x235931:0x2f6e3e):(i%3?0x4b7a4a:0x6b7d68)),flatShading:true,roughness:1}));
                 m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);m.rotation.y=Math.random()*3;trackGroup.add(m)}}
 
         bx0=1e9;bx1=-1e9;bz0=1e9;bz1=-1e9;
@@ -3199,79 +3208,70 @@
                         huntRelic.visible=false;
                         try{localStorage.setItem('tbr_hunt_cyan_x','1')}catch(e){}
                         if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{huntUnlocked:true});
-                        const idx=CARS.findIndex(c=>c.huntUnlock);
-                        if(idx>=0)sel=idx;
-                        burst(huntRelic.position.x,huntRelic.position.y+2,huntRelic.position.z);
-                        showLapBanner('CAÇADA CONCLUÍDA!','Um novo carro secreto foi liberado na sua garagem!','#00f5ff');
-                        toast('Novo carro secreto liberado!');
+                        const cyanIdx=CARS.findIndex(c=>c.huntUnlock);
+                        if(cyanIdx>=0){
+                            sel=cyanIdx;
+                            const oldMesh=r.mesh;
+                            const newMesh=makeCar(CARS[cyanIdx],CARS[cyanIdx].c);
+                            newMesh.position.set(r.x,0,r.z);
+                            newMesh.rotation.copy(oldMesh.rotation);
+                            scene.remove(oldMesh);
+                            scene.add(newMesh);
+                            r.mesh=newMesh;
+                            r.def=CARS[cyanIdx];
+                        }
+                        showLapBanner('CAÇADA CONCLUÍDA!','Você encontrou o Ciano Neon X e trocou o carro na hora!','#00f5ff');
+                        toast('Você encontrou o Ciano Neon X!');
                     }
                 }
 
-                if(!gemHuntMode&&r===player&&r.l>prevLap&&r.l>=1){
-                    const lapDur=Math.max(.01,raceT-lapStartT);
-                    lapStartT=raceT;
-                    lapTimes.push(lapDur);
-                    if(eliminationMode){
-                        checkEliminationRound(r.l);
-                        if(state==='done')return;
-                    }else if(kingMode){
-                        if(r.l<activeLaps){
-                            showLapBanner(`Volta 1/${activeLaps} concluída!`,'Continue na cola e passe o Rei do Asfalto!','#ffd93d');
-                        }
-                    }else if(challenge2LapMode){
-                        if(r.l<activeLaps){
-                            const rem=targetTime2Lap-raceT;
-                            showLapBanner(`Volta 1/${activeLaps}: ${fmt(lapDur)}`,rem>=0?`Faltam ${rem.toFixed(2)}s para bater ${fmt(targetTime2Lap)}!`:`Já passou ${Math.abs(rem).toFixed(2)}s do tempo alvo!`,rem>=0?'#4cd964':'#ff8a8a');
-                        }
-                    }else if(r.l<activeLaps){
-                        const isNewBest=!bestLapT||lapDur<bestLapT;
-                        if(isNewBest){
-                            bestLapT=lapDur;
+                if(r===player&&r.l>prevLap&&r.l>=0){
+                    if(prevLap>=0){
+                        const completedLapDur=Math.max(0,raceT-lapStartT);
+                        lapTimes.push(completedLapDur);
+                        if(!bestLapT||completedLapDur<bestLapT){
+                            bestLapT=completedLapDur;
                             try{localStorage.setItem('tbr_best_lap',bestLapT)}catch(e){}
-                            if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{bestLapT});
                         }
-                        showLapBanner(`Volta ${r.l}/${activeLaps}: ${fmt(lapDur)}`,isNewBest?'★ Novo melhor tempo de volta!':(bestLapT?`Melhor volta: ${fmt(bestLapT)}`:''),isNewBest?'#ffd93d':'#fff');
+                        if(timeTrial&&r.l<activeLaps){
+                            showLapBanner(`Volta ${prevLap+1}: ${fmt(completedLapDur)}`,bestLapT===completedLapDur?'★ Nova melhor volta da pista!':`Melhor volta: ${fmt(bestLapT)}`,'#5efaff');
+                        }
                     }
-                }else if(!gemHuntMode&&r!==player&&r.l>prevLap&&r.l>=1&&eliminationMode&&state==='race'){
-                    checkEliminationRound(r.l);
+                    lapStartT=raceT;
+                }
+
+                if(!gemHuntMode&&r.l>prevLap&&prevLap>=1&&state==='race'){
+                    checkEliminationRound(prevLap);
                     if(state==='done')return;
                 }
 
-                if(!gemHuntMode&&r.l>=activeLaps&&!r.fin){
+                if(!gemHuntMode&&!r.fin&&r.l>=activeLaps){
                     if(r===player){
-                        const lastLapDur=Math.max(.01,raceT-lapStartT);
-                        lapTimes.push(lastLapDur);
-                        if(!kingMode&&!challenge2LapMode&&(!bestLapT||lastLapDur<bestLapT)){
-                            bestLapT=lastLapDur;
-                            try{localStorage.setItem('tbr_best_lap',bestLapT)}catch(e){}
-                            if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{bestLapT});
-                        }
                         finishPlayer();
                     }else{
                         assignFinishPos(r,0,raceT);
                     }
                 }
             });
-            if(state==='race')resolveCarCollisions();
+            resolveCarCollisions();
             const sorted=getSortedRacers();
             updateLiveBoard(sorted);
-            const rank=Math.max(1,sorted.indexOf(player)+1);
             if(gemHuntMode){
-                $('pos').innerHTML=`<small>GEMAS</small>💎 ${player.gems||0}`;
-            }else if(player.elim){
-                $('pos').innerHTML=`<small>STATUS</small>OUT`;
+                const myRank=sorted.indexOf(player)+1;
+                $('pos').innerHTML=`${myRank}º<small>💎 ${player.gems||0}</small>`;
             }else{
-                $('pos').innerHTML=`${rank}º<small>Volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps}</small>`;
+                const pos=player.fin||(sorted.indexOf(player)+1);
+                const dispLap=Math.min(activeLaps,Math.max(1,player.l+1));
+                $('pos').innerHTML=`${pos}º<small>Volta ${dispLap}/${activeLaps}</small>`;
             }
             updateTimeTrialHud();
-            const kmh=Math.round(Math.abs(player.s)*2.4),f=cam.fov+(player.nb?12:0)-cam.fov;if(Math.abs(f)>.05){cam.fov+=f*.12;cam.updateProjectionMatrix()}
-            $('spd').innerHTML=`${kmh}<small> KM/H</small>`;$('nb').style.width=player.nitro*100+'%';
-            $('nit').className=player.nitro>=.99?'full':'';
-            $('nl').textContent=player.lock?'RECARREGANDO…':player.nb?'NITRO ATIVO!':'NITRO · segure T';
-            const sx=Math.sin(player.a),sz=Math.cos(player.a);
-            camP.set(player.x-sx*9.2,4.4+(player.def.h-2)*.4,player.z-sz*9.2);cam.position.lerp(camP,1-Math.exp(-8*dt));
-            look.set(player.x+sx*11,1.6,player.z+sz*11);cam.lookAt(look);
-            sun.position.set(player.x+40,80,player.z+30);sun.target.position.set(player.x,0,player.z);minimap();audioUpdate(player)}
+            $('spd').innerHTML=`${Math.round(Math.abs(player.s)*3.2)}<small>KM/H</small>`;
+            const nb=$('nb');nb.style.width=player.nitro*100+'%';nb.parentElement.parentElement.classList.toggle('full',player.nitro>=.99);
+            const sx=Math.sin(player.a),sz=Math.cos(player.a),b=player.def.b,d=Math.max(7.5,b.l*1.45),h=Math.max(3.6,b.h*1.9);
+            camP.set(player.x-sx*d,h,player.z-sz*d);cam.position.lerp(camP,1-Math.exp(-8*dt));
+            look.set(player.x+sx*9,1.4,player.z+sz*9);cam.lookAt(look);
+            sun.position.set(player.x+35,75,player.z+25);sun.target.position.set(player.x,0,player.z);
+            minimap();audioUpdate(player)}
         sky.position.copy(cam.position);comp.render()}
     loop();
 </script>
