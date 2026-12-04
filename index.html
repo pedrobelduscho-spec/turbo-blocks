@@ -346,6 +346,13 @@
             tension:.84,
             snow:true,
             pts:[[0,-165],[155,-185],[250,-90],[215,40],[255,145],[120,215],[-25,175],[-145,225],[-245,120],[-215,-25],[-250,-135],[-125,-195]]
+        },
+        {
+            name:'Bosque dos Gigantes',
+            desc:'Uma pista cercada por uma floresta blocky cheia de árvores, pinheiros e bosques. Curvas suaves e retas rápidas!',
+            tension:.86,
+            forest:true,
+            pts:[[0,-185],[150,-190],[245,-105],[235,25],[145,115],[55,185],[-85,190],[-215,105],[-235,-35],[-145,-155]]
         }
     ];
     const CARS=[
@@ -428,28 +435,19 @@
             b:{w:2.38,h:.35,l:5.3,cw:1.22,ch:.38,cl:1.52,cz:-.24,neon:0x00ffe1,f1:1}
         },
         {
+            id:'shop_sovereign',
             n:'Eclipse Sovereign',
-            tier:'Insano',
-            unlock:14000,
+            tier:'Insano · $ 14.000',
+            price:14000,
             c:0x141a2b,
             v:138,
             acc:78,
             h:3.55,
             nit:2.7,
+            shopUnlock:true,
             b:{w:2.32,h:.44,l:5.15,cw:1.58,ch:.68,cl:2.05,cz:-.15,neon:0x00f5ff,eclipseSovereign:true}
         },
-        {
-            n:'Mustang Dark Horse',
-            tier:'Insano',
-            unlock:15000,
-            c:0x454954,
-            v:136,
-            acc:76,
-            h:3.45,
-            nit:2.55,
-            b:{w:2.28,h:.58,l:4.9,cw:1.62,ch:.58,cl:1.92,cz:-.28,mustangDarkHorse:true}
-        },
-        {n:'King',tier:'Insano',unlock:16000,c:0x179a58,v:142,acc:80,h:3.6,nit:2.8,b:{w:2.1,h:.5,l:4.4,cw:1.6,ch:.5,cl:1.9,cz:-.1,evoGT:1}},
+        {n:'King',tier:'Insano · $ 16.000',price:16000,shopUnlock:true,c:0x179a58,v:142,acc:80,h:3.6,nit:2.8,b:{w:2.1,h:.5,l:4.4,cw:1.6,ch:.5,cl:1.9,cz:-.1,evoGT:1}},
         {
             n:'Rei do Asfalto',
             c:0x3b1266,
@@ -741,7 +739,7 @@
         {const far=(x,z,m)=>{for(let i=0;i<N;i+=4)if(Math.hypot(P[i].x-x,P[i].z-z)<m)return false;return true};
             const mk=(geo,col,cnt)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:.9}),cnt);m.castShadow=true;m.userData.c=0;trackGroup.add(m);return m};
             const put=(m,x,y,z,s,sy=1)=>{if(m.userData.c>=m.count)return;m.setMatrixAt(m.userData.c++,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6,0)),new THREE.Vector3(s,s*sy,s)))};
-            const PN=150,BL=120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN);
+            const PN=tr.forest?310:150,BL=tr.forest?210:120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN);
             const pineCols=isSnow?[0xdff2ff,0xeaf7ff,0xf5fbff]:[0x1f6b35,0x24793c,0x2b8844];
             const pc=[[3.6,4.6,5.2,pineCols[0]],[2.9,4.2,7.6,pineCols[1]],[2.0,3.6,9.8,pineCols[2]]].map(([r,h,y,c])=>[mk(new THREE.ConeGeometry(r,h,7),c,PN),y]);
             const bt=mk(new THREE.CylinderGeometry(.5,.7,4.5,6),0x6b4423,BL);
@@ -751,8 +749,9 @@
             put(pt,x,1.5*s,z,s);pc.forEach(([m,y])=>put(m,x,y*s,z,s));n++}
             n=0;g0=0;while(n<BL&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.7;
             put(bt,x,2.2*s,z,s);put(bc,x,6.2*s,z,s,.85);put(bc2,x+1.5*s,7.6*s,z+1*s,s);n++}
-            const bu=mk(new THREE.IcosahedronGeometry(1.3,0),isSnow?0xeef8ff:0x3b8a34,160);
-            for(let i=0;i<160;i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+9+Math.random()*10);put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
+            const bushCount=tr.forest?300:160;
+            const bu=mk(new THREE.IcosahedronGeometry(1.3,0),isSnow?0xeef8ff:0x3b8a34,bushCount);
+            for(let i=0;i<bushCount;i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+8+Math.random()*(tr.forest?18:10));put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
             for(let i=0;i<30;i++){const a=i/30*6.283+Math.random()*.2,r=520+Math.random()*80,h=40+Math.random()*80;
                 const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:isSnow?(i%3?0xdbeefa:0xf3faff):(i%3?0x4b7a4a:0x6b7d68),flatShading:true,roughness:1}));
                 m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);m.rotation.y=Math.random()*3;trackGroup.add(m)}}
@@ -926,81 +925,6 @@
                 if(sz>0)g.userData.front.push(w);
             });
             flame(g,0,.74,-2.62,0xffd43b);
-            return g;
-        }
-
-        if(b.mustangDarkHorse){
-            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
-            const graphite=new THREE.MeshPhysicalMaterial({
-                color:0x454954,roughness:.2,metalness:.78,clearcoat:1,clearcoatRoughness:.045,
-                envMap:ENV,envMapIntensity:1.45
-            });
-            const red=new THREE.MeshStandardMaterial({color:0xe63243,roughness:.28,metalness:.55,emissive:0x39060b,emissiveIntensity:.35});
-            const black=M(0x080a0e,.34,.55), grille=M(0x101318,.72,.2);
-            const wheelMetal=M(0x252a32,.32,.82);
-            const frontZ=2.38,rearZ=-2.36;
-            // Baixa carroceria larga, capô comprido e traseira musculosa.
-            add(slab(2.24,.28,4.82,.52,.28,.1),graphite,0,.57,0);
-            add(slab(2.34,.22,1.62,.18,.18,.08),graphite,0,.76,1.56);
-            add(slab(2.30,.2,1.22,.14,.18,.08),graphite,0,.73,-1.82);
-            // Cabine baixa com para-brisa inclinado e vidro escuro.
-            const cabin=add(slab(1.58,.58,1.9,.34,.22,.18),glass,0,1.08,-.22);
-            cabin.rotation.x=-.035;
-            add(slab(1.72,.13,1.98,.18,.12,.08),graphite,0,1.36,-.24);
-            [-1,1].forEach(side=>{
-                const pillar=bx(.09,.48,.12,side*.78,1.1,-.18,graphite);
-                pillar.rotation.x=-.12;
-                bx(.08,.34,.1,side*.78,1.08,.62,graphite);
-                // Ombros dos para-lamas e saias laterais.
-                add(slab(.28,.24,3.55,.12,.12,.08),graphite,side*1.05,.63,0);
-                bx(.07,.12,3.5,side*1.16,.48,0,black);
-                // Espelhos laterais.
-                bx(.2,.12,.28,side*1.12,1.02,.48,graphite);
-            });
-            // Duas faixas vermelhas no capô, como na referência.
-            [-1,1].forEach(side=>{
-                const stripe=bx(.105,.018,1.42,side*.31,.884,1.58,red);
-                stripe.rotation.x=-.025;
-                bx(.11,.018,.9,side*.31,.884,-2.02,red);
-            });
-            // Frente: grade preta larga, moldura e faróis brancos segmentados.
-            bx(1.62,.36,.08,0,.68,frontZ,grille);
-            bx(1.78,.045,.1,0,.88,frontZ,black);
-            bx(1.82,.055,.1,0,.48,frontZ,black);
-            [-1,1].forEach(side=>{
-                const lamp=bx(.48,.12,.075,side*.82,.82,frontZ,head);
-                lamp.rotation.z=side*.08;
-                for(let k=0;k<3;k++)bx(.07,.055,.035,side*(.68+k*.14),.82,frontZ+.045,chrome);
-                bx(.42,.13,.09,side*.92,.57,frontZ,black);
-                bx(.38,.055,.05,side*.92,.61,frontZ+.055,red);
-            });
-            bx(1.92,.12,.18,0,.43,frontZ+.02,black);
-            bx(1.5,.045,.04,0,.68,frontZ+.06,chrome);
-            // Difusor traseiro, lanternas e aerofólio discreto.
-            bx(1.72,.16,.1,0,.57,rearZ,black);
-            [-1,1].forEach(side=>{
-                bx(.52,.13,.075,side*.72,.78,rearZ,tail);
-                for(let k=0;k<3;k++)bx(.045,.09,.025,side*(.58+k*.14),.78,rearZ+.045,chrome);
-                bx(.12,.32,.12,side*.78,1.03,-2.16,black);
-            });
-            bx(1.72,.08,.42,0,1.2,-2.16,graphite);
-            bx(1.84,.055,.38,0,1.24,-2.16,black);
-            // Rodas esportivas de cinco raios, com pneus largos.
-            [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
-                const z=sz>0?1.48:-1.52,x=sx*1.13;
-                const wheel=new THREE.Group();wheel.position.set(x,.53,z);
-                const tire=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.42,32).rotateZ(Math.PI/2),M(0x090a0c,.96,0));
-                tire.castShadow=true;tire.userData.r=.52;
-                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.45,28).rotateZ(Math.PI/2),wheelMetal));
-                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.48,20).rotateZ(Math.PI/2),chrome));
-                for(let k=0;k<5;k++){
-                    const spoke=new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.34),chrome);
-                    spoke.rotation.x=k*Math.PI/5;
-                    tire.add(spoke);
-                }
-                wheel.add(tire);g.add(wheel);g.userData.spin.push(tire);
-                if(sz>0)g.userData.front.push(wheel);
-            });
             return g;
         }
 
@@ -1899,7 +1823,7 @@
                         :d.huntUnlock
                             ?`<span style="color:#5efaff">✦ Conquistado na caçada!</span>`
                             :((d.unlock||0)>wins
-                                ?`<span style="color:#ffd93d">Alcance ${d.unlock} vitórias para liberar (${wins}/${d.unlock})</span>`
+                                ?`<span style="color:#ffd93d">Vença ${d.unlock} corridas para liberar (${wins}/${d.unlock})</span>`
                                 :`<span style="color:#9dffb0">Vitórias: ${wins} · Gelo: ${iceWins} · ${fmtMoney(cash)}${bestT?` · Recorde ${fmt(bestT)}`:''}${bestLapT?` · Melhor volta ${fmt(bestLapT)}`:''}</span>`);
         const modeInfo=gemHuntMode
             ?`<div style="margin-top:4px;font-size:13px;color:#f5d0fe">Pique-Gema: <b>${GEM_TOTAL} gemas</b> na pista! Pegou, some. Quem pegar mais vence!</div>`
