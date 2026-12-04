@@ -69,6 +69,16 @@
         .cash-pill{display:inline-flex;align-items:center;gap:4px;background:#4cd96426;border:1.5px solid #4cd964;color:#9dffb0;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.2}
         #mid{opacity:.85;letter-spacing:2px}
         .row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+        #cupBtn{background:#2879e8;color:#fff;border:1px solid #8fc4ff;box-shadow:0 3px 0 #164b91}
+        .cup-setup-box{border-color:#5aa5ff;background:linear-gradient(155deg,#1b1b2f,#172c50)}
+        .cup-setup-head{background:linear-gradient(135deg,#164b91,#2879e8);border:2px solid #8fc4ff;border-radius:16px;padding:12px;margin-bottom:12px}
+        .cup-setup-head h2{font-size:28px;margin:0;color:#fff}
+        .cup-setup-sub{font-size:13px;color:#d7e8ff;margin-top:3px}
+        .cup-choice{display:flex;align-items:center;justify-content:center;gap:12px;background:#252540;border:2px solid #5aa5ff88;border-radius:14px;padding:12px;margin:8px 0}
+        .cup-choice-name{flex:1;font-size:20px;font-weight:700;color:#fff}
+        .cup-choice-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+        .cup-choice-actions button{flex:1;min-width:130px;font-size:17px}
+        .cup-rules{background:#101f38;border:1px solid #5aa5ff66;border-radius:14px;padding:10px;margin-top:12px;text-align:left;font-size:13px}
         button.sm{font-size:14px;padding:6px 10px;border-radius:10px;box-shadow:0 3px 0 #0005}
         button:disabled{opacity:.45;cursor:not-allowed}
         .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;z-index:20}
@@ -123,6 +133,7 @@
         <div id="mst" style="margin-top:4px;font-size:14px"></div>
         <div class="row2">
             <button class="sm" id="shopBtn" style="background:#ffd93d">Loja</button>
+            <button class="sm" id="cupBtn">🏆 Copa</button>
             <button class="sm" id="cid">Copiar ID</button>
             <button class="sm" id="cln">Copiar link</button>
             <button class="sm" id="roomBtn">Criar sala</button>
@@ -159,6 +170,30 @@
 </div>
 <div id="lapBanner"></div>
 <div id="big"></div>
+<div id="cupSetupModal" class="modal" style="z-index:55">
+    <div class="box cup-setup-box">
+        <div class="cup-setup-head"><h2>🏆 MODO COPA</h2><div class="cup-setup-sub">Três provas. Um campeão. Mostre quem é o melhor piloto!</div></div>
+        <div style="font-size:14px;font-weight:700;color:#9bcaff">1 · ESCOLHA SEU CARRO</div>
+        <div class="cup-choice">
+            <button type="button" class="sm" id="cupCarPrev">◀</button>
+            <div class="cup-choice-name" id="cupCarName">Carro selecionado</div>
+            <button type="button" class="sm" id="cupCarNext">▶</button>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#9bcaff;margin-top:12px">2 · COMO DESEJA COMPETIR?</div>
+        <div class="cup-choice-actions">
+            <button id="cupWithBots" style="background:#2879e8;color:#fff">🤖 Com bots</button>
+            <button id="cupWithFriends" style="background:#4b9b70;color:#fff">👥 Com amigos</button>
+        </div>
+        <div class="cup-rules"><b style="color:#9bcaff">REGRAS DA COPA</b><br>
+            • 3 modos escolhidos automaticamente pelo jogo<br>
+            • Pistas escolhidas automaticamente<br>
+            • 1º lugar: <b>10 pontos</b> · 2º: <b>7 pontos</b> · 3º: <b>5 pontos</b><br>
+            • Demais posições: 3, 2 e 1 ponto; demais participantes: 0<br>
+            • Campeão geral recebe <b style="color:#9dffb0">+10 vitórias</b>
+        </div>
+        <button id="cupSetupClose" class="sm" style="margin-top:12px">Voltar</button>
+    </div>
+</div>
 <div id="cupModal" class="modal" style="z-index:60"><div class="box"><h2 id="cupTitle"></h2><div id="cupBody"></div>
     <div class="row" style="margin-top:12px"><button id="cupNext" style="background:#ffd93d"></button><button id="cupClose" class="sm">Fechar</button></div></div></div>
 <div id="toast"></div>
@@ -221,7 +256,7 @@
             </div>
             <div class="room-car-stats" id="rcarstats"></div>
         </div>
-        <div class="track-box" style="margin-bottom:10px">
+        <div class="track-box" id="roomTrackBox" style="margin-bottom:10px">
             <div class="track-top">
                 <button type="button" class="sm" id="rtpv">◀</button>
                 <div class="track-name" id="rtname"></div>
@@ -487,9 +522,9 @@
     const PLAYER_RANKS=[{n:'Comum',min:0},{n:'Raro',min:100},{n:'Épico',min:1000},{n:'Lendário',min:5000},{n:'Insano',min:15000}];
     function rankOf(w){let i=0;PLAYER_RANKS.forEach((r,k)=>{if(w>=r.min)i=k});const cur=PLAYER_RANKS[i],nx=PLAYER_RANKS[i+1];return{i,cur,nx,pct:nx?Math.max(0,Math.min(1,(w-cur.min)/(nx.min-cur.min))):1}}
     const lastRank={};
-    const WIN_POINTS=7,CUP_WIN_POINTS=7,CUP_PTS=[10,7,5,3,2,1];
+    const WIN_POINTS=7,CUP_WIN_POINTS=10,CUP_PTS=[10,7,5,3,2,1];
     const MODE_LABEL={normal:'Corrida normal',elim:'Eliminação',gem:'Pique-Gema'};
-    let cupOn=false,cupActive=false,cupData=null,cupReported=false,cupAwarded=false;
+    let cupOn=false,cupActive=false,cupData=null,cupReported=false,cupAwarded=false,cupSolo=false,cupPreviousBots=true,cupPickPos=0,cupSavedTrack=null;
     const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     CARS.sort((a,b)=>(a.admOnly?1:0)-(b.admOnly?1:0)||CLASS_DEF.indexOf(carClass(a))-CLASS_DEF.indexOf(carClass(b)));
     const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock);
@@ -1644,6 +1679,12 @@
 
     $('shopBtn').onclick=openShopModal;
     $('shopClose').onclick=()=>$('shopModal').style.display='none';
+    $('cupBtn').onclick=openCupSetup;
+    $('cupCarPrev').onclick=()=>moveCupCar(-1);
+    $('cupCarNext').onclick=()=>moveCupCar(1);
+    $('cupWithBots').onclick=()=>prepareCupRoom(true);
+    $('cupWithFriends').onclick=()=>prepareCupRoom(false);
+    $('cupSetupClose').onclick=()=>$('cupSetupModal').style.display='none';
 
     function openKingCarPicker(kingDef){
         pendingKingDef=kingDef||CARS.find(c=>c.kingUnlock)||CARS[0];
@@ -2693,6 +2734,9 @@
         $('roomBotsBtn').textContent=botsOn?'Bots na sala: SIM':'Bots na sala: NÃO';
         $('roomBotsBtn').disabled=!isHost;
         $('roomCupBtn').textContent=cupOn?'🏆 Copa: SIM (3 provas)':'🏆 Copa: NÃO';$('roomCupBtn').disabled=!isHost;
+        $('roomBotsBtn').style.display=cupOn?'none':'';
+        $('roomCupBtn').style.display=cupOn?'none':'';
+        $('roomTrackBox').style.display=cupOn?'none':'';
         $('startRoomRace').textContent=cupOn?'Iniciar Copa':'Iniciar corrida';
         $('cancelRoomBtn').textContent=isHost?'Cancelar sala':'Sair da sala';
         $('startRoomRace').disabled=!isHost;
@@ -2741,13 +2785,54 @@
         });
     }
 
+    function renderCupCarPicker(){
+        const unlocked=getUnlockedCarIndices();
+        if(!unlocked.length){$('cupCarName').textContent='Nenhum carro disponível';return}
+        const pos=Math.max(0,unlocked.indexOf(sel));
+        cupPickPos=pos;
+        $('cupCarName').textContent=(CARS[unlocked[cupPickPos]]||CARS[0]).n;
+    }
+    function moveCupCar(delta){
+        const unlocked=getUnlockedCarIndices();if(!unlocked.length)return;
+        const current=Math.max(0,unlocked.indexOf(sel));
+        const next=(current+delta+unlocked.length)%unlocked.length;
+        sel=unlocked[next];cupPickPos=next;showCar();renderCupCarPicker();
+    }
+    function openCupSetup(){
+        if(state!=='menu'||!prof)return;
+        ensureValidSelection();if(!canUseCar(CARS[sel]))sel=getUnlockedCarIndices()[0]??0;
+        renderCupCarPicker();$('cupSetupModal').style.display='flex';
+    }
+    function prepareCupRoom(withBots){
+        if(state!=='menu'||!prof)return;
+        ensureValidSelection();if(!canUseCar(CARS[sel]))sel=getUnlockedCarIndices()[0]??0;
+        cupOn=true;cupSolo=!!withBots;cupPreviousBots=botsOn;botsOn=!!withBots;
+        try{localStorage.setItem('tbr_bots',botsOn?'1':'0')}catch(e){}
+        if(withBots){
+            if(roomActive)leaveOrCancelRoom(true);
+            roomActive=true;roomHostId=prof.id;roomCode=prof.id;roomMembers=[{id:prof.id,name:prof.name,car:sel}];
+            $('cupSetupModal').style.display='none';
+            startMultiRoomRace();
+        }else{
+            cupSolo=false;openRoomModal();$('cupSetupModal').style.display='none';
+            cupOn=true;botsOn=false;
+            const meIdx=roomMembers.findIndex(m=>m.id===prof.id);if(meIdx>=0)roomMembers[meIdx].car=sel;
+            renderRoom();broadcastRoomSync();
+        }
+    }
+
     function startMultiRoomRace(){
         if(!roomActive||roomHostId!==prof.id)return;
         if(cupOn&&!(cupActive&&cupData)){
+            cupSavedTrack=trackIdx;
             cupData={modes:['normal','elim','gem'].sort(()=>Math.random()-.5),round:0,pts:{},reports:{},waiting:false,waitT:0,isHost:true};
             cupActive=true;cupAwarded=false;
             roomMembers.forEach(m=>{cupData.pts[m.id]={name:m.name,total:0,posSum:0}});
         }else if(!cupOn){cupActive=false;cupData=null}
+        if(cupActive){
+            const randomTrack=Math.floor(Math.random()*TRACKS.length);
+            buildTrack(randomTrack);
+        }
         let modeKey=curModeKey();
         if(cupActive){modeKey=cupData.modes[cupData.round];setModeFlags(modeKey);cupData.reports={};cupData.waiting=false}
         cupReported=false;
@@ -2871,7 +2956,7 @@
             hostId=id;
             if(state!=='menu')backToMenu();
             if(m.mode)setModeFlags(m.mode);
-            if(m.cup){if(!cupActive||+m.cup.r===0)cupAwarded=false;cupActive=true;cupData={modes:m.cup.modes,round:+m.cup.r,isHost:false}}else{cupActive=false;cupData=null}
+            if(m.cup){if(!cupActive||+m.cup.r===0){cupAwarded=false;cupSavedTrack=trackIdx}cupActive=true;cupData={modes:m.cup.modes,round:+m.cup.r,isHost:false}}else{cupActive=false;cupData=null}
             cupReported=false;
             $('roomModal').style.display='none';$('cupModal').style.display='none';
             startRace({me:mySlot,track:+m.track||0,bots:m.bots||[],netBots:true,opp});
@@ -3046,18 +3131,31 @@
     function cupReport(){
         if(!cupActive||!cupData||!player)return;
         const sorted=getSortedRacers(),idx=sorted.indexOf(player)+1,pos=gemHuntMode?idx:(player.fin||idx||sorted.length);
-        if(cupData.isHost){cupCollect(prof.id,prof.name,pos);cupData.waiting=true;cupData.waitT=0}
-        else send(roomHostId,{t:'cup_pos',round:cupData.round,pos,name:prof.name});
+        if(cupData.isHost){
+            cupData.waiting=true;cupData.waitT=0;
+            cupCollect(prof.id,prof.name,pos);
+            getSortedRacers().forEach((r,i)=>{
+                if(r===player)return;
+                if(r.key&&String(r.key).startsWith('b:')){
+                    const botId='bot:'+String(r.key).slice(2);
+                    const botPos=gemHuntMode?i+1:(r.fin||i+1);
+                    cupCollect(botId,r.name||('Bot '+(i+1)),botPos);
+                }
+            });
+        }else send(roomHostId,{t:'cup_pos',round:cupData.round,pos,name:prof.name});
     }
     function cupCollect(id,name,pos){
         if(!cupData||!cupData.isHost)return;
         cupData.reports[id]={name:nm(name),pos:+pos||99};
-        if(roomMembers.every(m=>cupData.reports[m.id]))cupResolve();
+        const botRacers=getSortedRacers().filter(r=>r.key&&String(r.key).startsWith('b:'));
+        const botsDone=botRacers.every(r=>cupData.reports['bot:'+String(r.key).slice(2)]);
+        if(roomMembers.every(m=>cupData.reports[m.id])&&botsDone)cupResolve();
     }
     function cupResolve(){
         if(!cupData||!cupData.isHost||cupData.resolved===cupData.round)return;
         cupData.resolved=cupData.round;cupData.waiting=false;
         const list=roomMembers.map(m=>({id:m.id,name:m.name,pos:(cupData.reports[m.id]||{}).pos||99}));
+        Object.entries(cupData.reports).forEach(([id,r])=>{if(!roomMembers.some(m=>m.id===id))list.push({id,name:r.name||id,pos:r.pos||99})});
         list.sort((a,b)=>a.pos-b.pos||(a.id<b.id?-1:1));
         let prev=0;
         list.forEach(a=>{
@@ -3101,7 +3199,11 @@
         else nx.style.display='none';
         if(isHost||m.champ)nx.disabled=false;
         $('cupModal').style.display='flex';
-        if(m.champ){restoreSavedMode();cupActive=false;cupData=null}
+        if(m.champ){
+            restoreSavedMode();cupActive=false;cupData=null;cupOn=false;
+            if(cupSavedTrack!==null){buildTrack(cupSavedTrack);try{localStorage.setItem('tbr_track',String(cupSavedTrack))}catch(e){}cupSavedTrack=null}
+            if(cupSolo){cupSolo=false;roomActive=false;roomHostId=null;roomCode='';roomMembers=[];botsOn=cupPreviousBots;try{localStorage.setItem('tbr_bots',botsOn?'1':'0')}catch(e){}setBots()}
+        }
     }
     $('cupClose').onclick=()=>{$('cupModal').style.display='none'};
     $('again').onclick=backToMenu;
