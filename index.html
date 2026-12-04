@@ -334,13 +334,23 @@
     const GEM_TOTAL=30, GEM_COLLECT_RADIUS=3.3;
     const ADM_ID='10PA13A', ADM_NAME='Pontin';
     const WIN_CASH_REWARD=150, CHALLENGE_2LAP_CASH=250, SNOW_UNLOCK_WINS=10;
+    /* Conexão entre redes diferentes: STUN (descobre o IP público) + TURN (retransmite quando o roteador/operadora bloqueia a conexão direta).
+       Os servidores TURN abaixo são gratuitos e públicos (Open Relay). Para ficar estável com muita gente, crie uma conta grátis em metered.ca
+       (ou use outro provedor TURN) e troque usuário/senha/endereço aqui. */
+    const TURN_USER='openrelayproject',TURN_PASS='openrelayproject';
     const PEER_ICE_CONFIG={
         config:{
+            iceCandidatePoolSize:4,
             iceServers:[
                 {urls:'stun:stun.l.google.com:19302'},
                 {urls:'stun:stun1.l.google.com:19302'},
                 {urls:'stun:stun2.l.google.com:19302'},
-                {urls:'stun:global.stun.twilio.com:3478'}
+                {urls:'stun:global.stun.twilio.com:3478'},
+                {urls:'stun:openrelay.metered.ca:80'},
+                {urls:'turn:openrelay.metered.ca:80',username:TURN_USER,credential:TURN_PASS},
+                {urls:'turn:openrelay.metered.ca:80?transport=tcp',username:TURN_USER,credential:TURN_PASS},
+                {urls:'turn:openrelay.metered.ca:443',username:TURN_USER,credential:TURN_PASS},
+                {urls:'turns:openrelay.metered.ca:443?transport=tcp',username:TURN_USER,credential:TURN_PASS}
             ]
         }
     };
