@@ -521,6 +521,19 @@
             b:{w:2.3,h:.55,l:4.9,cw:1.7,ch:.52,cl:1.9,cz:-.1,neon:0xff9a00,kTchau:true}
         },
         {
+            id:'shop_vermelhao',
+            n:'Vermelhão F1',
+            tier:'Lendário · $ 12.000',
+            price:12000,
+            c:0xdc0a0a,
+            v:128,
+            acc:71,
+            h:3.38,
+            nit:2.4,
+            shopUnlock:true,
+            b:{w:2.4,h:.35,l:5.35,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0xff2a1a,redF1:true}
+        },
+        {
             n:'Rei do Asfalto',
             c:0x3b1266,
             v:95,
@@ -1337,6 +1350,76 @@
                 const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+1.1,b.l+.8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.neon,transparent:true,opacity:.65,depthWrite:false}));
                 u.position.y=.14;g.add(u);
             }
+            return g;
+        }
+
+        if(b.redF1){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const blk=new THREE.MeshPhysicalMaterial({color:0x0b0c10,roughness:.28,metalness:.6,clearcoat:1,envMap:ENV,envMapIntensity:1.1});
+            const redGlow=new THREE.MeshStandardMaterial({color:0xff2a1a,emissive:0xff1a00,emissiveIntensity:2.2});
+            const helm=new THREE.MeshPhysicalMaterial({color:0x111216,roughness:.15,metalness:.4,clearcoat:1});
+            // chassi / monocoque
+            bx(1.5,.05,3.3,0,.36,-.1,cf);
+            add(slab(1.0,.36,3.2,.28,.12,.14),body,0,.64,-.15);
+            add(slab(.62,.24,2.0,.55,.05,.25),body,0,.55,1.65);
+            bx(.22,.1,.3,0,.5,2.6,blk);
+            bx(.1,.012,1.3,0,.675,1.5,blk);
+            bx(.1,.012,1.9,0,.826,-.3,blk);
+            // pilotos: cockpit, capacete, halo
+            bx(.5,.08,.95,0,.83,-.05,dark);
+            add(new THREE.SphereGeometry(.17,16,12),helm,0,.95,-.25);
+            bx(.12,.04,.2,0,1.0,-.25,body);
+            add(new THREE.TorusGeometry(.36,.045,10,20,Math.PI).rotateX(Math.PI/2),blk,0,.9,.12);
+            bx(.05,.2,.05,0,.97,.46,blk);
+            // caixa de ar + aleta de tubarão
+            add(slab(.34,.5,1.1,.25,.4,.15),body,0,1.02,-.7);
+            bx(.3,.26,.1,0,1.12,-.12,blk);
+            bx(.05,.34,1.25,0,1.2,-1.35,blk);
+            // laterais
+            [-1,1].forEach(s=>{
+                add(slab(.66,.4,2.2,.35,.35,.12),body,s*.76,.63,-.35);
+                bx(.5,.22,.14,s*.76,.67,.78,blk);
+                bx(.62,.06,1.9,s*.78,.44,-.35,cf);
+                bx(.06,.24,1.45,s*1.12,.58,-.25,redGlow);
+                bx(.34,.012,1.2,s*.76,.835,-.35,blk);
+                // asa dianteira
+                bx(.06,.34,.8,s*1.21,.42,2.28,body);
+                bx(.07,.04,.82,s*1.21,.6,2.28,blk);
+                bx(.06,.2,.3,s*.1,.4,2.2,cf);
+                // asa traseira
+                bx(.06,.78,.72,s*.96,.88,-2.25,blk);
+                bx(.07,.05,.74,s*.96,1.3,-2.25,body);
+            });
+            bx(2.42,.05,.6,0,.3,2.3,blk);
+            bx(2.36,.04,.3,0,.37,2.18,body);
+            bx(2.3,.035,.2,0,.43,2.1,blk);
+            bx(1.94,.07,.5,0,1.18,-2.28,body);
+            bx(1.94,.05,.32,0,1.3,-2.3,body);
+            bx(1.9,.05,.34,0,.96,-2.22,blk);
+            bx(.1,.5,.2,0,.9,-2.2,blk);
+            bx(1.4,.08,.7,0,.4,-2.35,cf);
+            bx(.28,.16,.1,0,.64,-2.52,tail);
+            // neon vermelho
+            const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.75,b.l+.65).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff2a1a,transparent:true,opacity:.65,depthWrite:false}));
+            u.position.y=.13;g.add(u);
+            // rodas + suspensão
+            [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
+                const z=sz>0?1.68:-1.65,x=sx*(sz>0?1.04:1.10);
+                [[.48,.12],[.42,-.12]].forEach(([y,dz],i)=>{
+                    const arm=new THREE.Mesh(new THREE.BoxGeometry(.85,.05,.08),cf);
+                    arm.position.set(x*.52,y,z+(sz>0?dz:-dz));
+                    arm.rotation.y=(i?1:-1)*sx*sz*.22;g.add(arm);
+                });
+                const w=new THREE.Group();w.position.set(x,.5,z);
+                const tire=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.5,28).rotateZ(Math.PI/2),M(0x0c0c0f,.95,0));tire.castShadow=true;
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.52,24).rotateZ(Math.PI/2),blk));
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.55,20).rotateZ(Math.PI/2),paintRed()));
+                tire.add(new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,24).rotateY(Math.PI/2),redGlow));
+                for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.56,.055,.11),M(0x1a1b21,.4,.7));sp.rotation.x=k*Math.PI/5;tire.add(sp)}
+                w.add(tire);g.add(w);g.userData.spin.push(tire);if(sz>0)g.userData.front.push(w);
+            });
+            function paintRed(){return new THREE.MeshStandardMaterial({color:0xdc0a0a,roughness:.25,metalness:.7,envMap:ENV})}
+            flame(g,-.18,.68,-2.58,0xff7a00);flame(g,.18,.68,-2.58,0xff2200);
             return g;
         }
 
