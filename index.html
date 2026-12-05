@@ -424,6 +424,7 @@
         {n:'Trator Turbo',c:0x2e8b2e,v:42,acc:26,h:1.7,b:{w:2.2,h:1,l:4.2,cw:1.7,ch:1.7,cl:1.7,cz:-.7,tractor:1}},
         {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
         {n:'"monster truck"',c:0xff5500,v:54,acc:29,h:1.85,unlock:10,nit:.95,b:{w:2.45,h:.95,l:4.65,cw:1.85,ch:.85,cl:1.8,cz:-.35,stripe:1,neon:0xff8800,monsterTruck:true}},
+        {n:'Mustang',c:0x6b7079,v:96,acc:52,h:2.75,nit:1.5,b:{w:2.15,h:.58,l:4.75,cw:1.62,ch:.5,cl:2.0,cz:-.5,mustang:1}},
         {n:'Rosa Encanto',c:0xff2e93,v:70,acc:36,h:2.3,unlock:15,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xff77c2}},
         {n:'Cometa GT',c:0x00c8ff,v:80,acc:40,h:2.4,unlock:30,nit:1.2,b:{w:2.1,h:.5,l:4.5,cw:1.45,ch:.48,cl:1.7,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0}},
         {n:'Foguete Dourado',c:0xf2b400,v:92,acc:48,h:2.7,unlock:50,nit:1.4,b:{w:2.2,h:.42,l:4.8,cw:1.4,ch:.42,cl:1.6,cz:-.1,sp:1,big:1,stripe:1,neon:0x00ffe1}},
@@ -861,6 +862,73 @@
         const bx=(w,h,l,x,y,z,mat)=>add(new THREE.BoxGeometry(w,h,l),mat,x,y,z);
         const y0=.5+b.h/2+liftY,top=y0+b.h/2,hy=.5+b.h*.65+liftY,tfC=b.ch*.8,tbC=b.ch*.55;
         {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:isIce?0x38bdf8:(b.pinkAceF1GT?0xff4fa3:(b.eclipseSovereign?0x00f5ff:(cn?0x00f5ff:0x000000))),map:SHT,transparent:true,opacity:(isIce||b.pinkAceF1GT||b.eclipseSovereign)?.74:(cn?.75:.55),depthWrite:false}));sh.position.y=.11;g.add(sh)}
+
+        if(b.mustang){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const tf=.55,tb=.28,L=b.l/2,tt=(y,k)=>k*(y-.5)/b.h;
+            const fz=y=>L-tt(y,tf),rz2=y=>-(L-tt(y,tb));
+            const redM=M(0xd01c1c,.35,.3),bronze=new THREE.MeshStandardMaterial({color:0x5a4c40,roughness:.3,metalness:.85,envMap:ENV});
+            const blk=new THREE.MeshPhysicalMaterial({color:0x0c0d10,roughness:.28,metalness:.5,clearcoat:1,envMap:ENV});
+            // carroceria
+            add(slab(b.w,b.h,b.l,tf,tb,.07),body,0,y0,0);
+            bx(b.w+.1,.1,b.l*.78,0,.5,0,dark);
+            // cabine fastback
+            add(slab(b.cw,b.ch,b.cl,.5,.95,.15),glass,0,top+b.ch/2,b.cz);
+            bx(b.cw*.82,.06,b.cl-.5-.95+.1,0,top+b.ch+.025,b.cz+(.95-.5)/2,body);
+            [-1,1].forEach(s=>{
+                bx(.05,b.ch*.9,.12,s*b.cw*.46,top+b.ch*.5,b.cz,body);
+                bx(.3,.11,.15,s*(b.cw/2+.15),top+.1,b.cz+b.cl*.3,body);
+            });
+            // capô: detalhes escuros
+            [-1,1].forEach(s=>{
+                bx(.42,.012,.95,s*.42,top+.006,1.15,blk);
+                for(let k=0;k<4;k++)bx(.36,.016,.025,s*.42,top+.016,.8+k*.17,dark);
+            });
+            // frente
+            bx(b.w*.62,.2,.06,0,.74,fz(.74)+.0,dark);
+            bx(b.w*.5,.035,.07,0,.78,fz(.78)+.005,chrome);
+            bx(.2,.1,.035,0,.74,fz(.74)+.025,chrome);
+            bx(b.w+.06,.08,.6,0,.53,L-.05,blk);
+            bx(b.w*.42,.12,.08,0,.58,fz(.58)+.01,dark);
+            [-1,1].forEach(s=>{
+                bx(.78,.075,.08,s*.64,hy+.05,fz(hy+.05)-.0,head);
+                bx(.5,.05,.07,s*.6,hy-.03,fz(hy-.03)-.01,dark);
+                // lanternas traseiras (3 barras)
+                for(let k=0;k<3;k++)bx(.1,.24,.06,s*(.42+k*.2),hy+.1,rz2(hy+.1)-.01,tail);
+                // laterais
+                bx(.04,.09,2.5,s*(b.w/2+.012),y0-.2,0,blk);
+                bx(.02,b.h*.8,.03,s*(b.w/2+.01),y0+.02,.55,dark);
+                bx(.02,b.h*.8,.03,s*(b.w/2+.01),y0+.02,-.75,dark);
+                bx(.02,.045,.2,s*(b.w/2+.015),y0+.12,-.15,chrome);
+                bx(.02,.05,.14,s*(b.w/2+.012),y0-.02,-1.62,redM);
+                // escapamento quádruplo
+                [.3,.58].forEach(x=>add(new THREE.CylinderGeometry(.075,.075,.3,12).rotateX(Math.PI/2),chrome,s*x,.52,-L-.05));
+                flame(g,s*.3,.52,-L-.2);
+            });
+            bx(b.w*.9,.045,.06,0,hy+.1,rz2(hy+.1)-.015,tail);
+            bx(b.w+.06,.1,.5,0,.52,-L+.1,blk);
+            // aerofólio traseiro
+            const wy=top+.3,wz=-L+.25;
+            bx(b.w*.9,.05,.5,0,wy,wz,blk);
+            bx(b.w*.9,.04,.08,0,wy+.05,wz-.22,blk);
+            [-1,1].forEach(s=>{bx(.08,.3,.12,s*.6,top+.14,wz+.05,blk);bx(.05,.12,.55,s*b.w*.45,wy+.02,wz,blk)});
+            // rodas: aro bronze com raios em Y + pinça vermelha
+            [[-1,1.42],[1,1.42],[-1,-1.4],[1,-1.4]].forEach(([sx,z])=>{
+                const w=new THREE.Group();w.position.set(sx*(b.w/2-.04),.5,z);
+                const tire=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.44,28).rotateZ(Math.PI/2),M(0x0e0e10,.95,0));tire.castShadow=true;tire.userData.r=.5;
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.46,24).rotateZ(Math.PI/2),bronze));
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.47,20).rotateZ(Math.PI/2),M(0x15161a,.4,.7)));
+                for(let k=0;k<5;k++){
+                    const sp=new THREE.Mesh(new THREE.BoxGeometry(.04,.07,.74),bronze);sp.rotation.x=k*Math.PI/5;sp.position.x=sx*.215;tire.add(sp);
+                    const sp2=new THREE.Mesh(new THREE.BoxGeometry(.04,.05,.5),bronze);sp2.rotation.x=k*Math.PI/5+Math.PI/10;sp2.position.x=sx*.215;tire.add(sp2);
+                }
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.48,10).rotateZ(Math.PI/2),chrome));
+                w.add(tire);
+                const cal=new THREE.Mesh(new THREE.BoxGeometry(.1,.2,.32),redM);cal.position.set(-sx*.02,.26,.1);w.add(cal);
+                g.add(w);g.userData.spin.push(tire);if(z>0)g.userData.front.push(w);
+            });
+            return g;
+        }
 
         if(b.evoGT){
             g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
