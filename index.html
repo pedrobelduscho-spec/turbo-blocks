@@ -412,6 +412,14 @@
             tension:.86,
             forest:true,
             pts:[[0,-185],[150,-190],[245,-105],[235,25],[145,115],[55,185],[-85,190],[-215,105],[-235,-35],[-145,-155]]
+        },
+        {
+            name:'Mata Fechada',
+            desc:'Uma trilha sinuosa no meio da floresta fechada: árvores coladas na pista, toras, cogumelos e neblina verde!',
+            tension:.84,
+            forest:true,
+            deep:true,
+            pts:[[0,-170],[110,-200],[210,-150],[240,-50],[170,20],[235,110],[170,200],[60,170],[-10,230],[-120,200],[-160,110],[-110,40],[-205,0],[-235,-90],[-150,-170]]
         }
     ];
     const CARS=[
@@ -555,6 +563,16 @@
             stat85:true,
             huntUnlock:true,
             b:{w:2.22,h:.44,l:4.85,cw:1.5,ch:.46,cl:1.8,cz:-.12,sp:1,big:1,stripe:1,neon:0x00f5ff,hyper:1,cyanNeon:true}
+        },
+        {
+            n:'Pantera Rosa X',
+            c:0xff3fa4,
+            v:117,
+            acc:64,
+            h:3.2,
+            unlock:500,
+            nit:2.1,
+            b:{w:2.3,h:.38,l:5.0,cw:1.42,ch:.42,cl:1.75,cz:-.15,sp:1,big:1,stripe:1,wingH:.55,neon:0xff2fa8,hyper:1,pantera:1}
         },
         {
             n:'Camisa 10',
@@ -749,8 +767,8 @@
         const isSnow=!!tr.snow;
         groundMat.map=isSnow?snowT:grassT;
         groundMat.needsUpdate=true;
-        scene.fog.color.setHex(isSnow?0xdbeefa:FOG);
-        document.body.style.background=isSnow?'#b8dcf5':'#8fd3ff';
+        scene.fog.color.setHex(isSnow?0xdbeefa:(tr.deep?0x9bc9a4:FOG));scene.fog.near=tr.deep?70:130;scene.fog.far=tr.deep?430:520;
+        document.body.style.background=isSnow?'#b8dcf5':(tr.deep?'#86c49a':'#8fd3ff');
 
         const ctrl=tr.pts.map(([x,z])=>new THREE.Vector3(x,0,z));
         let curve=new THREE.CatmullRomCurve3(ctrl,true,'catmullrom',tr.tension??.82);
@@ -835,21 +853,29 @@
         {const far=(x,z,m)=>{for(let i=0;i<N;i+=4)if(Math.hypot(P[i].x-x,P[i].z-z)<m)return false;return true};
             const mk=(geo,col,cnt)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:.9}),cnt);m.castShadow=true;m.userData.c=0;trackGroup.add(m);return m};
             const put=(m,x,y,z,s,sy=1)=>{if(m.userData.c>=m.count)return;m.setMatrixAt(m.userData.c++,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6,0)),new THREE.Vector3(s,s*sy,s)))};
-            const PN=tr.forest?310:150,BL=tr.forest?210:120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN);
+            const FM=tr.deep?W/2+11:W/2+15,spot=()=>{if(tr.deep&&Math.random()<.72){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+CURB_W+5+Math.random()*55);return[P[k].x+Nm[k].x*o,P[k].z+Nm[k].z*o]}return[(Math.random()-.5)*920,(Math.random()-.5)*920]};
+            const PN=tr.deep?680:tr.forest?310:150,BL=tr.deep?460:tr.forest?210:120,pt=mk(new THREE.CylinderGeometry(.4,.55,3,6),0x5b3a1e,PN);
             const pineCols=isSnow?[0xdff2ff,0xeaf7ff,0xf5fbff]:[0x1f6b35,0x24793c,0x2b8844];
             const pc=[[3.6,4.6,5.2,pineCols[0]],[2.9,4.2,7.6,pineCols[1]],[2.0,3.6,9.8,pineCols[2]]].map(([r,h,y,c])=>[mk(new THREE.ConeGeometry(r,h,7),c,PN),y]);
             const bt=mk(new THREE.CylinderGeometry(.5,.7,4.5,6),0x6b4423,BL);
             const bc=mk(new THREE.IcosahedronGeometry(3.6,1),isSnow?0xe8f5ff:0x3f9a3c,BL);
             const bc2=mk(new THREE.IcosahedronGeometry(2.6,1),isSnow?0xf7fcff:0x4fae44,BL);
-            let n=0,g0=0;while(n<PN&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.8;
+            let n=0,g0=0;while(n<PN&&g0<9000){g0++;const [x,z]=spot();if(Math.hypot(x,z)<14||!far(x,z,FM))continue;const s=.8+Math.random()*.8;
             put(pt,x,1.5*s,z,s);pc.forEach(([m,y])=>put(m,x,y*s,z,s));n++}
-            n=0;g0=0;while(n<BL&&g0<3000){g0++;const x=(Math.random()-.5)*920,z=(Math.random()-.5)*920;if(Math.hypot(x,z)<14||!far(x,z,W/2+15))continue;const s=.8+Math.random()*.7;
+            n=0;g0=0;while(n<BL&&g0<9000){g0++;const [x,z]=spot();if(Math.hypot(x,z)<14||!far(x,z,FM))continue;const s=.8+Math.random()*.7;
             put(bt,x,2.2*s,z,s);put(bc,x,6.2*s,z,s,.85);put(bc2,x+1.5*s,7.6*s,z+1*s,s);n++}
-            const bushCount=tr.forest?300:160;
+            const bushCount=tr.deep?520:tr.forest?300:160;
             const bu=mk(new THREE.IcosahedronGeometry(1.3,0),isSnow?0xeef8ff:0x3b8a34,bushCount);
-            for(let i=0;i<bushCount;i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+8+Math.random()*(tr.forest?18:10));put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
+            for(let i=0;i<bushCount;i++){const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+8+Math.random()*(tr.deep?32:tr.forest?18:10));put(bu,P[k].x+Nm[k].x*o,.7,P[k].z+Nm[k].z*o,.6+Math.random()*.8,.7)}
+            if(tr.deep){
+                const nearRoad=(lo,hi)=>{const k=Math.floor(Math.random()*N),o=(Math.random()<.5?1:-1)*(W/2+lo+Math.random()*(hi-lo));return[P[k].x+Nm[k].x*o,P[k].z+Nm[k].z*o]};
+                const lg=mk(new THREE.CylinderGeometry(.55,.6,5.5,7).rotateZ(Math.PI/2),0x6b4423,110);
+                for(let i=0;i<110;i++){const [x,z]=nearRoad(8,26);put(lg,x,.55,z,.8+Math.random()*.7)}
+                const mu1=mk(new THREE.CylinderGeometry(.22,.3,.9,6),0xf3ead2,90),mu2=mk(new THREE.SphereGeometry(.85,8,4,0,Math.PI*2,0,Math.PI/2),0xe63946,90);
+                for(let i=0;i<90;i++){const [x,z]=nearRoad(6,18),sc=.8+Math.random()*1.2;put(mu1,x,.45*sc,z,sc);put(mu2,x,.85*sc,z,sc)}
+            }
             for(let i=0;i<30;i++){const a=i/30*6.283+Math.random()*.2,r=520+Math.random()*80,h=40+Math.random()*80;
-                const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:isSnow?(i%3?0xdbeefa:0xf3faff):(i%3?0x4b7a4a:0x6b7d68),flatShading:true,roughness:1}));
+                const m=new THREE.Mesh(new THREE.ConeGeometry(70+Math.random()*60,h,6),new THREE.MeshStandardMaterial({color:isSnow?(i%3?0xdbeefa:0xf3faff):(tr.deep?(i%3?0x2f5f3a:0x3d6d45):(i%3?0x4b7a4a:0x6b7d68)),flatShading:true,roughness:1}));
                 m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);m.rotation.y=Math.random()*3;trackGroup.add(m)}}
 
         bx0=1e9;bx1=-1e9;bz0=1e9;bz1=-1e9;
@@ -1645,8 +1671,22 @@
             bx(b.w*.98,.04,.74,0,wy+.06,wz,selGreen);
             [-1,1].forEach(s=>bx(.05,.16,.74,s*b.w*.485,wy+.04,wz,blueM));
         }
+        if(b.pantera){
+            const pinkGlow=new THREE.MeshStandardMaterial({color:0xff7ccb,emissive:0xff2fa8,emissiveIntensity:2.6});
+            const whiteM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.2,metalness:.6,emissive:0xffd6ee,emissiveIntensity:.5});
+            [-1,1].forEach(s=>{
+                bx(.05,.05,3.6,s*(b.w/2+.015),y0-b.h/2+.1,0,pinkGlow);
+                bx(.04,.03,3.6,s*(b.w/2+.012),y0-b.h/2+.17,0,whiteM);
+                bx(.05,.12,.9,s*(b.w/2+.015),y0+b.h*.1,b.l*.3,pinkGlow);
+            });
+            [-.62,.62].forEach(x=>bx(.04,.02,b.l-.9,x,top+.012,-.08,whiteM));
+            const wz2=-b.l/2+.35,wy2=top+(b.wingH??.55);
+            bx(b.w*.98,.04,.74,0,wy2+.06,wz2,pinkGlow);
+            [-1,1].forEach(s=>bx(.06,.2,.8,s*b.w*.485,wy2+.05,wz2,whiteM));
+            bx(b.w*.8,.05,.1,0,y0-b.h/2+.04,b.l/2-.03,pinkGlow);
+        }
         const glowM=new THREE.MeshStandardMaterial({color:0x00ffe1,emissive:0x00ffe1,emissiveIntensity:2.5});
-        if(b.hyper){const led=new THREE.MeshStandardMaterial({color:isIce?0xe0f2fe:(cn?0x80ffff:(b.rosso?0xffd43b:0xbffcff)),emissive:isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xffaa00:0x5fe8ff)),emissiveIntensity:(cn||isIce)?3.6:3});
+        if(b.hyper){const led=new THREE.MeshStandardMaterial({color:isIce?0xe0f2fe:(cn?0x80ffff:(b.rosso?0xffd43b:(b.pantera?0xffd1ec:0xbffcff))),emissive:isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xffaa00:(b.pantera?0xff2fa8:0x5fe8ff))),emissiveIntensity:(cn||isIce)?3.6:3});
             bx(b.w*.92,.05,.05,0,hy+.02,b.l/2-.2,led);
             bx(b.w*.9,.06,.05,0,hy,-(b.l/2-.12),(cn||isIce)?led:new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0xff1010,emissiveIntensity:3}));
             [-1,1].forEach(s=>{bx(.06,b.h*.45,1.1,s*(b.w/2+.03),y0-.02,.5,(cn||isIce)?led:cf);bx(.02,.03,1.1,s*(b.w/2+.065),y0+b.h*.2,.5,led);bx(.05,.3,.9,s*b.w*.46,top+.28,-b.l/2+.4,(cn||isIce)?led:cf);bx(.3,.04,.5,s*(b.w/2+.15),.62+liftY,b.l/2-.5,(cn||isIce)?led:cf)});
@@ -1696,7 +1736,7 @@
             [-1,1].forEach(e=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.31,.035,8,24).rotateY(Math.PI/2),(cn||isIce||b.hyper)?((cn||isIce)?iceGlowMat:glowM):chrome);t.position.x=e*.2;tire.add(t)});
             tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.44,10).rotateZ(Math.PI/2),(cn||isIce)?iceGlowMat:chrome));
             w.add(tire);g.add(w);g.userData.spin.push(tire);if(sz>0)g.userData.front.push(w)});
-        [-1,1].forEach(s=>flame(g,s*b.w*.28,.45+liftY,-b.l/2-.2,isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xff4d2e:b.hyper?0x38a8ff:undefined))));
+        [-1,1].forEach(s=>flame(g,s*b.w*.28,.45+liftY,-b.l/2-.2,isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xff4d2e:b.pantera?0xff4fb8:b.hyper?0x38a8ff:undefined))));
         return g}
 
     /* ---------- Estado & Modos ---------- */
