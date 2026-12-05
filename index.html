@@ -115,9 +115,32 @@
             #panel{position:static;transform:none;width:min(420px,92vw);margin-top:auto}
             #liveBoard{max-width:165px;font-size:12px}
         }
+    
+        /* INTRO / TELA DE CARREGAMENTO */
+        #introScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0 7vw 6vh;box-sizing:border-box;background:#07111f;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+        #introScreen::before{content:"";position:absolute;inset:0;background-image:url("fundo.png");background-size:cover;background-position:center;background-repeat:no-repeat}
+        #introScreen::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(180deg,transparent,#07111fe8)}
+        #introScreen.intro-hidden{opacity:0;visibility:hidden;pointer-events:none}
+        .intro-loading{position:relative;z-index:1;width:min(680px,90vw);color:#fff;text-align:center;text-shadow:0 2px 8px #000b}
+        .intro-label{font-size:clamp(14px,2vw,19px);font-weight:700;letter-spacing:2px;margin-bottom:10px}
+        .intro-progress-row{display:flex;align-items:center;gap:12px}
+        #introTrack{height:15px;flex:1;border:2px solid #fff;border-radius:99px;background:#111b2cbb;overflow:hidden;box-shadow:0 3px 12px #0008}
+        #introProgress{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff9d00,#ffd02f);box-shadow:0 0 14px #ff9800;transition:width .18s ease}
+        #introPercent{min-width:48px;text-align:right;font-size:20px;font-weight:700;color:#ffb21c}
+        @media(max-width:600px){#introScreen{padding:0 5vw 5vh}#introScreen::before{background-position:center}.intro-label{letter-spacing:1px}}
     </style>
 </head>
 <body>
+<div id="introScreen" role="status" aria-label="Carregando Turbo Blocks Racing">
+    <div class="intro-loading">
+        <div class="intro-label">PREPARANDO A CORRIDA...</div>
+        <div class="intro-progress-row">
+            <div id="introTrack"><div id="introProgress"></div></div>
+            <div id="introPercent">0%</div>
+        </div>
+    </div>
+</div>
+
 <div id="menu">
     <div id="me">
         <div class="me-top">
@@ -3513,6 +3536,24 @@
             minimap();audioUpdate(player)}
         sky.position.set(cam.position.x,0,cam.position.z);comp.render()}
     loop();
+</script>
+
+<script>
+/* A barra avanca durante o carregamento e chega a 100% quando a página termina de carregar. */
+(function(){
+    const screen=document.getElementById('introScreen');
+    const bar=document.getElementById('introProgress');
+    const percent=document.getElementById('introPercent');
+    if(!screen||!bar||!percent)return;
+    let value=0,finished=false;
+    function paint(n){value=Math.max(value,Math.min(100,n));bar.style.width=value+'%';percent.textContent=Math.round(value)+'%';}
+    const ticker=setInterval(()=>{if(finished)return;paint(value<65?value+2.2:value<88?value+.65:value<96?.12:value);},180);
+    function finish(){if(finished)return;finished=true;clearInterval(ticker);paint(100);setTimeout(()=>{screen.classList.add('intro-hidden');setTimeout(()=>screen.remove(),750);},450);}
+    if(document.readyState==='complete')finish();
+    else window.addEventListener('load',finish,{once:true});
+    /* Evita deixar a intro presa caso algum recurso externo demore indefinidamente. */
+    setTimeout(finish,20000);
+})();
 </script>
 </body>
 </html>
