@@ -425,7 +425,7 @@
         {n:'Trator Turbo',c:0x2e8b2e,v:42,acc:26,h:1.7,b:{w:2.2,h:1,l:4.2,cw:1.7,ch:1.7,cl:1.7,cz:-.7,tractor:1}},
         {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
         {n:'"monster truck"',c:0xff5500,v:54,acc:29,h:1.85,unlock:10,nit:.95,b:{w:2.45,h:.95,l:4.65,cw:1.85,ch:.85,cl:1.8,cz:-.35,stripe:1,neon:0xff8800,monsterTruck:true}},
-        {n:'Mustang',c:0x6b7079,v:96,acc:52,h:2.75,nit:1.5,b:{w:2.15,h:.58,l:4.75,cw:1.62,ch:.5,cl:2.0,cz:-.5,mustang:1}},
+        {n:'Mustang',c:0x6b7079,v:96,acc:52,h:2.75,nit:1.5,unlock:75,b:{w:2.15,h:.58,l:4.75,cw:1.62,ch:.5,cl:2.0,cz:-.5,mustang:1}},
         {n:'Rosa Encanto',c:0xff2e93,v:70,acc:36,h:2.3,unlock:15,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xff77c2}},
         {n:'Cometa GT',c:0x00c8ff,v:80,acc:40,h:2.4,unlock:30,nit:1.2,b:{w:2.1,h:.5,l:4.5,cw:1.45,ch:.48,cl:1.7,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0}},
         {n:'Foguete Dourado',c:0xf2b400,v:92,acc:48,h:2.7,unlock:50,nit:1.4,b:{w:2.2,h:.42,l:4.8,cw:1.4,ch:.42,cl:1.6,cz:-.1,sp:1,big:1,stripe:1,neon:0x00ffe1}},
@@ -2968,6 +2968,22 @@
         });
     }
 
+    function scRoomTeams(){
+        const eff=new Array(roomMembers.length).fill(-1),cnt=[0,0];
+        roomMembers.forEach((m,i)=>{if(m.tm===0||m.tm===1){eff[i]=m.tm;cnt[m.tm]++}});
+        roomMembers.forEach((m,i)=>{if(eff[i]<0){const t=cnt[0]<=cnt[1]?0:1;eff[i]=t;cnt[t]++}});
+        return eff;
+    }
+    function scToggleTeam(id){
+        if(!roomActive||roomHostId!==prof.id)return;
+        const eff=scRoomTeams(),i=roomMembers.findIndex(m=>m.id===id);
+        if(i<0)return;
+        const to=eff[i]?0:1;
+        if(eff.filter(t=>t===to).length>=3){toast('Esse time já tem 3 jogadores!');return}
+        roomMembers.forEach((m,k)=>{m.tm=eff[k]});
+        roomMembers[i].tm=to;
+        broadcastRoomSync();renderRoom();
+    }
     function broadcastRoomSync(){
         if(!roomActive||roomHostId!==prof.id)return;
         roomMembers.forEach(m=>{if(m.id!==prof.id)send(m.id,{t:'r_sync',code:roomCode,members:roomMembers,track:trackIdx,cup:cupOn,mode:curModeKey()})});
@@ -3092,9 +3108,20 @@
             const carName=(CARS[m.car]||CARS[0]).n;
             const fn=document.createElement('span');fn.className='fn';
             fn.textContent=(m.id===prof.id?`${m.name} (Você)`:m.name)+(m.id===roomHostId?' · Líder':'');
-            const sm=document.createElement('small');{const mi=roomMembers.indexOf(m),isSoc=(isHost?curModeKey():roomModeKey)==='soccer'&&!cupOn;sm.textContent=`ID: ${m.id} · Carro: ${carName}`+(isSoc?` · Time ${mi%2?'🔵 Azul':'🔴 Vermelho'}`:'');}fn.append(sm);
+            const isSoc=(isHost?curModeKey():roomModeKey)==='soccer'&&!cupOn;
+            const myTeam=isSoc?scRoomTeams()[roomMembers.indexOf(m)]:0;
+            const sm=document.createElement('small');sm.textContent=`ID: ${m.id} · Carro: ${carName}`+(isSoc?` · Time ${myTeam?'🔵 Azul':'🔴 Vermelho'}`:'');fn.append(sm);
             const badge=document.createElement('span');badge.className='badge ok';badge.textContent='Pronto';
             row.append(fn,badge);
+            if(isSoc&&isHost){
+                const tmBtn=document.createElement('button');
+                tmBtn.className='sm';
+                tmBtn.style.background=myTeam?'#6ea8ff':'#ff7b86';
+                tmBtn.textContent=(myTeam?'🔵':'🔴')+' ⇄';
+                tmBtn.title='Trocar de time';
+                tmBtn.onclick=()=>scToggleTeam(m.id);
+                row.append(tmBtn);
+            }
             if(isHost&&m.id!==prof.id){
                 const rmBtn=document.createElement('button');
                 rmBtn.className='sm';
@@ -3253,7 +3280,7 @@
         else if(m.t==='r_sync'){
             if(!roomActive||roomHostId!==id)return;
             roomCode=cleanId(m.code)||id;
-            roomMembers=(m.members||[]).map(x=>({id:x.id,name:nm(x.name),car:+x.car||0}));
+            roomMembers=(m.members||[]).map(x=>({id:x.id,name:nm(x.name),car:+x.car||0,tm:(x.tm===0||x.tm===1)?x.tm:undefined}));
             cupOn=!!m.cup;if(m.mode)roomModeKey=m.mode;
             if(m.track!==undefined&&+m.track!==trackIdx){
                 buildTrack(+m.track);
@@ -3832,7 +3859,7 @@
     }
     function scHostStartRoom(){
         if(roomMembers.length>6){toast('O futebol aceita no máximo 6 jogadores');return}
-        const hum=roomMembers.map((m,i)=>({id:m.id,name:m.name,ci:(m.id===prof.id?sel:(+m.car||0)),team:i%2})),bots=[];
+        const eff=scRoomTeams(),hum=roomMembers.map((m,i)=>({id:m.id,name:m.name,ci:(m.id===prof.id?sel:(+m.car||0)),team:eff[i]})),bots=[];
         scFillBots(hum,bots);cupActive=false;cupData=null;
         roomMembers.forEach(m=>{if(m.id!==prof.id)send(m.id,{t:'r_go',mode:'soccer',sc:{hum,bots},track:trackIdx})});
         $('roomModal').style.display='none';
