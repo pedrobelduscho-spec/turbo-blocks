@@ -620,7 +620,7 @@
     ];
     const CLASS_DEF=[{n:'Comum',c:'#9ca3af'},{n:'Raro',c:'#3b82f6'},{n:'Épico',c:'#a855f7'},{n:'Lendário',c:'#facc15'},{n:'Insano',c:'#ff4fd8'}];
     function carClass(d){const v=(d&&d.v)||0;return CLASS_DEF[v>=130?4:v>=107?3:v>=86?2:v>=67?1:0]}
-    const PLAYER_RANKS=[{n:'Comum',min:0},{n:'Raro',min:100},{n:'Épico',min:1000},{n:'Lendário',min:5000},{n:'Insano',min:15000}];
+    const PLAYER_RANKS=[{n:'Comum',min:0},{n:'Raro',min:100},{n:'Épico',min:400},{n:'Lendário',min:5000},{n:'Insano',min:10000}];
     function rankOf(w){let i=0;PLAYER_RANKS.forEach((r,k)=>{if(w>=r.min)i=k});const cur=PLAYER_RANKS[i],nx=PLAYER_RANKS[i+1];return{i,cur,nx,pct:nx?Math.max(0,Math.min(1,(w-cur.min)/(nx.min-cur.min))):1}}
     const lastRank={};
     const WIN_POINTS=7,CUP_WIN_POINTS=10,CUP_PTS=[10,7,5,3,2,1];
