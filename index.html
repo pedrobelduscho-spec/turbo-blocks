@@ -2120,12 +2120,58 @@
                     showCar();
                     renderShop();
                     toast(`Você comprou o ${car.n}!`);
+                    if(car.n==='King'){$('shopModal').style.display='none';playKingIntro()}
                 };
             }
 
             row.append(info,btn);
             list.append(row);
         });
+    }
+
+    function playKingIntro(){
+        if(document.getElementById('kingFx'))return;
+        if(!document.getElementById('kingFxCss')){
+            const st=document.createElement('style');st.id='kingFxCss';
+            st.textContent=`
+#kingFx{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 55%,rgba(5,25,12,.15) 0%,rgba(4,16,9,.88) 75%);animation:kfxIn .4s ease-out both;font-family:'Fredoka',sans-serif}
+#kingFx.out{animation:kfxOut .5s ease-in forwards}
+#kingFx .kfx-rays{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,rgba(255,217,61,0) 0 9deg,rgba(255,217,61,.2) 9deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,transparent 62%);animation:kfxSpin 14s linear infinite}
+#kingFx .kfx-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:kfxFlash .6s ease-out .25s}
+#kingFx .kfx-sp i{position:absolute;bottom:-30px;border-radius:50%;background:radial-gradient(circle,#fff6b0,#ffd93d 55%,rgba(255,217,61,0) 70%);opacity:0;animation:kfxUp 3s ease-out infinite}
+#kingFx .kfx-box{position:relative;text-align:center;color:#fff}
+#kingFx .kfx-crown{font-size:clamp(70px,16vw,130px);line-height:1;filter:drop-shadow(0 0 22px rgba(255,217,61,.85));animation:kfxDrop 1s cubic-bezier(.3,1.4,.5,1) .15s both,kfxFloat 2.2s ease-in-out 1.2s infinite}
+#kingFx .kfx-title{font-size:clamp(60px,15vw,150px);font-weight:700;letter-spacing:.08em;line-height:1;background:linear-gradient(180deg,#fff6b0 0%,#ffd93d 45%,#22c55e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(10,50,20,.55);filter:drop-shadow(0 6px 0 rgba(10,40,18,.75)) drop-shadow(0 0 26px rgba(255,217,61,.5));animation:kfxPop .7s cubic-bezier(.2,1.5,.4,1) .75s both}
+#kingFx .kfx-sub{margin-top:10px;font-size:clamp(16px,3.4vw,26px);font-weight:500;color:#e8ffe9;text-shadow:0 2px 8px rgba(0,0,0,.7);animation:kfxFade .6s ease-out 1.35s both}
+@keyframes kfxIn{from{opacity:0}to{opacity:1}}
+@keyframes kfxOut{to{opacity:0}}
+@keyframes kfxSpin{to{transform:rotate(360deg)}}
+@keyframes kfxFlash{0%{opacity:.85}100%{opacity:0}}
+@keyframes kfxUp{0%{opacity:0;transform:translateY(0) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translateY(-95vh) scale(1.1)}}
+@keyframes kfxDrop{0%{transform:translateY(-70vh) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:translateY(0) rotate(0)}}
+@keyframes kfxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes kfxPop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes kfxFade{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}`;
+            document.head.appendChild(st);
+        }
+        const ov=document.createElement('div');ov.id='kingFx';
+        let sp='';
+        for(let i=0;i<22;i++){const l=Math.random()*100,d=.4+Math.random()*1.6,z=8+Math.random()*14,t=2.2+Math.random()*1.6;sp+=`<i style="left:${l.toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;animation-delay:${d.toFixed(2)}s;animation-duration:${t.toFixed(2)}s"></i>`}
+        ov.innerHTML=`<div class="kfx-rays"></div><div class="kfx-sp">${sp}</div><div class="kfx-flash"></div><div class="kfx-box"><div class="kfx-crown">👑</div><div class="kfx-title">KING</div><div class="kfx-sub">O Rei chegou na sua garagem!</div></div>`;
+        document.body.appendChild(ov);
+        const end=()=>{if(ov.classList.contains('out'))return;ov.classList.add('out');setTimeout(()=>ov.remove(),520)};
+        ov.onclick=end;setTimeout(end,3700);
+        try{
+            if(!muted){
+                const Ctx=window.AudioContext||window.webkitAudioContext,c=new Ctx(),t0=c.currentTime;
+                [[392,0],[523.25,.14],[659.25,.28],[783.99,.42],[1046.5,.62]].forEach(([f,d])=>{
+                    const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;
+                    g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.16,t0+d+.03);g.gain.exponentialRampToValueAtTime(.001,t0+d+.6);
+                    o.connect(g);g.connect(c.destination);o.start(t0+d);o.stop(t0+d+.65);
+                });
+                setTimeout(()=>{try{c.close()}catch(e){}},1900);
+            }
+        }catch(e){}
     }
 
     $('shopBtn').onclick=openShopModal;
