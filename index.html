@@ -445,6 +445,8 @@
         {n:'Trator Turbo',c:0x2e8b2e,v:42,acc:26,h:1.7,b:{w:2.2,h:1,l:4.2,cw:1.7,ch:1.7,cl:1.7,cz:-.7,tractor:1}},
         {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
         {n:'"monster truck"',c:0xff5500,v:54,acc:29,h:1.85,unlock:10,nit:.95,b:{w:2.45,h:.95,l:4.65,cw:1.85,ch:.85,cl:1.8,cz:-.35,stripe:1,neon:0xff8800,monsterTruck:true}},
+        {n:'Titã Truck 900',c:0x5b21b6,v:99,acc:50,h:2.65,unlock:200,nit:1.6,b:{w:2.3,h:.66,l:5.2,cw:1.95,ch:.8,cl:1.9,cz:.35,neon:0xff7a00,hyper:1,raceTruck:1}},
+        {n:'Trovão Race Truck',c:0x14161b,v:112,acc:55,h:2.7,unlock:300,nit:1.9,b:{w:2.3,h:.7,l:5.8,cw:1.95,ch:.65,cl:2.1,cz:1.55,neon:0x2de2c8,cabTruck:1}},
         {n:'Mustang',c:0x6b7079,v:96,acc:52,h:2.75,nit:1.5,unlock:75,b:{w:2.15,h:.58,l:4.75,cw:1.62,ch:.5,cl:2.0,cz:-.5,mustang:1}},
         {n:'Rosa Encanto',c:0xff2e93,v:70,acc:36,h:2.3,unlock:15,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xff77c2}},
         {n:'Cometa GT',c:0x00c8ff,v:80,acc:40,h:2.4,unlock:30,nit:1.2,b:{w:2.1,h:.5,l:4.5,cw:1.45,ch:.48,cl:1.7,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0}},
@@ -1448,6 +1450,196 @@
             bx(1.7,1.7,1.7,0,2.0,-.7,glass);bx(1.95,.12,2.05,0,2.92,-.7,body);
             add(new THREE.CylinderGeometry(.07,.07,1.2,10),chrome,.35,2.35,1.45);add(new THREE.CylinderGeometry(.1,.07,.1,10),dark,.35,2.98,1.45);
             return g}
+
+        if(b.cabTruck){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const lug=M(0x0b0c0e,1,0);
+            const teal=new THREE.MeshStandardMaterial({color:0x5efce6,emissive:0x2de2c8,emissiveIntensity:1.6,roughness:.3,metalness:.4});
+            const blk=new THREE.MeshPhysicalMaterial({color:0x08090c,roughness:.28,metalness:.55,clearcoat:1,envMap:ENV});
+            const redM=new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0xff1a1a,emissiveIntensity:1.2});
+            const wh=(x,z,r,wd,fr)=>{
+                const w=new THREE.Group();w.position.set(x,r,z);
+                const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,wd,30).rotateZ(Math.PI/2),M(0x0d0e11,.92,0));
+                t.castShadow=true;t.userData.r=r;
+                for(let k=0;k<20;k++){const a=k/20*6.283,l=new THREE.Mesh(new THREE.BoxGeometry(wd*1.02,.08,.2),lug);
+                    l.position.set(0,Math.sin(a)*(r+.025),Math.cos(a)*(r+.025));l.rotation.x=-a;t.add(l)}
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.64,r*.64,wd*1.03,26).rotateZ(Math.PI/2),teal));
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,wd*1.06,26).rotateZ(Math.PI/2),dark));
+                for(let k=0;k<8;k++){const a=k/8*6.283,nut=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,wd*1.1,8).rotateZ(Math.PI/2),chrome);
+                    nut.position.set(0,Math.sin(a)*r*.3,Math.cos(a)*r*.3);t.add(nut)}
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.14,r*.14,wd*1.1,12).rotateZ(Math.PI/2),chrome));
+                w.add(t);g.add(w);g.userData.spin.push(t);if(fr)g.userData.front.push(w)};
+            const fz=y=>2.6-.35*(y-.9)/1.7;
+            // rodas
+            [-1,1].forEach(s=>{wh(s*1.1,1.55,.66,.58,1);wh(s*1.1,-1.95,.66,.58,0)});
+            // chassi baixo + piso
+            [-1,1].forEach(s=>bx(.22,.2,5.4,s*.65,.7,-.1,dark));
+            bx(2.1,.3,3.9,0,.82,-1.0,blk);
+            // saias laterais com padrão de losangos
+            {const cv=document.createElement('canvas');cv.width=256;cv.height=64;const c2=cv.getContext('2d');
+             c2.fillStyle='#0d0f13';c2.fillRect(0,0,256,64);c2.strokeStyle='#2b3038';c2.lineWidth=2;
+             for(let i=0;i<9;i++)for(let j=0;j<3;j++){const cx=i*32,cy=j*28+(i%2?14:0);c2.beginPath();c2.moveTo(cx,cy-12);c2.lineTo(cx+10,cy);c2.lineTo(cx,cy+12);c2.lineTo(cx-10,cy);c2.closePath();c2.stroke()}
+             const tx=new THREE.CanvasTexture(cv);
+             [-1,1].forEach(s=>{const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.45).rotateY(s*Math.PI/2),new THREE.MeshBasicMaterial({map:tx}));
+                pl.position.set(s*1.06,.9,-.9);g.add(pl)})}
+            // cabine alta, frente reta com leve inclinação
+            add(slab(2.2,1.7,2.1,.35,.1,.06),body,0,1.75,1.55);
+            // para-brisa
+            const wsm=new THREE.Mesh(new THREE.BoxGeometry(1.95,.7,.05),glass);
+            wsm.position.set(0,2.2,fz(2.2)+.005);wsm.rotation.x=-.2;g.add(wsm);
+            // faixa de patrocínio no para-brisa (nomes fictícios)
+            {const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c2=cv.getContext('2d');
+             c2.fillStyle='rgba(8,9,12,.88)';c2.fillRect(0,0,512,96);
+             c2.font="bold 54px 'Fredoka',sans-serif";c2.textAlign='center';c2.textBaseline='middle';
+             c2.fillStyle='#ffffff';c2.fillText('TURBO',140,50);c2.fillStyle='#2de2c8';c2.fillText('MOTOR SPORT',350,50);
+             const bn=new THREE.Mesh(new THREE.PlaneGeometry(1.95,.34),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
+             bn.position.set(0,1.88,fz(1.88)+.035);bn.rotation.x=-.2;g.add(bn)}
+            // viseira do teto + aerofólio traseiro da cabine
+            bx(2.3,.1,.75,0,2.66,fz(2.6)-.15,blk);
+            bx(2.3,.07,.7,0,2.92,.55,blk);
+            [-1,1].forEach(s=>{bx(.08,.34,.08,s*.95,2.74,.6,dark);bx(.07,.14,.7,s*1.15,2.95,.55,redM)});
+            // grade com 3 aberturas e frisos verde-água
+            [1.12,1.34,1.56].forEach((y,i)=>{
+                bx(1.6,.18,.05,0,y,fz(y)+.02,blk);
+                bx(1.7,.035,.06,0,y-.115,fz(y-.115)+.03,teal);
+            });
+            bx(.04,.55,.06,-.8,1.34,fz(1.34)+.03,teal);bx(.04,.55,.06,.8,1.34,fz(1.34)+.03,teal);
+            // emblema redondo genérico
+            add(new THREE.TorusGeometry(.2,.03,8,24),chrome,0,1.34,fz(1.34)+.07);
+            add(new THREE.CylinderGeometry(.15,.15,.03,18).rotateX(Math.PI/2),dark,0,1.34,fz(1.34)+.06);
+            add(new THREE.CylinderGeometry(.05,.05,.04,10).rotateX(Math.PI/2),teal,0,1.34,fz(1.34)+.08);
+            // faróis e laterais
+            [-1,1].forEach(s=>{
+                bx(.55,.22,.08,s*.78,.95,fz(.95)+.04,head);
+                bx(.62,.28,.05,s*.78,.95,fz(.95)+.02,dark);
+                bx(.3,.08,.06,s*.78,.74,fz(.74)+.03,teal);
+                // aberturas de ar laterais
+                bx(.06,.6,.45,s*1.12,1.2,2.25,blk);
+                // espelhos
+                bx(.06,.05,.45,s*1.22,2.1,2.15,dark);
+                bx(.1,.38,.12,s*1.38,2.1,2.1,blk);
+                // aletas dianteiras verde-água
+                const fin=bx(.08,.5,.12,s*.55,.65,2.88,teal);fin.rotation.z=s*.3;
+                // escapamentos verticais atrás da cabine
+                add(new THREE.CylinderGeometry(.08,.09,1.5,12),chrome,s*.95,1.85,.25);
+                flame(g,s*.95,2.6,.15,0xff7a00);
+                // lanternas traseiras
+                bx(.5,.16,.06,s*.78,.88,-3.0,tail);
+                // para-lamas traseiros
+                bx(.8,.08,1.5,s*1.1,1.36,-1.95,blk);
+                // faixa verde-água lateral (curva)
+                bx(.04,.1,1.3,s*1.115,.78,-.1,teal);
+                const sw=bx(.04,.1,1.1,s*1.115,.98,1.15,teal);sw.rotation.x=-.45;
+                bx(.04,.1,1.1,s*1.115,.7,-1.5,teal);
+            });
+            // para-choque/spoiler dianteiro baixo com lábio verde-água
+            bx(2.5,.3,.55,0,.62,2.75,blk);
+            bx(2.7,.05,.8,0,.45,2.85,blk);
+            bx(2.7,.03,.06,0,.5,3.2,teal);
+            // quinta roda e luz de teto
+            bx(.95,.1,1.0,0,1.02,-1.9,dark);bx(.5,.04,.4,0,1.08,-1.9,redM);
+            for(let k=0;k<3;k++)bx(.18,.08,.05,-.3+k*.3,2.66,fz(2.66)-.38,head);
+            // neon embaixo
+            if(b.neon){
+                const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+1.1,b.l+.8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.neon,transparent:true,opacity:.55,depthWrite:false}));
+                u.position.y=.12;g.add(u);
+            }
+            return g;
+        }
+
+        if(b.raceTruck){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const lug=M(0x0b0c0e,1,0);
+            const orMat=new THREE.MeshStandardMaterial({color:0xff7a00,emissive:0xff5a00,emissiveIntensity:.9,roughness:.3,metalness:.6});
+            const cageM=M(0xff7a00,.25,.75);
+            const blk=new THREE.MeshPhysicalMaterial({color:0x0c0d10,roughness:.3,metalness:.5,clearcoat:1,envMap:ENV});
+            const wh=(x,z,r,wd,fr)=>{
+                const w=new THREE.Group();w.position.set(x,r,z);
+                const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,wd,28).rotateZ(Math.PI/2),M(0x111215,.95,0));
+                t.castShadow=true;t.userData.r=r;
+                for(let k=0;k<18;k++){const a=k/18*6.283,l=new THREE.Mesh(new THREE.BoxGeometry(wd*1.03,.13,.24),lug);
+                    l.position.set(0,Math.sin(a)*(r+.035),Math.cos(a)*(r+.035));l.rotation.x=-a;t.add(l)}
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.58,r*.58,wd*1.04,22).rotateZ(Math.PI/2),chrome));
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.4,r*.4,wd*1.06,22).rotateZ(Math.PI/2),dark));
+                for(let k=0;k<5;k++){const a=k/5*6.283,sp=new THREE.Mesh(new THREE.BoxGeometry(wd*1.08,.09,r*.62),orMat);
+                    sp.position.set(0,Math.sin(a)*r*.2,Math.cos(a)*r*.2);sp.rotation.x=-a;
+                    sp.position.set(0,Math.sin(a)*r*.22,Math.cos(a)*r*.22);t.add(sp)}
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.14,r*.14,wd*1.1,10).rotateZ(Math.PI/2),chrome));
+                w.add(t);g.add(w);g.userData.spin.push(t);if(fr)g.userData.front.push(w)};
+            const hz=y=>2.5-.2*(y-1.02)/.66;
+            // chassi e eixos
+            [-1,1].forEach(s=>bx(.22,.22,4.9,s*.7,.98,0,dark));
+            bx(2.0,.16,.16,0,.78,1.7,dark);bx(2.0,.16,.16,0,.78,-1.6,dark);
+            // rodas gigantes
+            [-1,1].forEach(s=>{wh(s*1.22,1.7,.74,.7,1);wh(s*1.22,-1.6,.74,.7,0)});
+            // carroceria: capô/frente
+            add(slab(b.w,b.h,3.0,.2,.1,.05),body,0,1.35,1.0);
+            // caçamba: piso, laterais, frente e tampa traseira
+            bx(2.1,.1,2.25,0,1.14,-1.6,dark);
+            [-1,1].forEach(s=>bx(.12,.55,2.25,s*1.09,1.42,-1.6,body));
+            bx(2.3,.55,.12,0,1.42,-2.72,body);
+            bx(1.6,.3,.04,0,1.42,-2.79,dark);
+            bx(2.1,.55,.12,0,1.42,-.55,body);
+            // cabine
+            add(slab(1.95,.8,1.9,.45,.3,.14),glass,0,2.08,.35);
+            bx(1.45,.08,1.15,0,2.5,.32,body);
+            // faixas laranja no capô
+            [-1,1].forEach(s=>bx(.2,.012,2.5,s*.3,1.688,1.1,orMat));
+            // entrada de ar no capô
+            bx(.85,.2,1.0,0,1.78,1.45,body);
+            bx(.7,.13,.06,0,1.78,1.96,blk);
+            // grade e faróis
+            bx(1.2,.38,.06,0,1.3,hz(1.3)+.02,blk);
+            bx(1.2,.04,.07,0,1.42,hz(1.42)+.03,chrome);
+            [-1,1].forEach(s=>{
+                bx(.5,.22,.08,s*.82,1.5,hz(1.5)+.03,head);
+                // paralamas alargados
+                bx(.9,.1,1.7,s*1.2,1.54,1.7,body);
+                bx(.9,.1,1.7,s*1.2,1.54,-1.6,body);
+                // lanternas
+                bx(.45,.2,.06,s*.78,1.45,-2.8,tail);
+                // roll cage traseiro
+                bx(.08,1.1,.08,s*.95,1.75,-.75,cageM);
+                // escapamentos verticais
+                add(new THREE.CylinderGeometry(.09,.1,1.35,12),chrome,s*1.12,2.05,-.32);
+                add(new THREE.CylinderGeometry(.12,.09,.12,12),dark,s*1.12,2.76,-.32);
+                flame(g,s*1.12,2.76,-.4,0xff7a00);
+                flame(g,s*.5,1.1,-2.85,0xff7a00);
+                // barras de proteção dianteiras
+                bx(.14,.72,.14,s*.62,1.38,2.56,cageM);
+                // poste e endplate da asa
+                bx(.08,.75,.08,s*.8,2.1,-2.5,dark);
+                bx(.06,.38,.65,s*1.13,2.5,-2.55,cageM);
+                // espelhos
+                bx(.08,.22,.2,s*1.1,2.12,1.05,body);
+                // número na porta
+                {const cv=document.createElement('canvas');cv.width=cv.height=128;const c2=cv.getContext('2d');
+                 c2.font="bold 110px 'Fredoka',sans-serif";c2.textAlign='center';c2.textBaseline='middle';
+                 c2.lineWidth=14;c2.strokeStyle='#1b1b2f';c2.strokeText('9',64,70);c2.fillStyle='#ff9a1f';c2.fillText('9',64,70);
+                 const pl=new THREE.Mesh(new THREE.PlaneGeometry(.75,.75).rotateY(s*Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
+                 pl.position.set(s*1.165,1.36,.35);g.add(pl)}
+            });
+            // para-choque dianteiro + bull bar
+            bx(b.w+.1,.3,.3,0,1.0,2.52,blk);
+            bx(2.0,.14,.2,0,1.62,2.5,cageM);
+            bx(.9,.1,.2,0,1.05,2.66,orMat);
+            // barra de luzes no teto
+            bx(1.5,.14,.18,0,2.62,.9,dark);
+            for(let k=0;k<5;k++)bx(.2,.09,.05,-.58+k*.29,2.62,1.0,head);
+            // topo do roll cage + pneu estepe na caçamba
+            bx(1.98,.08,.08,0,2.3,-.75,cageM);
+            add(new THREE.CylinderGeometry(.5,.5,.4,24).rotateX(Math.PI/2),M(0x111215,.95,0),0,1.8,-1.7);
+            add(new THREE.CylinderGeometry(.28,.28,.42,18).rotateX(Math.PI/2),chrome,0,1.8,-1.7);
+            // aerofólio traseiro
+            bx(2.3,.07,.6,0,2.5,-2.55,body);
+            bx(2.3,.04,.1,0,2.56,-2.82,orMat);
+            // neon no chão
+            if(b.neon){
+                const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+1.1,b.l+.8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.neon,transparent:true,opacity:.6,depthWrite:false}));
+                u.position.y=.14;g.add(u);
+            }
+            return g;
+        }
 
         if(b.monsterTruck){
             g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
@@ -2509,7 +2701,7 @@
         const mesh=makeCar(def,color);scene.add(mesh);
         const row=Math.floor(slot/2),side=slot%2?1:-1,i=(N-10-row*5+N)%N,p=P[i],n=Nm[i],t=P[(i+1)%N].clone().sub(p).normalize();
         const baseSkill=isKing?(def.kingSkill??.87):(.86+Math.random()*.11);
-        const mass=def.b?.monsterTruck?2.1:(def.b?.tractor?1.8:1.15);
+        const mass=def.b?.monsterTruck?2.1:(def.b?.cabTruck?2.0:(def.b?.raceTruck?1.9:(def.b?.tractor?1.8:1.15)));
         const rad=Math.max(1.35,(def.b?.w||2)*.64);
         const r={mesh,def,name:customName||(isPlayer?(prof?prof.name:'Você'):'Bot'),
             x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,elim:false,elimLap:0,elimOrder:0,gems:0,
