@@ -3115,6 +3115,7 @@
         <thead><tr><th>Pos</th><th>Piloto</th><th>Carro</th><th>${gemHuntMode?'Gemas':'Tempo / Status'}</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
+      <div style="text-align:center;margin-top:10px"><button id="podBtn" class="sm" onclick="window.tbrPodium&&window.tbrPodium()" style="background:#ffd93d;font-size:17px;padding:10px 18px;border-radius:12px">🏆 Ver pódio</button></div>
     </div>`;
     }
 
@@ -4264,7 +4265,7 @@
         const pk=r=>[+r.x.toFixed(2),+r.z.toFixed(2),+r.a.toFixed(3),+r.s.toFixed(1),r.l,r.idx,r.nb?1:0,r.fin?1:0,r.fin||0,+(r.finTime||0).toFixed(2),r.gems||0],m={t:'st',p:pk(player)},bots=racers.filter(r=>!r.net&&r.key&&r.key[0]==='b');
         if(bots.length){m.b=[];bots.forEach(r=>m.b[+r.key.slice(2)]=pk(r))}if(SC.active&&SC.auth)scPack(m);ids.forEach(id=>send(id,m))}
     function dropNet(id){if(state==='menu')return;racers=racers.filter(r=>{const g=r.net&&(r.key==='p:'+id||(r.key[0]==='b'&&hostId===id));if(g)scene.remove(r.mesh);return !g})}
-    function backToMenu(){scCleanup();cbClear();racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;elimProcessedLap=0;huntActive=false;if(huntRelic)huntRelic.visible=false;clearGems();state='menu';ped.visible=true;
+    function backToMenu(){if(PD&&PD.active)closePodium();scCleanup();cbClear();racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;elimProcessedLap=0;huntActive=false;if(huntRelic)huntRelic.visible=false;clearGems();state='menu';ped.visible=true;
         $('ttHud').style.display='none';$('lapBanner').style.display='none';$('endBoard').innerHTML='';
         if(AC){eg.gain.value=0;ng.gain.value=0}showCar();updateTrackUI();$('menu').style.display='flex';$('hud').style.display='none';$('end').style.display='none';$('big').textContent=''}
     function curModeKey(){return soccerMode?'soccer':volleyMode?'volley':combatMode?'combat':(gemHuntMode?'gem':(eliminationMode?'elim':'normal'))}
@@ -5245,6 +5246,104 @@
         if(CB.btn)CB.btn.style.display=(player&&player.cbMis>0&&state==='race'&&!player.fin)?'block':'none';
     }
 
+
+    // ================== PÓDIO ==================
+    var PD={active:false,group:null,ui:null,cars:[],t:0,ft:0,tt:0,hid:[]};
+    const PDX=3000,PDZ=3000;
+    function podReady(){
+        const t=getSortedRacers().slice(0,3);
+        return t.length>0&&t.every(r=>gemHuntMode||r.fin||r.elim);
+    }
+    function podTick(dt){
+        if(!PD||PD.active)return;
+        PD.tt-=dt;if(PD.tt>0)return;PD.tt=.5;
+        const b=document.getElementById('podBtn');if(!b)return;
+        const ok=podReady();
+        b.textContent=ok?'🏆 Ver pódio':'🏆 Pódio (esperando os 3 primeiros…)';
+        b.style.opacity=ok?'1':'.55';
+    }
+    function podLabel(l1,l2,col){
+        const c=document.createElement('canvas');c.width=512;c.height=160;const q=c.getContext('2d');
+        q.textAlign='center';q.lineJoin='round';
+        q.font="700 54px 'Fredoka',sans-serif";q.lineWidth=12;q.strokeStyle='#1b1b2f';q.strokeText(l1,256,64);q.fillStyle=col;q.fillText(l1,256,64);
+        q.font="500 38px 'Fredoka',sans-serif";q.lineWidth=9;q.strokeStyle='#1b1b2f';q.strokeText(l2,256,124);q.fillStyle='#fff';q.fillText(l2,256,124);
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));
+        sp.scale.set(8,2.5,1);sp.renderOrder=6;return sp;
+    }
+    function openPodium(){
+        if(PD.active||!podReady())return;
+        const top=getSortedRacers().slice(0,3);
+        if(PD.group){scene.remove(PD.group)}
+        const g=new THREE.Group();g.position.set(PDX,0,PDZ);PD.group=g;scene.add(g);PD.cars=[];
+        // palco
+        const stage=new THREE.Mesh(new THREE.CylinderGeometry(17,17,.5,56),new THREE.MeshStandardMaterial({color:0x2a2e3b,roughness:.6,metalness:.3}));stage.position.y=-.25;stage.receiveShadow=true;g.add(stage);
+        const rim=new THREE.Mesh(new THREE.TorusGeometry(17,.22,8,64).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd93d}));rim.position.y=.02;g.add(rim);
+        const floor=new THREE.Mesh(new THREE.CircleGeometry(300,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x3f8f3a,roughness:1}));floor.position.y=-.55;floor.receiveShadow=true;g.add(floor);
+        // feixes de luz ao fundo
+        [0xffd93d,0x6ea8ff,0xff7b86,0x4ade80,0xe879f9].forEach((c,i)=>{
+            const bm=new THREE.Mesh(new THREE.CylinderGeometry(1.1,3.4,46,16,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+            const a=(i-2)*.55;bm.position.set(Math.sin(a)*-15,23,-12-Math.cos(a)*4);bm.rotation.z=a*.35;g.add(bm);
+        });
+        // degraus: [lugar, x, altura, cor]
+        const spec=[[1,0,3.4,0xffc83d],[2,-6.4,2.4,0xcfd6e0],[3,6.4,1.7,0xcd7f32]];
+        const pName=player?player.name:'';
+        spec.forEach(([pl,x,h,col])=>{
+            const r=top[pl-1];if(!r)return;
+            const nt=tex(256,256,q=>{q.fillStyle='#'+col.toString(16).padStart(6,'0');q.fillRect(0,0,256,256);q.fillStyle='rgba(255,255,255,.18)';q.fillRect(0,0,256,18);q.fillStyle='#fff';q.strokeStyle='rgba(27,27,47,.75)';q.lineWidth=14;q.lineJoin='round';q.font="900 190px 'Arial Black',Impact,sans-serif";q.textAlign='center';q.textBaseline='middle';q.strokeText(String(pl),128,140);q.fillText(String(pl),128,140)});
+            const side=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.55});
+            const front=new THREE.MeshStandardMaterial({map:nt,roughness:.35,metalness:.3});
+            const blk=new THREE.Mesh(new THREE.BoxGeometry(6,h,7.6),[side,side,side,side,front,side]);
+            blk.position.set(x,h/2,0);blk.castShadow=true;blk.receiveShadow=true;g.add(blk);
+            // carro (o mesmo que correu)
+            let car=null;
+            try{car=makeCar(r.def,parseInt(String(r.col||'#ffffff').slice(1),16))}catch(e){car=null}
+            if(car){
+                car.position.set(x,h,0);car.rotation.y=pl===1?0:(pl===2?.45:-.45);car.userData.baseY=car.rotation.y;
+                car.traverse(o=>{if(o.isMesh)o.castShadow=true});
+                g.add(car);PD.cars.push(car);
+            }
+            const isMe=(r===player);
+            const lb=podLabel(`${pl}º ${isMe?'VOCÊ':r.name}`,r.def.n,pl===1?'#ffd93d':pl===2?'#e5e9f0':'#e8a56a');
+            lb.position.set(x,h+5.2,0);g.add(lb);
+        });
+        // interface
+        if(!PD.ui){
+            const ui=document.createElement('div');ui.id='podUi';
+            Object.assign(ui.style,{position:'fixed',inset:'0',zIndex:'150',pointerEvents:'none',display:'none'});
+            ui.innerHTML=`<div style="position:absolute;top:4%;left:0;right:0;text-align:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(30px,6vw,56px);color:#ffd93d;text-shadow:0 4px 0 #0008">🏆 PÓDIO</div><div id="podNote" style="position:absolute;top:calc(4% + 68px);left:0;right:0;text-align:center;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(16px,3vw,24px);text-shadow:0 2px 6px #000"></div><button id="podBack" style="pointer-events:auto;position:absolute;bottom:6%;left:50%;transform:translateX(-50%);padding:14px 28px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;border:0;border-radius:16px;background:#ffd93d;color:#1b1b2f;box-shadow:0 6px 0 #c9a21d;cursor:pointer">Voltar</button>`;
+            document.body.appendChild(ui);PD.ui=ui;
+            ui.querySelector('#podBack').onclick=()=>closePodium();
+        }
+        const myPos=player?(player.fin||getSortedRacers().indexOf(player)+1):0;
+        PD.ui.querySelector('#podNote').textContent=!player?'':(myPos===1?'Você é o campeão! 🥇':(myPos>0&&myPos<=3?`Você subiu no pódio: ${myPos}º lugar! 🎉`:`Você ficou em ${myPos}º lugar. Na próxima!`));
+        PD.ui.style.display='block';
+        // esconde tabela e HUD
+        PD.hid=[];
+        ['end','hud','mm','liveBoard'].forEach(id=>{const e=document.getElementById(id);if(e){PD.hid.push([e,e.style.display]);e.style.display='none'}});
+        PD.t=0;PD.ft=.3;PD.active=true;
+    }
+    function closePodium(){
+        if(!PD.active)return;
+        PD.active=false;
+        if(PD.group){scene.remove(PD.group);PD.group=null}
+        PD.cars=[];
+        if(PD.ui)PD.ui.style.display='none';
+        PD.hid.forEach(([e,d])=>{e.style.display=(e.id==='end'?'flex':d)});PD.hid=[];
+    }
+    window.tbrPodium=openPodium;
+    document.addEventListener('keydown',e=>{if(PD.active&&(e.code==='Escape'||e.code==='Enter'))closePodium()});
+    function podiumFrame(dt){
+        if(state==='menu'){closePodium();return}
+        PD.t+=dt;
+        const th=Math.sin(PD.t*.35)*.55,R=25;
+        cam.position.set(PDX+Math.sin(th)*R,8.6+Math.sin(PD.t*.5)*.8,PDZ+Math.cos(th)*R);
+        cam.lookAt(PDX,3.4,PDZ);
+        cam.fov=THREE.MathUtils.lerp(cam.fov,48,.1);cam.updateProjectionMatrix();
+        sun.position.set(PDX+40,80,PDZ+30);sun.target.position.set(PDX,0,PDZ);
+        PD.cars.forEach(c=>{c.rotation.y=c.userData.baseY+Math.sin(PD.t*.9)*.1});
+        PD.ft-=dt;if(PD.ft<=0){PD.ft=.45;burst(PDX+(Math.random()-.5)*26,16+Math.random()*14,PDZ+(Math.random()-.5)*10)}
+    }
+
     function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);fwUpdate(dt);netTick(dt);cupTick(dt);
         const nowSec=performance.now()*.004;
         if(gemHuntMode&&gems.length){
@@ -5262,7 +5361,9 @@
         }
         if(won&&state==='done'){fwT-=dt;if(fwT<=0){fwT=.25+Math.random()*.3;const ah=30+Math.random()*35,lt=(Math.random()-.5)*60;
             burst(player.x+Math.sin(player.a)*ah+Math.cos(player.a)*lt,16+Math.random()*22,player.z+Math.cos(player.a)*ah-Math.sin(player.a)*lt)}}
-        if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
+        podTick(dt);
+        if(PD&&PD.active){podiumFrame(dt)}
+        else if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
         else if((soccerMode||volleyMode)&&SC.active&&state!=='menu'&&player){SC.kind==='volley'?vbFrame(dt):scFrame(dt)}
         else if(state!=='menu'&&player){
             if(state==='count'){countT-=dt;const c=Math.ceil(countT-.4);$('big').textContent=c>0?c:'VAI!';if(countT<=0){state='race';$('big').textContent=''}}
