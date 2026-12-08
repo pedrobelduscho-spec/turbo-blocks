@@ -654,6 +654,19 @@
             b:{w:2.2,h:.5,l:4.85,cw:1.5,ch:.46,cl:1.85,cz:-.2,gtRacer:true}
         },
         {
+            id:'shop_charger',
+            n:'Charger Blower',
+            tier:'Insano · $ 13.000',
+            price:13000,
+            c:0xff6a00,
+            v:133,
+            acc:74,
+            h:3.3,
+            nit:2.55,
+            shopUnlock:true,
+            b:{w:2.3,h:.52,l:5.2,cw:1.7,ch:.5,cl:2.0,cz:-.4,neon:0xff6a00,chargerBlower:true}
+        },
+        {
             n:'Rei do Asfalto',
             c:0x3b1266,
             v:95,
@@ -1448,6 +1461,81 @@
                 for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.04,.07,.6),M(0xc9ced6,.25,.9));sp.rotation.x=k*Math.PI/5;sp.position.x=sg*.235;tire.add(sp)}
                 w.add(tire);g.add(w);g.userData.spin.push(tire);if(z>0)g.userData.front.push(w);
             });
+            return g;
+        }
+
+        /* ===== Charger Blower (carro novo): muscle car laranja com supercharger gigante no capô ===== */
+        if(b.chargerBlower){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const tf=.5,tb=.3,L=b.l/2,tt=(y,k)=>k*(y-.5)/b.h;
+            const fz=y=>L-tt(y,tf),rz2=y=>-(L-tt(y,tb));
+            const sideX=y=>b.w/2*(1-.06*(y-.5)/b.h);
+            const PM=(c,r=.3,m=.5)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,clearcoat:1,clearcoatRoughness:.08,envMap:ENV,envMapIntensity:1.1});
+            const blk=PM(0x0b0c10,.35,.5),gun=new THREE.MeshPhysicalMaterial({color:0x2a2d34,roughness:.22,metalness:.9,clearcoat:.6,envMap:ENV,envMapIntensity:1.3});
+            // carroceria em cunha + assoalho preto
+            add(slab(b.w,b.h,b.l,tf,tb,.06),body,0,y0,0);
+            bx(b.w+.08,.12,b.l*.88,0,.52,0,blk);
+            // cabine (vidros pretos) + teto
+            add(slab(b.cw,b.ch,b.cl,.5,.55,.18),glass,0,top+b.ch/2,b.cz);
+            bx(b.cw*.76,.05,b.cl*.5,0,top+b.ch+.02,b.cz-.05,body);
+            // faixas pretas duplas: capô, teto e porta-malas
+            [-1,1].forEach(s=>{
+                bx(.2,.012,1.5,s*.2,top+.008,1.35,blk);
+                bx(.2,.012,b.cl*.5,s*.2,top+b.ch+.047,b.cz-.05,blk);
+                bx(.2,.012,.9,s*.2,top+.008,-1.85,blk);
+            });
+            // ===== O MOTORZÃO: supercharger saindo do capô =====
+            bx(1.06,.02,1.1,0,top+.012,1.3,blk);                                   // abertura do capô
+            bx(.9,.26,.95,0,top+.14,1.3,gun);                                      // caixa do blower
+            for(let k=0;k<7;k++)bx(.025,.04,.97,-.42+k*.14,top+.29,1.3,chrome);    // aletas cromadas
+            add(slab(.78,.3,.88,.25,.05,.12),blk,0,top+.42,1.3);                   // grande entrada de ar
+            bx(.62,.14,.03,0,top+.42,1.6,dark);                                    // boca da entrada
+            bx(.72,.035,.06,0,top+.58,1.56,chrome);                                // moldura cromada
+            bx(.5,.18,.12,0,top+.17,1.82,gun);                                     // cobertura da correia
+            add(new THREE.CylinderGeometry(.17,.17,.1,18).rotateX(Math.PI/2),chrome,0,top+.22,1.9); // polia
+            [-1,1].forEach(s=>{
+                add(new THREE.CylinderGeometry(.11,.16,.24,16),chrome,s*.3,top+.42,.82);           // trombetas
+                add(new THREE.CylinderGeometry(.09,.09,.012,12),blk,s*.3,top+.545,.82);
+            });
+            // frente: grade preta, entrada baixa, splitter
+            bx(b.w*.72,.16,.07,0,.74,fz(.74)+.012,blk);
+            bx(b.w*.72,.03,.075,0,.74,fz(.74)+.016,chrome);
+            bx(b.w*.5,.1,.07,0,.6,fz(.6)+.01,blk);
+            bx(b.w+.1,.07,.5,0,.5,L-.1,blk);
+            // lanterna traseira em faixa + difusor
+            bx(b.w*.9,.08,.05,0,hy+.08,rz2(hy+.08)-.012,tail);
+            bx(b.w*.86,.18,.07,0,.72,rz2(.72)-.015,blk);
+            bx(b.w+.06,.12,.5,0,.52,-L+.1,blk);
+            // aerofólio rabo-de-pato
+            bx(b.w*.92,.07,.4,0,top+.09,-2.22,blk);
+            [-1,1].forEach(s=>{
+                bx(.05,.12,.4,s*b.w*.46,top+.09,-2.22,blk);
+                // faróis com anel de LED
+                bx(.46,.2,.06,s*.7,hy+.1,fz(hy+.1)-.005,blk);
+                add(new THREE.TorusGeometry(.12,.03,8,18),head,s*.7,hy+.1,fz(hy+.1)+.02);
+                add(new THREE.CylinderGeometry(.05,.05,.04,10).rotateX(Math.PI/2),head,s*.7,hy+.1,fz(hy+.1)+.02);
+                // paralamas largos, saia e retrovisores
+                [1.5,-1.5].forEach(z=>bx(.46,.12,1.15,s*(b.w/2-.02),.99,z,body));
+                bx(.05,.1,2.7,s*(sideX(y0-.22)+.02),y0-.22,-.1,blk);
+                bx(.03,.05,1.6,s*(sideX(y0+.02)+.012),y0+.02,0,blk);
+                bx(.26,.1,.16,s*(b.cw/2+.16),top+.1,b.cz+.5,blk);
+                // escapamento lateral cromado + escapes traseiros com chama
+                add(new THREE.CylinderGeometry(.065,.065,1.7,12).rotateX(Math.PI/2),chrome,s*(sideX(y0-.2)+.04),.56,-.05);
+                add(new THREE.CylinderGeometry(.09,.09,.3,12).rotateX(Math.PI/2),chrome,s*.5,.56,-L-.04);
+                flame(g,s*.5,.56,-L-.22);
+            });
+            // rodas: traseiras mais largas (estilo muscle), aro cromado com 5 raios
+            [[-1,1.5,.5,.46],[1,1.5,.5,.46],[-1,-1.45,.54,.62],[1,-1.45,.54,.62]].forEach(([sg,z,r,wd])=>{
+                const w=new THREE.Group();w.position.set(sg*(b.w/2-.04),r,z);
+                const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,wd,28).rotateZ(Math.PI/2),M(0x0e0e10,.95,0));tire.castShadow=true;tire.userData.r=r;
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.74,r*.74,wd+.02,24).rotateZ(Math.PI/2),chrome));
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.56,r*.56,wd+.03,24).rotateZ(Math.PI/2),M(0x15161a,.4,.6)));
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.2,r*.2,wd+.05,10).rotateZ(Math.PI/2),chrome));
+                for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.04,.07,r*1.4),chrome);sp.rotation.x=k*Math.PI/5;sp.position.x=sg*(wd/2+.0);tire.add(sp)}
+                w.add(tire);g.add(w);g.userData.spin.push(tire);if(z>0)g.userData.front.push(w);
+            });
+            // neon laranja no chão
+            if(b.neon){const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.5,b.l+.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:b.neon,transparent:true,opacity:.55,depthWrite:false}));u.position.y=.13;g.add(u)}
             return g;
         }
 
