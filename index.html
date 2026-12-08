@@ -150,6 +150,11 @@
         #introPercent{min-width:48px;text-align:right;font-size:20px;font-weight:700;color:#ffb21c}
         @media(max-width:600px){#introScreen{padding:0 5vw 5vh}#introScreen::before{background-position:center}.intro-label{letter-spacing:1px}}
     </style>
+<style id="gp-style">
+    /* ===== Suporte a controle: destaque de foco, dica e pausa (apenas adições) ===== */
+    .gp-focus{outline:4px solid #00e5ff!important;outline-offset:3px;box-shadow:0 0 0 7px #00e5ff44,0 0 22px #00e5ffaa!important}
+    #gpHint{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:25;background:#1b1b2fe6;border:2px solid #00e5ff;border-radius:999px;padding:5px 14px;font:700 13px 'Fredoka',sans-serif;color:#fff;display:none;pointer-events:none;white-space:nowrap}
+</style>
 </head>
 <body>
 <div id="introScreen" role="status" aria-label="Carregando Turbo Blocks Racing">
@@ -678,6 +683,20 @@
     let cupOn=false,cupActive=false,cupData=null,cupReported=false,cupAwarded=false,cupSolo=false,cupPreviousBots=true,cupPickPos=0,cupSavedTrack=null;
     const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     CARS.sort((a,b)=>(a.admOnly?1:0)-(b.admOnly?1:0)||CLASS_DEF.indexOf(carClass(a))-CLASS_DEF.indexOf(carClass(b))||(a.n==='King'?1:0)-(b.n==='King'?1:0));
+    /* GT Racer (novo) — adicionado DEPOIS da ordenação para não mudar o índice de nenhum carro existente (o multiplayer usa o índice) */
+    CARS.push({
+        id:'shop_gtracer',
+        n:'GT Racer',
+        tier:'Lendário · $ 11.000',
+        price:11000,
+        c:0xe10f1f,
+        v:125,
+        acc:70,
+        h:3.3,
+        nit:2.3,
+        shopUnlock:true,
+        b:{w:2.2,h:.5,l:4.85,cw:1.5,ch:.46,cl:1.85,cz:-.2,gtRacer:true}
+    });
     const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock&&!c.scWinsUnlock);
     const SHOP_CARS=CARS.filter(c=>c.shopUnlock);
     const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
@@ -1338,6 +1357,88 @@
         const bx=(w,h,l,x,y,z,mat)=>add(new THREE.BoxGeometry(w,h,l),mat,x,y,z);
         const y0=.5+b.h/2+liftY,top=y0+b.h/2,hy=.5+b.h*.65+liftY,tfC=b.ch*.8,tbC=b.ch*.55;
         {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:isIce?0x38bdf8:(b.pinkAceF1GT?0xff4fa3:(b.eclipseSovereign?0x00f5ff:(cn?0x00f5ff:0x000000))),map:SHT,transparent:true,opacity:(isIce||b.pinkAceF1GT||b.eclipseSovereign)?.74:(cn?.75:.55),depthWrite:false}));sh.position.y=.11;g.add(sh)}
+
+        /* ===== GT Racer (carro novo): azul + vermelho + amarelo, aerofólio, número 01 ===== */
+        if(b.gtRacer){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const tf=.6,tb=.22,L=b.l/2,tt=(y,k)=>k*(y-.5)/b.h;
+            const fz=y=>L-tt(y,tf),rz2=y=>-(L-tt(y,tb));
+            const sideX=y=>b.w/2*(1-.06*(y-.5)/b.h);
+            const PM=(c,r=.28,m=.4)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,clearcoat:1,clearcoatRoughness:.06,envMap:ENV,envMapIntensity:1.05});
+            const blue=PM(0x1a47d9),yel=PM(0xffc400,.3,.3),blk=PM(0x0b0c10,.35,.5),white=M(0xf5f5f5,.45,0),gray=M(0x6b7079,.35,.7);
+            // carroceria vermelha em cunha + assoalho preto
+            add(slab(b.w,b.h,b.l,tf,tb,.06),body,0,y0,0);
+            bx(b.w+.08,.12,b.l*.86,0,.52,0,blk);
+            // capô azul com faixa amarela larga e entrada de ar preta
+            bx(b.w*.9,.03,1.04,0,top+.015,1.3,blue);
+            bx(.62,.035,1.04,0,top+.02,1.3,yel);
+            bx(.38,.015,.22,0,top+.045,1.1,blk);
+            // cabine baixa (vidros pretos) + teto azul com faixa amarela
+            add(slab(b.cw,b.ch,b.cl,.55,.6,.18),glass,0,top+b.ch/2,b.cz);
+            bx(b.cw*.74,.05,.74,0,top+b.ch+.02,-.175,blue);
+            bx(.44,.056,.74,0,top+b.ch+.025,-.175,yel);
+            // tampa traseira azul com faixa amarela
+            bx(b.w*.82,.03,.7,0,top+.015,-1.55,blue);
+            bx(.5,.035,.7,0,top+.02,-1.55,yel);
+            // frente: grade preta, splitter preto com lábio amarelo
+            bx(b.w*.64,.15,.07,0,.74,fz(.74)+.012,blk);
+            bx(b.w+.12,.07,.56,0,.5,L-.12,blk);
+            bx(b.w*.78,.05,.3,0,.5,L+.06,yel);
+            // lanternas
+            bx(b.w*.9,.07,.05,0,hy+.08,rz2(hy+.08)-.012,tail);
+            bx(b.w*.86,.2,.07,0,.72,rz2(.72)-.015,blk);
+            // difusor traseiro
+            bx(b.w+.06,.12,.5,0,.52,-L+.1,blk);
+            // aerofólio azul gigante com placas laterais amarelas
+            const wy=top+.62,wz=-L+.18;
+            bx(b.w*1.02,.07,.62,0,wy,wz,blue);
+            bx(b.w*1.02,.03,.62,0,wy-.05,wz,blk);
+            // número 01 em pixels (3x5), um de cada lado da porta
+            const px=.062,glyph={'0':['111','101','101','101','111'],'1':['010','110','010','010','111']};
+            [-1,1].forEach(s=>{
+                const ny=y0+.04,sx0=sideX(ny);
+                // lanternas/faróis LED brancos nos cantos do capô
+                bx(.7,.14,.05,s*.62,hy+.1,fz(hy+.1)-.01,blk);
+                bx(.62,.07,.06,s*.62,hy+.1,fz(hy+.1)+.012,head);
+                // canards amarelos no para-choque
+                bx(.3,.05,.34,s*(b.w/2),.56,L-.1,yel);
+                // retrovisores pretos e coluna traseira vermelha
+                bx(.26,.1,.16,s*(b.cw/2+.16),top+.1,b.cz+.5,blk);
+                bx(.18,b.ch*.9,.55,s*(b.cw*.45),top+b.ch*.45,b.cz-.62,body);
+                // saia preta + friso amarelo
+                bx(.05,.1,2.7,s*(sideX(y0-.22)+.02),y0-.22,-.1,blk);
+                bx(.04,.06,2.5,s*(sideX(y0-.14)+.012),y0-.14,-.1,yel);
+                // placa branca com o número 01
+                bx(.03,.46,.58,s*(sx0+.015),ny,-.12,white);
+                const rz=s>0?-1:1;
+                ['0','1'].forEach((ch,gi)=>glyph[ch].forEach((row,r)=>[...row].forEach((v,c)=>{
+                    if(v!=='1')return;
+                    const col=gi*4+c;
+                    bx(.02,px*.95,px*.95,s*(sx0+.04),ny+(2-r)*px,-.12+rz*((col-3)*px),blk);
+                })));
+                // escapamentos + chama do nitro
+                add(new THREE.CylinderGeometry(.08,.08,.3,12).rotateX(Math.PI/2),chrome,s*.42,.56,-L-.04);
+                flame(g,s*.42,.56,-L-.22);
+                // aletas do difusor, extensões de paralama e placas do aerofólio
+                bx(.05,.1,.4,s*.22,.5,-L+.15,blk);
+                bx(.07,.36,.74,s*b.w*.51,wy-.04,wz,yel);
+                bx(.1,.55,.16,s*.5,top+.3,wz+.05,blk);
+                [1.45,-1.45].forEach(z=>{
+                    bx(.46,.12,1.1,s*(b.w/2-.02),.99,z,body);
+                    bx(.04,.1,1.12,s*(b.w/2+.22),.98,z,yel);
+                });
+            });
+            // rodas pretas com miolo cinza (5 raios)
+            [[-1,1.45],[1,1.45],[-1,-1.45],[1,-1.45]].forEach(([sg,z])=>{
+                const w=new THREE.Group();w.position.set(sg*(b.w/2-.04),.5,z);
+                const tire=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.46,28).rotateZ(Math.PI/2),M(0x0e0e10,.95,0));tire.castShadow=true;tire.userData.r=.5;
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.48,24).rotateZ(Math.PI/2),M(0x15161a,.4,.6)));
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.5,8).rotateZ(Math.PI/2),gray));
+                for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.04,.07,.74),M(0x23252b,.4,.6));sp.rotation.x=k*Math.PI/5;sp.position.x=sg*.225;tire.add(sp)}
+                w.add(tire);g.add(w);g.userData.spin.push(tire);if(z>0)g.userData.front.push(w);
+            });
+            return g;
+        }
 
         if(b.f40){
             g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
@@ -5862,6 +5963,306 @@
             minimap();audioUpdate(player)}
         sky.position.set(cam.position.x,0,cam.position.z);comp.render()}
     loop();
+
+    /* ===================================================================
+       🎮 SUPORTE A CONTROLE (DualSense PS5 — USB e Bluetooth) — módulo ADICIONAL
+       Não altera nenhum sistema existente: lê o controle e (1) alimenta o mesmo
+       objeto `keys` que o teclado já usa, (2) refina o analógico via um wrapper
+       fino em drive(), (3) navega/clica os botões que já existem nas telas.
+       Tudo está em try/catch: se algo falhar, o jogo segue normalmente.
+       =================================================================== */
+    (function(){
+    try{
+        const GPN='gp-focus';
+        const GP={pad:null,hasPad:false,thr:0,str:0,keyOn:{},prev:{},focus:null,ctx:null,lastRect:null,rep:{dir:null,t:0},paused:false,frozen:false,mem:new Map()};
+        const BACK_IDS=['trackPickClose','cupSetupClose','cupClose','shopClose','kcancel','pcancel','closeRoomModal','fclose','in','gpResume'];
+        const CAR_PAIRS=[['pv','nx'],['rcpv','rcnx'],['kprev','knext'],['cupCarPrev','cupCarNext']];
+        const TRK_PAIRS=[['rtpv','rtnx'],['tpv','tnx']];
+        const SEL='button,input:not([type=hidden]):not([type=checkbox]),select,textarea,a[href],[role="button"],[tabindex]:not([tabindex="-1"]),[onclick]';
+        const padName=p=>/054c|dualsense|0ce6|0df2/i.test(p.id)?'DualSense':(String(p.id).split('(')[0].trim()||'Controle');
+        const dz=(v,d=.16)=>{const a=Math.abs(v);return a<d?0:Math.sign(v)*(a-d)/(1-d)};
+        const isVisible=el=>{
+            if(!el||!el.isConnected)return false;
+            const cs=getComputedStyle(el);
+            if(cs.display==='none'||cs.visibility==='hidden'||cs.pointerEvents==='none')return false;
+            const r=el.getBoundingClientRect();return r.width>0&&r.height>0;
+        };
+        const key=code=>{
+            const o={code,key:code==='Escape'?'Escape':code,bubbles:true};
+            document.dispatchEvent(new KeyboardEvent('keydown',o));
+            document.dispatchEvent(new KeyboardEvent('keyup',o));
+        };
+        const resumeAudio=()=>{try{if(AC&&AC.state==='suspended'&&!GP.frozen)AC.resume()}catch(e){}};
+
+        /* ---------- leitura do controle ---------- */
+        function pickPad(){
+            const list=(navigator.getGamepads?navigator.getGamepads():[])||[];
+            let best=null;
+            for(const p of list){
+                if(!p||!p.connected)continue;
+                if(!best||(/054c|dualsense/i.test(p.id)&&!/054c|dualsense/i.test(best.id)))best=p;
+            }
+            return best;
+        }
+        function readPad(p){
+            const bv=i=>p.buttons[i]?(p.buttons[i].value||(p.buttons[i].pressed?1:0)):0;
+            const pr=i=>!!(p.buttons[i]&&p.buttons[i].pressed);
+            const ax=i=>p.axes[i]||0;
+            const s={lx:ax(0),ly:ax(1),l2:bv(6),r2:bv(7),cross:pr(0),circle:pr(1),square:pr(2),tri:pr(3),l1:pr(4),r1:pr(5),options:pr(9),up:pr(12),down:pr(13),left:pr(14),right:pr(15)};
+            s.l2b=s.l2>.5;s.r2b=s.r2>.5;
+            return s;
+        }
+
+        /* ---------- contexto atual (qual tela está ativa) ---------- */
+        function modalOpen(){
+            let best=null,bz=-1;
+            document.querySelectorAll('.modal').forEach(m=>{
+                const cs=getComputedStyle(m);if(cs.display==='none')return;
+                const z=+cs.zIndex||0;if(z>=bz){bz=z;best=m}
+            });
+            return best;
+        }
+        const hudOn=()=>{const h=$('hud');return !!h&&getComputedStyle(h).display!=='none'};
+        function getCtx(){
+            if($('introScreen'))return null;
+            const m=modalOpen();if(m)return m;
+            const e=$('end');if(e&&getComputedStyle(e).display!=='none')return e;
+            if(PD&&PD.active)return 'podium';
+            const mn=$('menu');if(mn&&getComputedStyle(mn).display!=='none'&&state==='menu')return mn;
+            return null;
+        }
+        const inRaceNow=()=>hudOn()&&!GP.ctx&&!GP.paused&&state!=='menu';
+
+        /* ---------- candidatos de foco ---------- */
+        function cands(ctx){
+            const set=new Set();
+            ctx.querySelectorAll(SEL).forEach(el=>{if(!el.disabled&&el.getAttribute('aria-disabled')!=='true')set.add(el)});
+            const extra=[];
+            ctx.querySelectorAll('div,li,label,img,span,p').forEach(el=>{
+                if(set.has(el)||el.closest('button,a[href],[role="button"],input,select,textarea'))return;
+                if(getComputedStyle(el).cursor==='pointer')extra.push(el);
+            });
+            const ex2=extra.filter(el=>!extra.some(o=>o!==el&&o.contains(el)));
+            return [...set,...ex2].filter(isVisible);
+        }
+        function readingOrder(list){return list.slice().sort((a,b)=>{const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();return (Math.round(ra.top/24)-Math.round(rb.top/24))||(ra.left-rb.left)})}
+        function nearest(list,rect){
+            const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;let b=null,bd=1e18;
+            for(const el of list){const r=el.getBoundingClientRect();const d=(r.left+r.width/2-cx)**2+(r.top+r.height/2-cy)**2;if(d<bd){bd=d;b=el}}
+            return b;
+        }
+        function defaultFocus(ctx,list){
+            list=list||cands(ctx);if(!list.length)return null;
+            const sel=list.find(el=>el.classList&&el.classList.contains('sel'));if(sel)return sel;
+            for(const id of ['go','gpResume','kstart','startRoomRace','cupWithBots','iy','again','pok']){const el=$(id);if(el&&list.includes(el))return el}
+            return readingOrder(list)[0];
+        }
+        function setFocus(el){
+            if(GP.focus&&GP.focus!==el)GP.focus.classList.remove(GPN);
+            GP.focus=el||null;
+            if(el){el.classList.add(GPN);try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}GP.lastRect=el.getBoundingClientRect()}
+        }
+        function clearFocus(){if(GP.focus)GP.focus.classList.remove(GPN);GP.focus=null;GP.lastRect=null}
+
+        /* ---------- navegação ---------- */
+        function move(dir){
+            const ctx=GP.ctx;if(!ctx||ctx==='podium')return;
+            const list=cands(ctx);if(!list.length)return;
+            if(!GP.focus||!isVisible(GP.focus))setFocus((GP.lastRect&&nearest(list,GP.lastRect))||defaultFocus(ctx,list));
+            const f=GP.focus;if(!f)return;
+            // garagem: ◀ / ▶ do menu principal trocam de carro direto (como as setas do teclado)
+            if(ctx===$('menu')&&(dir==='left'||dir==='right')&&['pv','go','nx'].includes(f.id)){
+                const b=$(dir==='left'?'pv':'nx');if(b&&!b.disabled)b.click();
+                setFocus($('go')||f);return;
+            }
+            const fr=f.getBoundingClientRect(),fx=fr.left+fr.width/2,fy=fr.top+fr.height/2;
+            let best=null,bs=1e18,bestO=null,bsO=1e18;
+            for(const el of list){
+                if(el===f)continue;
+                const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=cx-fx,dy=cy-fy;
+                let main,off,ov;
+                const ovY=r.top<fr.bottom&&r.bottom>fr.top,ovX=r.left<fr.right&&r.right>fr.left;
+                if(dir==='right'){if(dx<=2)continue;main=dx;off=Math.abs(dy);ov=ovY}
+                else if(dir==='left'){if(dx>=-2)continue;main=-dx;off=Math.abs(dy);ov=ovY}
+                else if(dir==='down'){if(dy<=2)continue;main=dy;off=Math.abs(dx);ov=ovX}
+                else{if(dy>=-2)continue;main=-dy;off=Math.abs(dx);ov=ovX}
+                if(!ov&&off>main*2)continue;            // fora do "cone" da direção pedida
+                const sc=main+off*(ov?.35:2.2);
+                if(ov){if(sc<bsO){bsO=sc;bestO=el}}else if(sc<bs){bs=sc;best=el}
+            }
+            // vizinho alinhado na direção pedida tem prioridade sobre um na diagonal
+            if(bestO||best)setFocus(bestO||best);
+        }
+        function activate(){
+            const f=GP.focus;if(!f||!f.isConnected)return;
+            if(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)){f.focus();return}
+            f.click();setTimeout(resumeAudio,80);
+        }
+        function back(){
+            const ctx=GP.ctx;if(!ctx)return;
+            if(ctx==='podium'){key('Escape');return}
+            if(ctx.classList&&ctx.classList.contains('modal')){
+                for(const id of BACK_IDS){const b=$(id);if(b&&ctx.contains(b)&&isVisible(b)&&!b.disabled){b.click();return}}
+                const alt=[...ctx.querySelectorAll('button')].find(b=>isVisible(b)&&!b.disabled&&/^\s*(fechar|voltar|cancelar|sair|recusar|não)/i.test(b.textContent));
+                if(alt){alt.click();return}
+                key('Escape');
+            }
+        }
+        function shoulder(pairs,sign){
+            const ctx=GP.ctx;if(!ctx||ctx==='podium')return;
+            for(const [a,b] of pairs){const el=$(sign<0?a:b);if(el&&ctx.contains(el)&&isVisible(el)&&!el.disabled){el.click();return}}
+        }
+        function navDir(now,dir){
+            if(!dir){GP.rep.dir=null;return null}
+            if(dir!==GP.rep.dir){GP.rep.dir=dir;GP.rep.t=now+380;return dir}
+            if(now>=GP.rep.t){GP.rep.t=now+140;return dir}
+            return null;
+        }
+
+        /* ---------- pausa (Options) ---------- */
+        function buildPause(){
+            if($('gpPause'))return;
+            const d=document.createElement('div');d.id='gpPause';d.className='modal';d.style.zIndex='45';
+            d.innerHTML='<div class="box"><h2>⏸ Pausa</h2><div class="row"><button id="gpResume">▶ Continuar</button></div><div class="row"><button id="gpLeave" class="sm" style="background:#ff8a8a">🏠 Voltar ao menu</button></div><div id="gpPauseNote" style="font-size:13px;opacity:.85;margin-top:8px"></div></div>';
+            document.body.appendChild(d);
+            $('gpResume').onclick=()=>setPause(false);
+            $('gpLeave').onclick=()=>{setPause(false);try{backToMenu()}catch(e){}};
+        }
+        function setPause(on){
+            if(on===GP.paused)return;
+            if(on){
+                buildPause();
+                const online=racers.some(r=>r&&r.net);
+                GP.paused=true;GP.frozen=!online;
+                if(GP.frozen){clock.getDelta=()=>0;try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
+                $('gpLeave').style.display=(online||cupActive)?'none':'';
+                $('gpPauseNote').textContent=online?'Online: a corrida continua rolando enquanto este menu está aberto.':'';
+                $('gpPause').style.display='flex';
+            }else{
+                GP.paused=false;
+                if($('gpPause'))$('gpPause').style.display='none';
+                if(GP.frozen){delete clock.getDelta;try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
+                GP.frozen=false;
+            }
+        }
+
+        /* ---------- dica na tela ---------- */
+        function updateHint(){
+            let h=$('gpHint');
+            if(!h){h=document.createElement('div');h.id='gpHint';document.body.appendChild(h)}
+            const show=!!GP.pad&&!!GP.ctx&&GP.ctx!=='podium'&&!GP.paused;
+            h.style.display=show?'block':'none';
+            if(show)h.textContent='🎮 ✕ Confirmar · ◯ Voltar · D-pad/analógico Navegar · L1/R1 Trocar carro';
+        }
+
+        /* ---------- direção: alimenta `keys` (respeita contagem regressiva/trava) ---------- */
+        function setKey(code,on){if(!!GP.keyOn[code]===on)return;GP.keyOn[code]=on;keys[code]=on?1:0}
+        function releaseAll(){for(const c in GP.keyOn)setKey(c,false);GP.thr=0;GP.str=0}
+        const _drive=drive;
+        drive=function(r,thr,str,dt){
+            if(GP.pad&&r===player){
+                if(GP.thr>0&&thr>0)thr=GP.thr;else if(GP.thr<0&&thr<0)thr=GP.thr;
+                if(GP.str!==0&&str!==0&&(GP.str>0)===(str>0))str=GP.str;
+            }
+            return _drive(r,thr,str,dt);
+        };
+
+        /* ---------- laço principal do controle ---------- */
+        function tick(now){
+            const p=pickPad();GP.pad=p;
+            if(!p){
+                if(GP.hasPad){GP.hasPad=false;releaseAll();clearFocus();GP.ctx=null;if(GP.paused&&false)setPause(false)}
+                updateHint();return;
+            }
+            GP.hasPad=true;
+            const s=readPad(p);
+            const names=['cross','circle','square','tri','l1','r1','options','l2b','r2b'];
+            const pressed={};names.forEach(n=>{pressed[n]=s[n]&&!GP.prev[n]});
+            const anyPress=names.some(n=>pressed[n]);
+            if(anyPress)resumeAudio();
+
+            // contexto e foco
+            const ctx=getCtx();
+            if(ctx!==GP.ctx){
+                if(GP.ctx&&GP.focus)GP.mem.set(GP.ctx,GP.focus);
+                clearFocus();GP.ctx=ctx;
+                if(ctx&&ctx!=='podium'){
+                    const list=cands(ctx),m=GP.mem.get(ctx);
+                    setFocus((m&&m.isConnected&&list.includes(m))?m:defaultFocus(ctx,list));
+                }
+            }else if(ctx&&ctx!=='podium'&&GP.focus){
+                if(!isVisible(GP.focus)){const list=cands(ctx);setFocus((GP.lastRect&&nearest(list,GP.lastRect))||defaultFocus(ctx,list))}
+                else GP.lastRect=GP.focus.getBoundingClientRect();
+            }
+            if(GP.paused&&!hudOn())setPause(false);
+
+            const racing=inRaceNow();
+
+            // ---- pausa ----
+            if(pressed.options){
+                if(GP.paused)setPause(false);
+                else if(racing&&(state==='count'||state==='race'))setPause(true);
+            }
+
+            // ---- direção ----
+            if(racing){
+                const sx=dz(s.lx);
+                let steer=-Math.sign(sx)*Math.pow(Math.abs(sx),1.25);
+                if(!steer)steer=(s.left?1:0)-(s.right?1:0);
+                GP.str=steer;
+                GP.thr=s.r2>.04?s.r2:(s.l2>.04?-s.l2:0);
+                setKey('ArrowUp',GP.thr>0);setKey('ArrowDown',GP.thr<0);
+                setKey('ArrowLeft',GP.str>0);setKey('ArrowRight',GP.str<0);
+                setKey('KeyT',s.square||s.r1);
+                if(pressed.circle){key('KeyR');key('KeyP')}   // combate: atirar · vôlei: sacar (os atalhos de teclado já existentes)
+                if(pressed.tri)key('KeyC');                    // futebol: câmera da bola
+            }else{
+                releaseAll();
+            }
+
+            // ---- menus ----
+            if(ctx){
+                const ae=document.activeElement,typing=!!ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName);
+                if(ctx==='podium'){
+                    if(pressed.cross||pressed.circle)key('Enter');
+                }else{
+                    let dir=null;
+                    if(s.up)dir='up';else if(s.down)dir='down';else if(s.left)dir='left';else if(s.right)dir='right';
+                    else if(Math.abs(s.lx)>.6||Math.abs(s.ly)>.6)dir=Math.abs(s.lx)>Math.abs(s.ly)?(s.lx>0?'right':'left'):(s.ly>0?'down':'up');
+                    const d=navDir(now,dir);
+                    if(typing){
+                        if(pressed.circle||d==='up'||d==='down')ae.blur();
+                        if(d==='up'||d==='down')move(d);
+                    }else{
+                        if(d)move(d);
+                        if(pressed.cross)activate();
+                        if(pressed.circle)back();
+                        if(pressed.l1)shoulder(CAR_PAIRS,-1);
+                        if(pressed.r1)shoulder(CAR_PAIRS,1);
+                        if(pressed.l2b)shoulder(TRK_PAIRS,-1);
+                        if(pressed.r2b)shoulder(TRK_PAIRS,1);
+                    }
+                }
+            }
+            names.forEach(n=>GP.prev[n]=!!s[n]);
+            updateHint();
+        }
+        function frame(now){
+            requestAnimationFrame(frame);
+            try{tick(now)}catch(e){}
+        }
+
+        addEventListener('gamepadconnected',e=>{try{toast('🎮 '+padName(e.gamepad)+' conectado!')}catch(err){}});
+        addEventListener('gamepaddisconnected',e=>{
+            try{
+                releaseAll();clearFocus();
+                toast('🎮 Controle desconectado — teclado e mouse continuam funcionando');
+            }catch(err){}
+        });
+        requestAnimationFrame(frame);
+    }catch(err){console.warn('Suporte a controle indisponível:',err)}
+    })();
+
 </script>
 
 <script>
