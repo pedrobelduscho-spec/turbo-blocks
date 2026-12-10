@@ -802,6 +802,30 @@
     const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     CARS.sort((a,b)=>(a.admOnly?1:0)-(b.admOnly?1:0)||CLASS_DEF.indexOf(carClass(a))-CLASS_DEF.indexOf(carClass(b))||(a.n==='King'?1:0)-(b.n==='King'?1:0));
     const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock&&!c.scWinsUnlock);
+    // Bots das corridas: usam carros do mesmo nível do jogador (só o carro de ADM fica de fora)
+    const BPOOL=CARS.filter(c=>!c.admOnly);
+    const BOT_RULES=[
+        [[0,1]],                              // Comum   -> Comum
+        [[0,1],[1,3],[2,1]],                  // Raro    -> Raro (mais comum), Comum ou Épico
+        [[1,1],[2,3],[3,1]],                  // Épico   -> Épico (mais comum), Raro ou Lendário
+        [[3,4],[2,2,'forte'],[4,1]],          // Lendário-> Lendário, Épico forte ou algum Insano
+        [[4,3],[3,2]]                         // Insano  -> Insano ou Lendário
+    ];
+    function botCi(cars){
+        const list=(cars&&cars.length)?cars:[CARS[sel]||CARS[0]];
+        let p=0;list.forEach(c=>{const k=CLASS_DEF.indexOf(carClass(c||CARS[0]));if(k>p)p=k});
+        const rules=BOT_RULES[p]||BOT_RULES[0];
+        let tot=0;rules.forEach(r=>{tot+=r[1]});
+        let x=Math.random()*tot,rule=rules[0];
+        for(const r of rules){x-=r[1];if(x<=0){rule=r;break}}
+        let cand=BPOOL.map((c,i)=>({c,i})).filter(o=>CLASS_DEF.indexOf(carClass(o.c))===rule[0]);
+        if(rule[2]==='forte'&&cand.length){
+            const vs=cand.map(o=>o.c.v).sort((a,b)=>a-b),med=vs[Math.floor(vs.length/2)];
+            const st=cand.filter(o=>o.c.v>=med);if(st.length)cand=st;
+        }
+        if(!cand.length)cand=BPOOL.map((c,i)=>({c,i}));
+        return cand[Math.floor(Math.random()*cand.length)].i;
+    }
     const SHOP_CARS=CARS.filter(c=>c.shopUnlock);
     const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
 
@@ -3811,7 +3835,7 @@
         }else{
             player=spawn(CARS[sel],CARS[sel].c,cfg.me,true,prof?prof.name:'Você',false);
             opp.forEach(o=>{const d=CARS[o.ci]||CARS[0],r=spawn(d,d.c,o.slot,false,nm(o.name),false);r.net=1;r.key='p:'+o.id;r.tx=r.x;r.tz=r.z;r.ta=r.a;label(r)});
-            cfg.bots.forEach((b,i)=>{const r=spawn(POOL[b.ci]||POOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`,false);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
+            cfg.bots.forEach((b,i)=>{const r=spawn(BPOOL[b.ci]||BPOOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`,false);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
             activeLaps=isElim?Math.max(1,racers.length):(isChallenge?CHALLENGE_LAPS:DEFAULT_LAPS);
         }
 
@@ -3844,12 +3868,12 @@
         if(soccerMode||volleyMode||flagMode){scStartSolo();return}
         if(gemHuntMode){
             const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.84+Math.random()*.12,off:(Math.random()-.5)*11}))});
+            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCi(),col:k,slot:sl[k+1],skill:.84+Math.random()*.12,off:(Math.random()-.5)*11}))});
             return;
         }
         if(eliminationMode){
             const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))});
+            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCi(),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))});
             return;
         }
         if(challenge2LapMode){
@@ -3857,7 +3881,7 @@
             return;
         }
         const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-        startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))})};
+        startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCi(),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))})};
 
     /* ---------- Física ---------- */
     function drive(r,thr,str,dt){
@@ -4521,7 +4545,7 @@
         const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
         const nb=botsOn?Math.max(0,6-totalPlayers):0;
         const bots=Array.from({length:nb},(_,k)=>({
-            ci:Math.floor(Math.random()*POOL.length),
+            ci:botCi([CARS[sel],...guests.map(m=>CARS[+m.car||0])]),
             col:k,
             slot:sl[totalPlayers+k],
             skill:.86+Math.random()*.11,
@@ -4653,7 +4677,7 @@
             const tName=(TRACKS[pend.track]||TRACKS[0]).name;
             $('invt').textContent=`${pend.name} desafiou você em ${tName}! ${pend.bots?'Com bots.':'Só vocês dois.'}`;$('invite').style.display='flex'}
         else if(m.t==='acc'&&out&&out.id===id){const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=out.bots?4:0,
-            bots=Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+2],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}));
+            bots=Array.from({length:nb},(_,k)=>({ci:botCi([CARS[sel],CARS[+m.car||0]]),col:k,slot:sl[k+2],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}));
             send(id,{t:'go',hs:sl[0],gs:sl[1],bots,track:out.track||0});sel=out.car;const o={id,name:m.name,ci:+m.car||0,slot:sl[1]},tr=out.track||0;out=null;hostId=null;startRace({me:sl[0],track:tr,bots,opp:[o]})}
         else if((m.t==='dec'||m.t==='busy')&&out&&out.id===id){out=null;toast(m.t==='dec'?'Seu amigo recusou o desafio':'Seu amigo está ocupado')}
         else if(m.t==='go'&&acc&&acc.id===id){const a=acc;acc=null;hostId=id;sel=a.car;try{startRace({me:+m.gs,track:+m.track||0,bots:Array.isArray(m.bots)?m.bots:[],netBots:true,opp:[{id,name:a.name,ci:a.hostCar,slot:+m.hs}]})}catch(err){console.error(err);toast('Erro ao entrar na corrida: '+(err&&err.message||err))}}
