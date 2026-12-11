@@ -577,6 +577,7 @@
         {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
         {n:'"monster truck"',c:0xff5500,v:54,acc:29,h:1.85,unlock:10,nit:.95,b:{w:2.45,h:.95,l:4.65,cw:1.85,ch:.85,cl:1.8,cz:-.35,stripe:1,neon:0xff8800,monsterTruck:true}},
         {n:'Titã Truck 900',c:0x5b21b6,v:99,acc:50,h:2.65,unlock:200,nit:1.6,b:{w:2.3,h:.66,l:5.2,cw:1.95,ch:.8,cl:1.9,cz:.35,neon:0xff7a00,hyper:1,raceTruck:1}},
+        {n:'Bicudão Turbo',c:0xf2681a,v:113,acc:54,h:2.6,unlock:420,nit:2.2,b:{w:2.5,h:.6,l:6.2,cw:2.0,ch:1.7,cl:1.6,cz:0,bicudo:1}},
         {n:'Trovão Race Truck',c:0x14161b,v:112,acc:55,h:2.7,unlock:300,nit:1.9,b:{w:2.3,h:.7,l:5.8,cw:1.95,ch:.65,cl:2.1,cz:1.55,neon:0x2de2c8,cabTruck:1}},
         {n:'Mustang',c:0x6b7079,v:96,acc:52,h:2.75,nit:1.5,unlock:75,b:{w:2.15,h:.58,l:4.75,cw:1.62,ch:.5,cl:2.0,cz:-.5,mustang:1}},
         {n:'Rosa Encanto',c:0xff2e93,v:70,acc:36,h:2.3,unlock:15,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xff77c2}},
@@ -673,6 +674,16 @@
             nit:2.75,
             shopUnlock:true,
             b:{w:2.2,h:.5,l:5.8,cw:1.2,ch:.4,cl:1.6,cz:.2,neon:0xff7a00,machZero:true}
+        },
+        {
+            n:'Platina Imperial',
+            c:0xe9ebf1,
+            v:141,
+            acc:79,
+            h:3.55,
+            nit:2.78,
+            platUnlock:true,
+            b:{w:2.3,h:.46,l:5.0,cw:1.5,ch:.42,cl:1.9,cz:-.15,neon:0xffc83d,platina:true}
         },
         {n:'King',tier:'Insano · $ 16.000',price:16000,shopUnlock:true,c:0x179a58,v:142,acc:80,h:3.6,nit:2.8,b:{w:2.1,h:.5,l:4.4,cw:1.6,ch:.5,cl:1.9,cz:-.1,evoGT:1}},
         {
@@ -801,9 +812,9 @@
     let cupOn=false,cupActive=false,cupData=null,cupReported=false,cupAwarded=false,cupSolo=false,cupPreviousBots=true,cupPickPos=0,cupSavedTrack=null;
     const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     CARS.sort((a,b)=>(a.admOnly?1:0)-(b.admOnly?1:0)||CLASS_DEF.indexOf(carClass(a))-CLASS_DEF.indexOf(carClass(b))||(a.n==='King'?1:0)-(b.n==='King'?1:0));
-    const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock&&!c.scWinsUnlock);
+    const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock&&!c.scWinsUnlock&&!c.platUnlock);
     // Bots das corridas: usam carros do mesmo nível do jogador (só o carro de ADM fica de fora)
-    const BPOOL=CARS.filter(c=>!c.admOnly);
+    const BPOOL=CARS.filter(c=>!c.admOnly&&!c.platUnlock);
     const BOT_RULES=[
         [[0,1]],                              // Comum   -> Comum
         [[0,1],[1,3],[2,1]],                  // Raro    -> Raro (mais comum), Comum ou Épico
@@ -2243,6 +2254,118 @@
             return g;
         }
 
+        if(b.platina){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const plat=new THREE.MeshPhysicalMaterial({color:0xe9ebf1,metalness:.95,roughness:.16,clearcoat:1,clearcoatRoughness:.05,envMap:ENV,envMapIntensity:1.7});
+            const gold=new THREE.MeshStandardMaterial({color:0xffc83d,metalness:1,roughness:.2,emissive:0x5a3600,emissiveIntensity:.4});
+            const goldGlow=new THREE.MeshBasicMaterial({color:0xffd86b});
+            const canopy=new THREE.MeshPhysicalMaterial({color:0x0e1622,roughness:.03,metalness:.9,clearcoat:1,envMap:ENV,envMapIntensity:1.8,emissive:0x1b2a40,emissiveIntensity:.4});
+            // assoalho, carroceria em cunha e cabine
+            bx(2.0,.14,4.9,0,.42,0,cf);
+            add(slab(2.3,.46,5.0,.8,.45,.22),plat,0,.72,0);
+            add(slab(1.5,.42,1.9,.55,.6,.2),canopy,0,1.16,-.15);
+            bx(1.1,.07,.9,0,1.39,-.3,plat);
+            // detalhes dourados: faixas laterais, capô e splitter
+            [-1,1].forEach(s=>{
+                bx(.05,.07,3.9,s*1.16,.55,.1,gold);bx(.05,.04,3.0,s*1.16,.7,-.1,goldGlow);
+                bx(.5,.09,.08,s*.7,.84,2.2,head);bx(.6,.14,.04,s*.7,.84,2.17,gold);
+            });
+            [-.28,.28].forEach(x=>bx(.1,.014,1.5,x,.96,1.35,gold));
+            bx(2.4,.07,.6,0,.5,2.45,gold);
+            // traseira: asa com placas douradas, lanternas, difusor e escapamentos
+            const wy=1.55,wz=-2.25;
+            bx(2.3,.07,.8,0,wy,wz,plat);bx(2.3,.04,.12,0,wy+.05,wz-.38,gold);
+            [-1,1].forEach(s=>{
+                bx(.07,.5,.9,s*1.15,wy-.06,wz,gold);bx(.1,.8,.12,s*.7,1.15,wz,dark);
+                bx(.4,.18,.07,s*.85,.88,-2.52,tail);
+                add(new THREE.CylinderGeometry(.11,.13,.35,14).rotateX(Math.PI/2),chrome,s*.4,.55,-2.6);
+                flame(g,s*.4,.55,-2.75);
+            });
+            bx(1.6,.1,.5,0,.5,-2.55,dark);
+            // taça de troféu dourada no deck traseiro
+            const cx=0,cz=-1.6,by=.96;
+            add(new THREE.CylinderGeometry(.24,.28,.12,22),gold,cx,by+.06,cz);
+            add(new THREE.CylinderGeometry(.06,.06,.3,12),gold,cx,by+.27,cz);
+            add(new THREE.CylinderGeometry(.3,.13,.42,24),gold,cx,by+.63,cz);
+            [-1,1].forEach(s=>{const h=new THREE.Mesh(new THREE.TorusGeometry(.16,.03,8,18),gold);h.position.set(cx+s*.35,by+.66,cz);g.add(h)});
+            add(new THREE.SphereGeometry(.07,12,10),goldGlow,cx,by+.9,cz,false);
+            // neon dourado no chão
+            const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.7,b.l+.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc83d,transparent:true,opacity:.5,depthWrite:false}));
+            u.position.y=.13;g.add(u);
+            // rodas douradas
+            [[-1,1.6],[1,1.6],[-1,-1.5],[1,-1.5]].forEach(([sx,z])=>{
+                const w=new THREE.Group();w.position.set(sx*1.1,.52,z);
+                const tire=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.5,28).rotateZ(Math.PI/2),M(0x0c0c0f,.95,0));tire.castShadow=true;tire.userData.r=.52;
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.52,24).rotateZ(Math.PI/2),gold));
+                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.53,20).rotateZ(Math.PI/2),plat));
+                for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.54,.07,.66),gold);sp.rotation.x=k*Math.PI/5;tire.add(sp)}
+                w.add(tire);g.add(w);g.userData.spin.push(tire);if(z>0)g.userData.front.push(w);
+            });
+            return g;
+        }
+
+        if(b.bicudo){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const blk=M(0x0d0e12,.35,.5),wht=M(0xf5f5f5,.3,.2),tyre=M(0x101012,.92,0),orange=M(0xf2681a,.35,.35);
+            const amb=new THREE.MeshStandardMaterial({color:0xffb000,emissive:0xff8a00,emissiveIntensity:1.3});
+            const rimM=new THREE.MeshStandardMaterial({color:0xe3e9f0,metalness:1,roughness:.15,envMap:ENV,envMapIntensity:1.4});
+            // rodas cromadas com miolo laranja
+            const wh=(x,z,r,fr)=>{
+                const w=new THREE.Group();w.position.set(x,r,z);
+                const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.5,30).rotateZ(Math.PI/2),tyre);t.castShadow=true;t.userData.r=r;
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r*.72,.53,26).rotateZ(Math.PI/2),rimM));
+                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.3,r*.3,.56,14).rotateZ(Math.PI/2),orange));
+                for(let k=0;k<8;k++){const a=k/8*Math.PI*2,lg=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.58,6).rotateZ(Math.PI/2),dark);lg.position.set(0,Math.cos(a)*r*.5,Math.sin(a)*r*.5);t.add(lg)}
+                w.add(t);g.add(w);g.userData.spin.push(t);if(fr)g.userData.front.push(w);
+            };
+            [-1,1].forEach(s=>{
+                wh(s*1.1,1.75,.58,1);wh(s*1.1,-1.7,.58,0);wh(s*1.1,-2.75,.58,0);
+                // paralamas dianteiros arredondados + saias
+                bx(.78,.16,1.5,s*1.07,1.38,1.75,body);bx(.1,.38,1.4,s*1.45,1.14,1.75,body);
+                bx(.3,.03,.25,s*1.0,1.47,2.2,dark);
+                // faróis redondos nos paralamas (anel cromado + lente) e faróis de milha
+                add(new THREE.CylinderGeometry(.21,.21,.1,20).rotateX(Math.PI/2),chrome,s*.9,1.3,2.5);
+                add(new THREE.CylinderGeometry(.15,.15,.12,20).rotateX(Math.PI/2),head,s*.9,1.3,2.53);
+                add(new THREE.CylinderGeometry(.1,.1,.08,14).rotateX(Math.PI/2),head,s*.62,.98,2.84);
+                // poste cromado com pisca no paralama
+                add(new THREE.CylinderGeometry(.035,.035,1.2,8),chrome,s*1.2,2.0,2.3);
+                add(new THREE.SphereGeometry(.07,10,8),amb,s*1.2,2.62,2.3,false);
+                // paralamas traseiros + saias + barro
+                bx(.78,.16,2.5,s*1.1,1.45,-2.22,body);bx(.1,.46,2.4,s*1.45,1.25,-2.22,body);bx(.05,.55,.6,s*1.25,.62,-3.45,blk);
+                // cabine: janelas laterais, retrovisores grandes
+                bx(.05,.78,1.0,s*1.03,2.35,0,glass);
+                bx(.35,.05,.05,s*1.22,2.45,.78,chrome);bx(.1,.75,.28,s*1.42,2.35,.78,blk);
+                // tanques cromados e escapamentos altos
+                add(new THREE.CylinderGeometry(.36,.36,1.1,18).rotateX(Math.PI/2),chrome,s*1.0,1.0,-.45);
+                add(new THREE.CylinderGeometry(.1,.1,2.3,12),chrome,s*.78,2.25,-.95);
+                add(new THREE.CylinderGeometry(.14,.1,.1,12),dark,s*.78,3.4,-.95);
+                flame(g,s*.78,3.3,-1.1);
+                // lanternas
+                bx(.35,.2,.06,s*.7,1.0,-3.42,tail);
+            });
+            // chassi + quinta roda
+            bx(1.8,.35,5.9,0,.9,-.45,dark);bx(1.8,.2,.15,0,.85,-3.42,dark);
+            add(new THREE.CylinderGeometry(.75,.75,.14,22),chrome,0,1.17,-2.2);
+            // capô (bico) + grades verticais cromadas
+            bx(1.85,.85,1.75,0,1.5,1.58,body);bx(1.6,.1,1.7,0,1.95,1.58,body);
+            [-1,1].forEach(s=>{
+                bx(.55,.95,.06,s*.45,1.52,2.48,chrome);
+                for(let k=0;k<6;k++)bx(.03,.9,.07,s*.45-.22+k*.088,1.52,2.5,dark);
+            });
+            bx(.4,.08,.05,0,1.9,2.5,tail);
+            // para-choque preto + cromado + placa
+            bx(2.35,.22,.35,0,.95,2.62,blk);bx(2.35,.1,.3,0,.74,2.62,chrome);
+            for(let k=0;k<3;k++)bx(1.9,.05,.05,0,.6+k*.07,2.56,chrome);
+            bx(.55,.2,.04,0,.82,2.8,wht);
+            // cabine alta, para-brisa, teto, quebra-sol e luzes âmbar
+            bx(2.05,1.75,1.5,0,2.0,-.05,body);
+            bx(1.75,.85,.05,0,2.4,.72,glass);
+            bx(1.95,.1,1.55,0,2.92,-.05,body);bx(.9,.05,.6,0,2.98,-.1,glass);
+            const vz=bx(2.0,.07,.6,0,3.0,.95,body);vz.rotation.x=.14;
+            [-.6,0,.6].forEach(x=>bx(.16,.1,.1,x,3.1,1.0,amb));
+            return g;
+        }
+
         if(b.tractor){g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
             const rim=M(0xe0b000,.5,.3),lug=M(0x0c0c0e,1,0);
             const wh=(x,z,r,wd,fr)=>{const w=new THREE.Group();w.position.set(x,r,z);
@@ -3062,6 +3185,7 @@
         if(d.kingUnlock)return !!kingUnlocked;
         if(d.shopUnlock)return ownedShopIds.includes(d.id);
         if(d.iceWinsUnlock)return iceWins>=(d.iceWinsUnlock||SNOW_UNLOCK_WINS);
+        if(d.platUnlock)return platDone();
         if(d.scWinsUnlock)return scWins>=d.scWinsUnlock;
         return (d.unlock||0)<=wins;
     }
@@ -3543,6 +3667,10 @@
                 ?(allowed
                     ?`<span style="color:#9dffb0">❄ Liberado! Vitórias no gelo: ${iceWins}/${needIce}</span>`
                     :`<span style="color:#5efaff">❄ Ganhe ${needIce} corridas na Corrida Gelada para liberar (${Math.min(iceWins,needIce)}/${needIce})</span>`)
+                :d.platUnlock
+                    ?(allowed
+                        ?`<span style="color:#ffd93d">🏆 Carro troféu da PLATINA · conquistado!</span>`
+                        :`<span style="color:#ffd93d">🏆 Conquiste TODAS as conquistas (Platina) para liberar</span>`)
                 :d.scWinsUnlock
                     ?(allowed
                         ?`<span style="color:#9dffb0">⚽ Liberado! Vitórias no Futebol 3v3: ${scWins}/${d.scWinsUnlock}</span>`
@@ -3691,7 +3819,7 @@
         const mesh=makeCar(def,color);scene.add(mesh);
         const row=Math.floor(slot/2),side=slot%2?1:-1,i=(N-10-row*5+N)%N,p=P[i],n=Nm[i],t=P[(i+1)%N].clone().sub(p).normalize();
         const baseSkill=isKing?(def.kingSkill??.87):(.86+Math.random()*.11);
-        const mass=def.b?.monsterTruck?2.1:(def.b?.cabTruck?2.0:(def.b?.raceTruck?1.9:(def.b?.tractor?1.8:1.15)));
+        const mass=def.b?.monsterTruck?2.1:(def.b?.cabTruck?2.0:((def.b?.raceTruck||def.b?.bicudo)?1.9:(def.b?.tractor?1.8:1.15)));
         const rad=Math.max(1.35,(def.b?.w||2)*.64);
         const r={mesh,def,name:customName||(isPlayer?(prof?prof.name:'Você'):'Bot'),
             x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,elim:false,elimLap:0,elimOrder:0,gems:0,
@@ -6112,6 +6240,18 @@
 
     // ================== CONQUISTAS + RECORDE POR PISTA ==================
     var ACH={pid:null,d:null,q:[],busy:false,tt:1,defs:null};
+    var PLATC;
+    function platDone(){
+        try{
+            const now=performance.now();
+            PLATC=PLATC||{t:-1e9,v:false};
+            if(now-PLATC.t<800)return PLATC.v;
+            let pid=null;try{pid=prof&&prof.id}catch(e){}
+            const ks=pid?['tbr_ach_'+pid]:Object.keys(localStorage).filter(k=>k.startsWith('tbr_ach_'));
+            PLATC.v=ks.some(k=>{const d=JSON.parse(localStorage.getItem(k)||'null');return !!(d&&d.u&&d.u.plat)});
+            PLATC.t=now;return PLATC.v;
+        }catch(e){return false}
+    }
     function achLoad(){
         const pid=(typeof prof!=='undefined'&&prof&&prof.id)?prof.id:'guest';
         if(ACH.pid===pid&&ACH.d)return ACH.d;
@@ -6121,7 +6261,7 @@
         ACH.d.u=ACH.d.u||{};ACH.d.s=ACH.d.s||{};ACH.d.tw=ACH.d.tw||[];ACH.d.rec=ACH.d.rec||{};
         return ACH.d;
     }
-    function achSave(){try{localStorage.setItem('tbr_ach_'+ACH.pid,JSON.stringify(ACH.d))}catch(e){}}
+    function achSave(){try{localStorage.setItem('tbr_ach_'+ACH.pid,JSON.stringify(ACH.d))}catch(e){}if(PLATC)PLATC.t=-1e9}
     function achDefs(){
         if(ACH.defs)return ACH.defs;
         const S=()=>achLoad().s,D=()=>achLoad();
@@ -6181,7 +6321,7 @@
             A('on1','🌐','Online!','Termine uma corrida ou partida em sala com amigos.',100,1,()=>S().online||0)
         ];
         const ids=L.map(a=>a.id);
-        L.push(A('plat','🏆','PLATINA','Conquiste todas as outras conquistas!',5000,L.length,()=>ids.filter(i=>D().u[i]).length));
+        L.push(A('plat','🏆','PLATINA','Conquiste todas as outras conquistas e ganhe o carro troféu Platina Imperial!',5000,L.length,()=>ids.filter(i=>D().u[i]).length));
         return ACH.defs=L;
     }
     function achCheck(silent){
@@ -6200,7 +6340,7 @@
         const it=ACH.q.shift();ACH.busy=true;
         let el=document.getElementById('achPop');
         if(!el){el=document.createElement('div');el.id='achPop';document.body.appendChild(el)}
-        el.innerHTML=`<div class="ap-ic">${it.ic}</div><div><small>${it.plat?'🏆 PLATINA CONQUISTADA!':'Conquista desbloqueada!'}</small><b>${it.n}</b>${it.r?`<em>+${fmtMoney(it.r)}</em>`:''}</div>`;
+        el.innerHTML=`<div class="ap-ic">${it.ic}</div><div><small>${it.plat?'🏆 PLATINA CONQUISTADA!':'Conquista desbloqueada!'}</small><b>${it.n}</b>${it.r?`<em>+${fmtMoney(it.r)}</em>`:''}${it.plat?'<em style="display:block">🚗 Carro troféu liberado: Platina Imperial!</em>':''}</div>`;
         requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
         setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{ACH.busy=false;achPump()},520)},it.plat?5200:3400);
     }
