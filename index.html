@@ -927,7 +927,7 @@
     const PLAYER_RANKS=[{n:'Comum',min:0},{n:'Raro',min:100},{n:'Épico',min:400},{n:'Lendário',min:5000},{n:'Insano',min:10000}];
     function rankOf(w){let i=0;PLAYER_RANKS.forEach((r,k)=>{if(w>=r.min)i=k});const cur=PLAYER_RANKS[i],nx=PLAYER_RANKS[i+1];return{i,cur,nx,pct:nx?Math.max(0,Math.min(1,(w-cur.min)/(nx.min-cur.min))):1}}
     const lastRank={};
-    const WIN_POINTS=7,CUP_WIN_POINTS=10,CUP_PTS=[10,7,5,3,2,1];
+    const WIN_POINTS=15,TEAM_WIN_POINTS=25,CUP_WIN_POINTS=10,CUP_PTS=[10,7,5,3,2,1];
     const MODE_LABEL={normal:'Corrida normal',elim:'Eliminação',gem:'Pique-Gema',soccer:'Futebol 3v3',volley:'Vôlei 3v3',combat:'Corrida Combate',flag:'Pique-Bandeira 3v3'};
     let cupOn=false,cupActive=false,cupData=null,cupReported=false,cupAwarded=false,cupSolo=false,cupPreviousBots=true,cupPickPos=0,cupSavedTrack=null;
     const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5612,7 +5612,7 @@ function passAvSvg(a){
         }
         const win=ranked&&pos===1&&!cupActive;
         if(win){
-            achEvent('win',{elim:!!eliminationMode,combat:!!combatMode,normal:!eliminationMode&&!combatMode});
+            achEvent('win',{elim:!!eliminationMode,combat:!!combatMode});
             const old=wins,oldIce=iceWins;wins+=WIN_POINTS;
             if(isSnowTrack)iceWins++;
             cash+=WIN_CASH_REWARD;
@@ -6170,11 +6170,11 @@ function passAvSvg(a){
         let ex=`<div style="font-size:34px;margin-top:6px">${SC_EMO[0]} ${a} × ${b} ${SC_EMO[1]}</div>`;
         if(win){
             achEvent('sc_win',{kind:SC.kind});
-            const old=wins;wins+=WIN_POINTS;cash+=WIN_CASH_REWARD;
+            const old=wins;wins+=TEAM_WIN_POINTS;cash+=WIN_CASH_REWARD;
             try{localStorage.setItem('tbr_wins',wins)}catch(e){}
             syncWalletStorage();renderProfileHeader();
             if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
-            ex+=`<div style="font-size:22px;margin-top:4px">+${WIN_POINTS} vitórias! Total: ${wins} · +${fmtMoney(WIN_CASH_REWARD)} (Saldo: ${fmtMoney(cash)})</div>`;
+            ex+=`<div style="font-size:22px;margin-top:4px">+${TEAM_WIN_POINTS} vitórias! Total: ${wins} · +${fmtMoney(WIN_CASH_REWARD)} (Saldo: ${fmtMoney(cash)})</div>`;
             CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
             if(SC.kind==='ball'){const oldSc=scWins;scWins++;try{localStorage.setItem('tbr_sc_wins',scWins)}catch(e){}
                 CARS.forEach(c=>{if(c.scWinsUnlock){
@@ -6988,13 +6988,6 @@ function passAvSvg(a){
             A('gem1','💎','Caçador de gemas','Vença uma partida de Pique-Gema.',100,1,()=>S().gem||0),
             A('elim1','☠️','Último sobrevivente','Vença uma corrida de Eliminação.',100,1,()=>S().elim||0),
             A('cw','🪖','Rei do combate','Vença uma Corrida Combate.',150,1,()=>S().cwin||0),
-            A('nw15','🏁','Rei das corridas','Vença 15 corridas normais.',400,15,()=>S().nwin||0),
-            A('elim15','💀','Sobrevivente lendário','Vença 15 corridas de Eliminação.',400,15,()=>S().elim||0),
-            A('gem15','💠','Mestre das gemas','Vença 15 partidas de Pique-Gema.',400,15,()=>S().gem||0),
-            A('cw15','🎖️','General do combate','Vença 15 Corridas Combate.',400,15,()=>S().cwin||0),
-            A('soc25','🏟️','Craque da seleção','Vença 25 partidas de Futebol 3v3.',600,25,()=>scWins),
-            A('vol25','🏆','Mestre do vôlei','Vença 25 partidas de Vôlei 3v3.',600,25,()=>S().vwin||0),
-            A('flag25','🏴‍☠️','Dono das bandeiras','Vença 25 partidas de Pique-Bandeira 3v3.',600,25,()=>S().fwin||0),
             A('box10','🎁','Sortudo','Pegue 10 caixas na Corrida Combate.',100,10,()=>S().box||0),
             A('mf1','🚀','Fogo!','Lance seu primeiro míssil.',25,1,()=>S().mfire||0),
             A('mh5','🎯','Mira boa','Acerte 5 mísseis.',150,5,()=>S().mhit||0),
@@ -7035,7 +7028,7 @@ function passAvSvg(a){
             if(type==='finish'){inc('races');if(d&&d.pos<=3&&!d.king)inc('pods');if(roomActive)S.online=1}
             else if(type==='win'){
                 const nm=TRACKS[trackIdx]&&TRACKS[trackIdx].name;if(nm&&!D.tw.includes(nm))D.tw.push(nm);
-                if(d&&d.elim)inc('elim');if(d&&d.combat)inc('cwin');if(d&&d.normal)inc('nwin');
+                if(d&&d.elim)inc('elim');if(d&&d.combat)inc('cwin');
             }
             else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
             else if(type==='sc_win'){if(d&&d.kind==='volley')inc('vwin');else if(d&&d.kind==='flag')inc('fwin');if(roomActive)S.online=1}
