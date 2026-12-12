@@ -380,7 +380,6 @@
         </div>
         <div class="row">
             <button id="bt" class="sm"></button>
-            <span style="font-size:13px;opacity:.9;align-self:center">🏆 Todos os modos dão 7 vitórias</span>
         </div>
         <div class="row"><button id="pv">◀</button><button id="go">Correr!</button><button id="nx">▶</button></div>
         <div class="row"><button id="md" class="sm" style="width:100%;font-size:19px;padding:12px 16px;border-radius:14px;box-shadow:0 4px 0 #0005"></button></div>
@@ -3686,7 +3685,7 @@
             ?`<div style="margin-top:4px;font-size:13px;color:#f5d0fe">Pique-Gema: <b>${GEM_TOTAL} gemas</b> na pista! Pegou, some. Quem pegar mais vence!</div>`
             :(eliminationMode
                 ?`<div style="margin-top:4px;font-size:13px;color:#5efaff">Eliminação: voltas = nº de jogadores · último de cada volta sai · sobrando 2 vira final!</div>`
-                :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>+7 vitórias</b> e <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`);
+                :`<div style="margin-top:4px;font-size:13px;color:#ffd93d">Desafio 2 Voltas: bata <b>${fmt(alvo2)}</b> e ganhe <b>${fmtMoney(CHALLENGE_2LAP_CASH)}</b>!</div>`);
         const extraInfo=d.kingUnlock
             ?(kingUnlocked
                 ?`<div style="margin-top:4px;font-size:13px;color:#9dffb0">Você já derrotou o Rei do Asfalto e pode correr com ele!</div>`
@@ -7213,7 +7212,7 @@ function passAvSvg(a){
                     :(kingMode
                         ?`VS REI<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · ${sorted.indexOf(player)+1}º</small>`
                         :(challenge2LapMode
-                            ?`2 VOLTAS<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps} · +7 vitórias</small>`
+                            ?`2 VOLTAS<small>volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps}</small>`
                             :`${sorted.indexOf(player)+1}º<small>de ${racers.length} · volta ${Math.min(activeLaps,Math.max(1,player.l+1))}/${activeLaps}</small>`)));
             updateTimeTrialHud();
             $('spd').innerHTML=`${Math.max(0,Math.round(player.s*3.2))}<small> km/h</small>`;
