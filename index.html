@@ -934,6 +934,16 @@
     const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     CARS.sort((a,b)=>(a.admOnly?1:0)-(b.admOnly?1:0)||CLASS_DEF.indexOf(carClass(a))-CLASS_DEF.indexOf(carClass(b))||(a.n==='King'?1:0)-(b.n==='King'?1:0));
     const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock&&!c.scWinsUnlock&&!c.passUnlock);
+    /* ---------- Bots das corridas: mesma classe do seu carro (ou 1 abaixo) e mais fortes ---------- */
+    const BOTPOOL=CARS.filter(c=>!c.admOnly&&!c.kingUnlock&&!c.huntUnlock&&!c.passUnlock&&!c.scWinsUnlock);
+    function botCarIdx(){
+        let p=0;try{p=Math.max(0,CLASS_DEF.indexOf(carClass(CARS[sel])))}catch(e){}
+        const lo=Math.max(0,p-1),c=[];
+        for(let k=0;k<BOTPOOL.length;k++){const q=CLASS_DEF.indexOf(carClass(BOTPOOL[k]));if(q===p||q===lo)c.push(k)}
+        if(!c.length)for(let k=0;k<BOTPOOL.length;k++)c.push(k);
+        return c[Math.floor(Math.random()*c.length)];
+    }
+    function botSkill(){return .90+Math.random()*.10}
     const SHOP_CARS=CARS.filter(c=>c.shopUnlock);
     const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
 
@@ -3948,7 +3958,7 @@
         }else{
             player=spawn(CARS[sel],CARS[sel].c,cfg.me,true,prof?prof.name:'Você',false);
             opp.forEach(o=>{const d=CARS[o.ci]||CARS[0],r=spawn(d,d.c,o.slot,false,nm(o.name),false);r.net=1;r.key='p:'+o.id;r.tx=r.x;r.tz=r.z;r.ta=r.a;label(r)});
-            cfg.bots.forEach((b,i)=>{const r=spawn(POOL[b.ci]||POOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`,false);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
+            cfg.bots.forEach((b,i)=>{const r=spawn(BOTPOOL[b.ci]||BOTPOOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`,false);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
             activeLaps=isElim?Math.max(1,racers.length):(isChallenge?CHALLENGE_LAPS:DEFAULT_LAPS);
         }
 
@@ -3981,12 +3991,12 @@
         if(soccerMode||volleyMode||flagMode){scStartSolo();return}
         if(gemHuntMode){
             const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.84+Math.random()*.12,off:(Math.random()-.5)*11}))});
+            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCarIdx(),col:k,slot:sl[k+1],skill:botSkill(),off:(Math.random()-.5)*11}))});
             return;
         }
         if(eliminationMode){
             const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))});
+            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCarIdx(),col:k,slot:sl[k+1],skill:botSkill(),off:(Math.random()-.5)*9}))});
             return;
         }
         if(challenge2LapMode){
@@ -3994,7 +4004,7 @@
             return;
         }
         const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-        startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))})};
+        startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCarIdx(),col:k,slot:sl[k+1],skill:botSkill(),off:(Math.random()-.5)*9}))})};
 
     /* ---------- Física ---------- */
     function drive(r,thr,str,dt){
@@ -5353,10 +5363,10 @@ function passAvSvg(a){
         const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
         const nb=botsOn?Math.max(0,6-totalPlayers):0;
         const bots=Array.from({length:nb},(_,k)=>({
-            ci:Math.floor(Math.random()*POOL.length),
+            ci:botCarIdx(),
             col:k,
             slot:sl[totalPlayers+k],
-            skill:.86+Math.random()*.11,
+            skill:botSkill(),
             off:(Math.random()-.5)*9
         }));
         const slotsMap={};slotsMap[prof.id]=sl[0];
@@ -5485,7 +5495,7 @@ function passAvSvg(a){
             const tName=(TRACKS[pend.track]||TRACKS[0]).name;
             $('invt').textContent=`${pend.name} desafiou você em ${tName}! ${pend.bots?'Com bots.':'Só vocês dois.'}`;$('invite').style.display='flex'}
         else if(m.t==='acc'&&out&&out.id===id){const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=out.bots?4:0,
-            bots=Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+2],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}));
+            bots=Array.from({length:nb},(_,k)=>({ci:botCarIdx(),col:k,slot:sl[k+2],skill:botSkill(),off:(Math.random()-.5)*9}));
             send(id,{t:'go',hs:sl[0],gs:sl[1],bots,track:out.track||0});sel=out.car;const o={id,name:m.name,ci:+m.car||0,slot:sl[1]},tr=out.track||0;out=null;hostId=null;startRace({me:sl[0],track:tr,bots,opp:[o]})}
         else if((m.t==='dec'||m.t==='busy')&&out&&out.id===id){out=null;toast(m.t==='dec'?'Seu amigo recusou o desafio':'Seu amigo está ocupado')}
         else if(m.t==='go'&&acc&&acc.id===id){const a=acc;acc=null;hostId=id;sel=a.car;try{startRace({me:+m.gs,track:+m.track||0,bots:Array.isArray(m.bots)?m.bots:[],netBots:true,opp:[{id,name:a.name,ci:a.hostCar,slot:+m.hs}]})}catch(err){console.error(err);toast('Erro ao entrar na corrida: '+(err&&err.message||err))}}
@@ -5603,7 +5613,7 @@ function passAvSvg(a){
         }
         const win=ranked&&pos===1&&!cupActive;
         if(win){
-            achEvent('win',{elim:!!eliminationMode,combat:!!combatMode});
+            achEvent('win',{elim:!!eliminationMode,combat:!!combatMode,normal:!eliminationMode&&!combatMode});
             const old=wins,oldIce=iceWins;wins+=WIN_POINTS;
             if(isSnowTrack)iceWins++;
             cash+=WIN_CASH_REWARD;
@@ -6979,6 +6989,13 @@ function passAvSvg(a){
             A('gem1','💎','Caçador de gemas','Vença uma partida de Pique-Gema.',100,1,()=>S().gem||0),
             A('elim1','☠️','Último sobrevivente','Vença uma corrida de Eliminação.',100,1,()=>S().elim||0),
             A('cw','🪖','Rei do combate','Vença uma Corrida Combate.',150,1,()=>S().cwin||0),
+            A('nw15','🏁','Rei das corridas','Vença 15 corridas normais.',400,15,()=>S().nwin||0),
+            A('elim15','💀','Sobrevivente lendário','Vença 15 corridas de Eliminação.',400,15,()=>S().elim||0),
+            A('gem15','💠','Mestre das gemas','Vença 15 partidas de Pique-Gema.',400,15,()=>S().gem||0),
+            A('cw15','🎖️','General do combate','Vença 15 Corridas Combate.',400,15,()=>S().cwin||0),
+            A('soc25','🏟️','Craque da seleção','Vença 25 partidas de Futebol 3v3.',600,25,()=>scWins),
+            A('vol25','🏆','Mestre do vôlei','Vença 25 partidas de Vôlei 3v3.',600,25,()=>S().vwin||0),
+            A('flag25','🏴‍☠️','Dono das bandeiras','Vença 25 partidas de Pique-Bandeira 3v3.',600,25,()=>S().fwin||0),
             A('box10','🎁','Sortudo','Pegue 10 caixas na Corrida Combate.',100,10,()=>S().box||0),
             A('mf1','🚀','Fogo!','Lance seu primeiro míssil.',25,1,()=>S().mfire||0),
             A('mh5','🎯','Mira boa','Acerte 5 mísseis.',150,5,()=>S().mhit||0),
@@ -7019,7 +7036,7 @@ function passAvSvg(a){
             if(type==='finish'){inc('races');if(d&&d.pos<=3&&!d.king)inc('pods');if(roomActive)S.online=1}
             else if(type==='win'){
                 const nm=TRACKS[trackIdx]&&TRACKS[trackIdx].name;if(nm&&!D.tw.includes(nm))D.tw.push(nm);
-                if(d&&d.elim)inc('elim');if(d&&d.combat)inc('cwin');
+                if(d&&d.elim)inc('elim');if(d&&d.combat)inc('cwin');if(d&&d.normal)inc('nwin');
             }
             else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
             else if(type==='sc_win'){if(d&&d.kind==='volley')inc('vwin');else if(d&&d.kind==='flag')inc('fwin');if(roomActive)S.online=1}
