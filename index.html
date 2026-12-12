@@ -226,6 +226,95 @@
         .gp-focus{outline:4px solid #00e5ff!important;outline-offset:3px;box-shadow:0 0 0 7px #00e5ff44,0 0 22px #00e5ffaa!important}
         #gpHint{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:25;background:#1b1b2fe6;border:2px solid #00e5ff;border-radius:999px;padding:5px 14px;font:700 13px 'Fredoka',sans-serif;color:#fff;display:none;pointer-events:none;white-space:nowrap}
     </style>
+    <style id="pass-style">
+        /* ===== Passe Turbo + Fotos de Perfil (apenas adições) ===== */
+        .pav{--s:40px;width:var(--s);height:var(--s);flex:none;display:inline-block;box-sizing:border-box;border:3px solid #fff;border-radius:calc(var(--s)*.2);background:#252540;position:relative;vertical-align:middle;overflow:hidden;line-height:0}
+        .pav img{width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}
+        .pav.pav-in{border-width:2px;margin-right:5px;border-radius:5px}
+        .fr-bronze{border-color:#cd7f32;box-shadow:0 0 0 2px #6b3f12}
+        .fr-prata{border-color:#e8edf3;box-shadow:0 0 0 2px #7b8794,0 0 8px #e8edf388}
+        .fr-ouro{border-color:#ffd93d;box-shadow:0 0 0 2px #a87400,0 0 12px #ffd93dcc}
+        .fr-neon{border-color:#00f5ff;box-shadow:0 0 0 2px #ff2fd0,0 0 14px #00f5ffcc,0 0 22px #ff2fd088;animation:pavPulse 1.6s ease-in-out infinite}
+        .fr-lenda{border-color:transparent;background:linear-gradient(#252540,#252540) padding-box,linear-gradient(90deg,#ffd93d,#ff4fd8,#00e5ff,#7cff6b,#ffd93d,#ff4fd8) border-box;background-size:100% 100%,300% 100%;box-shadow:0 0 14px #ffd93d99;animation:pavFlow 2.6s linear infinite}
+        @keyframes pavPulse{50%{box-shadow:0 0 0 2px #ff2fd0,0 0 20px #00f5ff,0 0 30px #ff2fd0}}
+        @keyframes pavFlow{to{background-position:0 0,300% 0}}
+        @media (prefers-reduced-motion:reduce){.fr-neon,.fr-lenda{animation:none}}
+        .me-head{display:flex;gap:10px;align-items:flex-start}
+        .me-head-info{flex:1;min-width:0}
+        #meAv{padding:0;border:0;background:none;cursor:pointer;flex:none;position:relative;transition:transform .12s;box-shadow:none;line-height:0;border-radius:14px}
+        #meAv:hover{transform:scale(1.06) rotate(-2deg)}
+        #meAv::after{content:'✎';position:absolute;right:-2px;bottom:-2px;background:#ffd93d;color:#1b1b2f;border-radius:50%;width:20px;height:20px;font:700 12px/20px 'Fredoka',sans-serif;text-align:center;border:2px solid #1b1b2f;z-index:2}
+        #passBtn{background:linear-gradient(180deg,#ffe36a,#ffc300)!important;color:#1b1b2f;box-shadow:0 3px 0 #a87400,0 0 10px #ffd93d88!important}
+        #passPop{position:fixed;top:84px;left:50%;transform:translate(-50%,-220%);z-index:401;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#ffd93d,#ffb300);color:#1b1b2f;border:3px solid #1b1b2f;border-radius:16px;padding:10px 18px;box-shadow:0 8px 0 #0005,0 0 0 3px #fff;transition:transform .45s cubic-bezier(.2,1.3,.4,1);pointer-events:none;max-width:92vw}
+        #passPop.show{transform:translate(-50%,0)}
+        #passPop .pp-ic{font-size:34px}#passPop small{display:block;font-size:12px;font-weight:700}#passPop b{display:block;font-size:18px}#passPop em{font-style:normal;font-size:13px;font-weight:700;color:#7a1f00}
+        .pass-box{width:min(1080px,96vw)!important;padding:0!important;border-color:#ffd93d!important;overflow:hidden;display:flex;flex-direction:column;max-height:92vh;text-align:left}
+        .pass-hero{background:linear-gradient(135deg,#ffd93d,#ff9f1c);color:#1b1b2f;padding:14px 20px 12px;position:relative}
+        .pass-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#1b1b2f 0 25%,#fff 0 50%) 0 0/10px 10px}
+        .pass-title{margin-top:8px;font-size:clamp(26px,4.4vw,40px);font-weight:700;letter-spacing:2px;-webkit-text-stroke:2px #1b1b2f;paint-order:stroke fill;color:#fff;text-shadow:0 4px 0 #e63946}
+        .pass-sub{font-size:13px;font-weight:700;opacity:.8;margin-top:-2px}
+        .pass-lvl{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
+        .pass-badge{width:74px;height:74px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;background:#1b1b2f;color:#ffd93d;border:4px solid #fff;border-radius:16px;box-shadow:0 5px 0 #0006;transform:rotate(-4deg);flex:none}
+        .pass-xpwrap{flex:1;min-width:220px}
+        .pass-xptxt{font-size:16px}
+        .pass-bar{height:20px;border-radius:10px;background:#1b1b2f;border:3px solid #1b1b2f;overflow:hidden;margin:4px 0;box-shadow:inset 0 2px 0 #0008}
+        .pass-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(135deg,#4cd964 0 10px,#7dff8f 10px 20px);transition:width .5s}
+        #passNextTxt{font-size:13px;font-weight:700}
+        .pass-sum{background:#1b1b2f;color:#fff;border-radius:12px;padding:8px 12px;font-size:15px;flex:none}
+        #passTabs{display:flex;gap:6px;padding:10px 14px 0;background:#252540;flex-wrap:wrap}
+        #passTabs button{border-radius:12px 12px 0 0;font-size:15px;padding:8px 14px;box-shadow:none;background:#3a3a63;color:#fff}
+        #passTabs button.on{background:#ffd93d;color:#1b1b2f}
+        #passBody{padding:14px;overflow:auto;flex:1;min-height:300px;background:#1b1b2f}
+        .pass-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+        .chip{background:#3a3a63;color:#fff}.chip.on{background:#ffd93d;color:#1b1b2f}.chip small{opacity:.8}
+        .pass-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+        .pcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:20px 6px 8px;background:#252540;border:3px solid #fff3;border-radius:14px;color:#fff;font-family:inherit;cursor:pointer;min-height:136px}
+        .pcard.got{border-color:#4cd964;background:linear-gradient(180deg,#25402f,#252540)}
+        .pcard.next{border-color:#ffd93d;box-shadow:0 0 0 2px #ffd93d55}
+        .pcard.lock{opacity:.78}
+        .pcard.big{border-width:4px;background:linear-gradient(180deg,#4a3a10,#252540);border-color:#ffd93d}
+        .pcard.cur{box-shadow:0 0 0 3px #00e5ff,0 0 14px #00e5ffaa}
+        .pc-t{position:absolute;left:6px;top:4px;font-size:13px;font-weight:700;background:#1b1b2f;border-radius:8px;padding:0 7px;color:#ffd93d}
+        .pc-here{position:absolute;right:5px;top:4px;font-size:10px;font-weight:700;background:#00e5ff;color:#1b1b2f;border-radius:6px;padding:1px 5px}
+        .pc-ic{width:72px;height:44px;display:flex;align-items:center;justify-content:center}
+        .pc-ic svg,.pc-ic img{max-width:100%;max-height:100%;image-rendering:pixelated}
+        .pi-av{width:44px;height:44px;border-radius:8px;border:2px solid #fff}
+        .pi-sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff}
+        .pi-coin{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff6b0,#ffc300 55%,#b87800);border:3px solid #7a4a00;display:flex;align-items:center;justify-content:center;color:#7a4a00;font-size:20px}
+        .pc-n{font-size:13px;font-weight:700;text-align:center;line-height:1.1}
+        .pc-x{font-size:11px;opacity:.8}
+        .pc-s{position:absolute;right:6px;bottom:4px;font-size:13px}
+        .pass-missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+        .pmis{display:flex;gap:10px;align-items:center;text-align:left;background:#252540;border:3px solid #fff2;border-radius:14px;padding:9px 10px;color:#fff;font-family:inherit;cursor:pointer}
+        .pmis.lv3{border-color:#a855f755}.pmis.lv4{border-color:#ffd93d99;background:linear-gradient(135deg,#3b3012,#252540)}
+        .pmis.done{border-color:#4cd964;opacity:.72}
+        .pm-ic{font-size:28px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#0004;border-radius:10px;flex:none}
+        .pm-tx{flex:1;min-width:0}.pm-tx b{display:block;font-size:15px;color:#ffd93d}.pmis.done .pm-tx b{color:#9dffb0}
+        .pm-tx small{display:block;font-size:12px;opacity:.88;margin-top:1px}
+        .pm-bar{display:block;height:7px;border-radius:5px;background:#0007;margin-top:5px;overflow:hidden}
+        .pm-bar i{display:block;height:100%;background:linear-gradient(90deg,#5efaff,#4cd964)}
+        .pm-r{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;font-size:12px}
+        .pm-r b{color:#5efaff;font-size:14px}.pm-r em{font-style:normal;color:#9dffb0;font-weight:700}.pm-r small{opacity:.8}
+        .pass-prev{display:flex;align-items:center;gap:14px;background:#252540;border-radius:14px;padding:10px 14px;margin-bottom:6px}
+        .pass-prev svg{width:150px;flex:none;image-rendering:pixelated}.pass-prev small{display:block;opacity:.8;font-size:12px}
+        .pass-sec{font-size:15px;font-weight:700;color:#ffd93d;margin:14px 0 6px}
+        .pass-sw{display:flex;gap:8px;flex-wrap:wrap}
+        .swb{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;padding:6px 4px;background:#252540;color:#fff;border:3px solid #fff2}
+        .swb.on{border-color:#4cd964;background:#25402f}.swb.lk{opacity:.55}.swb small{font-size:11px;line-height:1.1;text-align:center}
+        .swi{width:40px;height:34px;display:flex;align-items:center;justify-content:center}.swi svg{width:100%;height:100%}.swi .pi-sw{width:30px;height:30px}
+        .pass-how h3{color:#ffd93d;margin:10px 0 4px}.pass-how ul{margin:0;padding-left:20px;line-height:1.55;font-size:14px}
+        #passClose,#avClose{margin:10px auto 12px;align-self:center}
+        .av-box{width:min(760px,95vw)!important;text-align:left}
+        .av-cur{display:flex;align-items:center;gap:14px;background:#252540;border-radius:14px;padding:10px}
+        .av-cur b{font-size:20px;color:#ffd93d;display:block}.av-cur small{opacity:.8}
+        .av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+        .avb{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:#252540;border:3px solid #fff2;border-radius:14px;color:#fff;font-family:inherit;cursor:pointer}
+        .avb.sel{border-color:#4cd964;background:#25402f}.avb.lk .pav{filter:grayscale(.85) brightness(.55)}
+        .avb .avn{font-size:11px;text-align:center;line-height:1.1}
+        .avl{position:absolute;top:18px;left:0;right:0;display:flex;flex-direction:column;align-items:center;font-size:18px;text-shadow:0 2px 0 #000}.avl small{font-size:10px;font-weight:700;color:#ffd93d}
+        .row2 #passBtn{font-size:14px}
+        @media (max-width:640px){.pass-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.pass-missions{grid-template-columns:1fr}}
+    </style>
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
@@ -249,6 +338,9 @@
 
 <div id="menu">
     <div id="me">
+        <div class="me-head">
+            <button type="button" id="meAv" title="Trocar foto de perfil" aria-label="Trocar foto de perfil"></button>
+            <div class="me-head-info">
         <div class="me-top">
             <b id="men"></b>
             <div class="stat-pills">
@@ -257,11 +349,14 @@
             </div>
         </div>
         <span id="mid"></span>
+            </div>
+        </div>
         <div id="mrank" class="rank"></div>
         <div class="xpbar"><b id="mxp"></b></div>
         <div id="mst" style="margin-top:4px;font-size:14px"></div>
         <div class="row2">
             <button class="sm" id="shopBtn" style="background:#ffd93d">Loja</button>
+            <button class="sm" id="passBtn">🏁 Passe</button>
             <button class="sm" id="cupBtn">🏆 Copa</button>
             <button class="sm" id="achBtn" style="background:#e9d5ff">🏅 Conquistas</button>
             <button class="sm" id="cid">Copiar ID</button>
@@ -348,6 +443,36 @@
 <div id="cupModal" class="modal" style="z-index:60"><div class="box"><h2 id="cupTitle"></h2><div id="cupBody"></div>
     <div class="row" style="margin-top:12px"><button id="cupNext" style="background:#ffd93d"></button><button id="cupClose" class="sm">Fechar</button></div></div></div>
 <div id="toast"></div>
+<div id="passPop"></div>
+<div id="passModal" class="modal" style="z-index:58">
+    <div class="box pass-box">
+        <div class="pass-hero">
+            <div class="pass-title">🏁 PASSE TURBO</div>
+            <div class="pass-sub">Sem temporadas · Sem prazo · No seu ritmo</div>
+            <div class="pass-lvl">
+                <div class="pass-badge" id="passBadge">1</div>
+                <div class="pass-xpwrap"><div class="pass-xptxt" id="passXpTxt"></div><div class="pass-bar"><i id="passBar"></i></div><div id="passNextTxt"></div></div>
+                <div class="pass-sum" id="passSum"></div>
+            </div>
+        </div>
+        <div id="passTabs">
+            <button type="button" class="sm on" data-tab="rew">🎁 Recompensas</button>
+            <button type="button" class="sm" data-tab="mis">🎯 Missões</button>
+            <button type="button" class="sm" data-tab="vis">🎨 Visual</button>
+            <button type="button" class="sm" data-tab="how">❓ Como funciona</button>
+        </div>
+        <div id="passBody"></div>
+        <button type="button" id="passClose">Fechar</button>
+    </div>
+</div>
+<div id="avModal" class="modal" style="z-index:59">
+    <div class="box av-box">
+        <h2 style="margin:0 0 8px">📸 Foto de Perfil</h2>
+        <div id="avBody"></div>
+        <button type="button" id="avClose" style="margin-top:12px">Fechar</button>
+    </div>
+</div>
+
 
 <div id="shopModal" class="modal">
     <div class="box">
@@ -577,7 +702,6 @@
         {n:'Bumble GT',c:0xffd000,v:84,acc:42,h:2.35,nit:1.2,b:{w:2.2,h:.56,l:4.65,cw:1.65,ch:.52,cl:1.85,cz:-.35,sp:1,stripe:1,neon:0xffd000}},
         {n:'"monster truck"',c:0xff5500,v:54,acc:29,h:1.85,unlock:10,nit:.95,b:{w:2.45,h:.95,l:4.65,cw:1.85,ch:.85,cl:1.8,cz:-.35,stripe:1,neon:0xff8800,monsterTruck:true}},
         {n:'Titã Truck 900',c:0x5b21b6,v:99,acc:50,h:2.65,unlock:200,nit:1.6,b:{w:2.3,h:.66,l:5.2,cw:1.95,ch:.8,cl:1.9,cz:.35,neon:0xff7a00,hyper:1,raceTruck:1}},
-        {n:'Bicudão Turbo',c:0xf2681a,v:113,acc:54,h:2.6,unlock:420,nit:2.2,b:{w:2.5,h:.6,l:6.2,cw:2.0,ch:1.7,cl:1.6,cz:0,bicudo:1}},
         {n:'Trovão Race Truck',c:0x14161b,v:112,acc:55,h:2.7,unlock:300,nit:1.9,b:{w:2.3,h:.7,l:5.8,cw:1.95,ch:.65,cl:2.1,cz:1.55,neon:0x2de2c8,cabTruck:1}},
         {n:'Mustang',c:0x6b7079,v:96,acc:52,h:2.75,nit:1.5,unlock:75,b:{w:2.15,h:.58,l:4.75,cw:1.62,ch:.5,cl:2.0,cz:-.5,mustang:1}},
         {n:'Rosa Encanto',c:0xff2e93,v:70,acc:36,h:2.3,unlock:15,nit:1.1,b:{w:2.05,h:.55,l:4.3,cw:1.55,ch:.52,cl:1.8,cz:-.2,sp:1,letter:'A',neon:0xff77c2}},
@@ -674,16 +798,6 @@
             nit:2.75,
             shopUnlock:true,
             b:{w:2.2,h:.5,l:5.8,cw:1.2,ch:.4,cl:1.6,cz:.2,neon:0xff7a00,machZero:true}
-        },
-        {
-            n:'Platina Imperial',
-            c:0xe9ebf1,
-            v:141,
-            acc:79,
-            h:3.55,
-            nit:2.78,
-            platUnlock:true,
-            b:{w:2.3,h:.46,l:5.0,cw:1.5,ch:.42,cl:1.9,cz:-.15,neon:0xffc83d,platina:true}
         },
         {n:'King',tier:'Insano · $ 16.000',price:16000,shopUnlock:true,c:0x179a58,v:142,acc:80,h:3.6,nit:2.8,b:{w:2.1,h:.5,l:4.4,cw:1.6,ch:.5,cl:1.9,cz:-.1,evoGT:1}},
         {
@@ -801,6 +915,13 @@
             admOnly:true,
             b:{w:2.38,h:.35,l:5.35,cw:1.18,ch:.38,cl:1.5,cz:-.24,neon:0xff4fa3,f1:1,damiPA:true}
         }
+        ,{id:'pass_bloco',n:'Bloco Veloz',c:0x2ec4b6,v:68,acc:36,h:2.3,nit:1.1,passUnlock:10,b:{w:2,h:.6,l:4.0,cw:1.7,ch:.62,cl:1.9,cz:-.3,sp:1,stripe:1,neon:0x2ec4b6}},
+        {id:'pass_brick',n:'Brick Runner',c:0xff7a00,v:82,acc:42,h:2.5,nit:1.3,passUnlock:25,b:{w:2.1,h:.55,l:4.4,cw:1.6,ch:.55,cl:1.85,cz:-.25,sp:1,big:1,stripe:1,neon:0xffb703}},
+        {id:'pass_tubarao',n:'Tubarão Turbo',c:0x1e78d6,v:95,acc:50,h:2.7,nit:1.5,passUnlock:40,b:{w:2.2,h:.5,l:4.7,cw:1.55,ch:.5,cl:1.8,cz:-.3,sp:1,big:1,stripe:1,wingH:.3,neon:0x00e5ff}},
+        {id:'pass_cometa',n:'Cometa Negro',c:0x15151c,v:105,acc:55,h:2.9,nit:1.7,passUnlock:55,b:{w:2.25,h:.42,l:4.9,cw:1.5,ch:.44,cl:1.75,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0,hyper:1}},
+        {id:'pass_dragao',n:'Dragão de Blocos',c:0x39d353,v:115,acc:60,h:3.0,nit:1.9,passUnlock:70,b:{w:2.38,h:.35,l:5.35,cw:1.18,ch:.38,cl:1.45,cz:-.25,neon:0x7ee830,f1:1}},
+        {id:'pass_aurora',n:'Aurora Imperial',c:0xb14bff,v:122,acc:66,h:3.2,nit:2.1,passUnlock:85,b:{w:2.4,h:.34,l:5.4,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1,hyper:1}},
+        {id:'pass_imperador',n:'Imperador Dourado',c:0xffc400,v:128,acc:72,h:3.4,nit:2.4,passUnlock:100,b:{w:2.35,h:.38,l:5.1,cw:1.45,ch:.42,cl:1.75,cz:-.15,sp:1,big:1,stripe:1,wingH:.38,neon:0xffd43b,hyper:1}}
     ];
     const CLASS_DEF=[{n:'Comum',c:'#9ca3af'},{n:'Raro',c:'#3b82f6'},{n:'Épico',c:'#a855f7'},{n:'Lendário',c:'#facc15'},{n:'Insano',c:'#ff4fd8'}];
     function carClass(d){const v=(d&&d.v)||0;return CLASS_DEF[v>=130?4:v>=107?3:v>=86?2:v>=67?1:0]}
@@ -812,31 +933,7 @@
     let cupOn=false,cupActive=false,cupData=null,cupReported=false,cupAwarded=false,cupSolo=false,cupPreviousBots=true,cupPickPos=0,cupSavedTrack=null;
     const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     CARS.sort((a,b)=>(a.admOnly?1:0)-(b.admOnly?1:0)||CLASS_DEF.indexOf(carClass(a))-CLASS_DEF.indexOf(carClass(b))||(a.n==='King'?1:0)-(b.n==='King'?1:0));
-    const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock&&!c.scWinsUnlock&&!c.platUnlock);
-    // Bots das corridas: usam carros do mesmo nível do jogador (só o carro de ADM fica de fora)
-    const BPOOL=CARS.filter(c=>!c.admOnly&&!c.platUnlock);
-    const BOT_RULES=[
-        [[0,1]],                              // Comum   -> Comum
-        [[0,1],[1,3],[2,1]],                  // Raro    -> Raro (mais comum), Comum ou Épico
-        [[1,1],[2,3],[3,1]],                  // Épico   -> Épico (mais comum), Raro ou Lendário
-        [[3,4],[2,2,'forte'],[4,1]],          // Lendário-> Lendário, Épico forte ou algum Insano
-        [[4,3],[3,2]]                         // Insano  -> Insano ou Lendário
-    ];
-    function botCi(cars){
-        const list=(cars&&cars.length)?cars:[CARS[sel]||CARS[0]];
-        let p=0;list.forEach(c=>{const k=CLASS_DEF.indexOf(carClass(c||CARS[0]));if(k>p)p=k});
-        const rules=BOT_RULES[p]||BOT_RULES[0];
-        let tot=0;rules.forEach(r=>{tot+=r[1]});
-        let x=Math.random()*tot,rule=rules[0];
-        for(const r of rules){x-=r[1];if(x<=0){rule=r;break}}
-        let cand=BPOOL.map((c,i)=>({c,i})).filter(o=>CLASS_DEF.indexOf(carClass(o.c))===rule[0]);
-        if(rule[2]==='forte'&&cand.length){
-            const vs=cand.map(o=>o.c.v).sort((a,b)=>a-b),med=vs[Math.floor(vs.length/2)];
-            const st=cand.filter(o=>o.c.v>=med);if(st.length)cand=st;
-        }
-        if(!cand.length)cand=BPOOL.map((c,i)=>({c,i}));
-        return cand[Math.floor(Math.random()*cand.length)].i;
-    }
+    const POOL=CARS.filter(c=>!c.unlock&&!c.admOnly&&!c.huntUnlock&&!c.kingUnlock&&!c.shopUnlock&&!c.iceWinsUnlock&&!c.scWinsUnlock&&!c.passUnlock);
     const SHOP_CARS=CARS.filter(c=>c.shopUnlock);
     const AICOL=[0xff7f50,0x00bcd4,0xff4fa3,0xffffff,0x444a57,0xb8e62e];
 
@@ -1466,7 +1563,7 @@
     function slab(w,h,l,tf=0,tb=0,tw=0){const g=new THREE.BoxGeometry(w,h,l),p=g.attributes.position;
         for(let i=0;i<p.count;i++)if(p.getY(i)>0){const z=p.getZ(i);p.setZ(i,z-Math.sign(z)*(z>0?tf:tb));p.setX(i,p.getX(i)*(1-tw))}
         g.computeVertexNormals();return g}
-    function makeCar(d,color=d.c){
+    function makeCar(d,color=d.c,opt=null){
         const g=new THREE.Group(),b=d.b;
         const M=(c,r=.5,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
         const cn=!!b.cyanNeon;
@@ -2254,118 +2351,6 @@
             return g;
         }
 
-        if(b.platina){
-            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
-            const plat=new THREE.MeshPhysicalMaterial({color:0xe9ebf1,metalness:.95,roughness:.16,clearcoat:1,clearcoatRoughness:.05,envMap:ENV,envMapIntensity:1.7});
-            const gold=new THREE.MeshStandardMaterial({color:0xffc83d,metalness:1,roughness:.2,emissive:0x5a3600,emissiveIntensity:.4});
-            const goldGlow=new THREE.MeshBasicMaterial({color:0xffd86b});
-            const canopy=new THREE.MeshPhysicalMaterial({color:0x0e1622,roughness:.03,metalness:.9,clearcoat:1,envMap:ENV,envMapIntensity:1.8,emissive:0x1b2a40,emissiveIntensity:.4});
-            // assoalho, carroceria em cunha e cabine
-            bx(2.0,.14,4.9,0,.42,0,cf);
-            add(slab(2.3,.46,5.0,.8,.45,.22),plat,0,.72,0);
-            add(slab(1.5,.42,1.9,.55,.6,.2),canopy,0,1.16,-.15);
-            bx(1.1,.07,.9,0,1.39,-.3,plat);
-            // detalhes dourados: faixas laterais, capô e splitter
-            [-1,1].forEach(s=>{
-                bx(.05,.07,3.9,s*1.16,.55,.1,gold);bx(.05,.04,3.0,s*1.16,.7,-.1,goldGlow);
-                bx(.5,.09,.08,s*.7,.84,2.2,head);bx(.6,.14,.04,s*.7,.84,2.17,gold);
-            });
-            [-.28,.28].forEach(x=>bx(.1,.014,1.5,x,.96,1.35,gold));
-            bx(2.4,.07,.6,0,.5,2.45,gold);
-            // traseira: asa com placas douradas, lanternas, difusor e escapamentos
-            const wy=1.55,wz=-2.25;
-            bx(2.3,.07,.8,0,wy,wz,plat);bx(2.3,.04,.12,0,wy+.05,wz-.38,gold);
-            [-1,1].forEach(s=>{
-                bx(.07,.5,.9,s*1.15,wy-.06,wz,gold);bx(.1,.8,.12,s*.7,1.15,wz,dark);
-                bx(.4,.18,.07,s*.85,.88,-2.52,tail);
-                add(new THREE.CylinderGeometry(.11,.13,.35,14).rotateX(Math.PI/2),chrome,s*.4,.55,-2.6);
-                flame(g,s*.4,.55,-2.75);
-            });
-            bx(1.6,.1,.5,0,.5,-2.55,dark);
-            // taça de troféu dourada no deck traseiro
-            const cx=0,cz=-1.6,by=.96;
-            add(new THREE.CylinderGeometry(.24,.28,.12,22),gold,cx,by+.06,cz);
-            add(new THREE.CylinderGeometry(.06,.06,.3,12),gold,cx,by+.27,cz);
-            add(new THREE.CylinderGeometry(.3,.13,.42,24),gold,cx,by+.63,cz);
-            [-1,1].forEach(s=>{const h=new THREE.Mesh(new THREE.TorusGeometry(.16,.03,8,18),gold);h.position.set(cx+s*.35,by+.66,cz);g.add(h)});
-            add(new THREE.SphereGeometry(.07,12,10),goldGlow,cx,by+.9,cz,false);
-            // neon dourado no chão
-            const u=new THREE.Mesh(new THREE.PlaneGeometry(b.w+.7,b.l+.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc83d,transparent:true,opacity:.5,depthWrite:false}));
-            u.position.y=.13;g.add(u);
-            // rodas douradas
-            [[-1,1.6],[1,1.6],[-1,-1.5],[1,-1.5]].forEach(([sx,z])=>{
-                const w=new THREE.Group();w.position.set(sx*1.1,.52,z);
-                const tire=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.5,28).rotateZ(Math.PI/2),M(0x0c0c0f,.95,0));tire.castShadow=true;tire.userData.r=.52;
-                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.52,24).rotateZ(Math.PI/2),gold));
-                tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.53,20).rotateZ(Math.PI/2),plat));
-                for(let k=0;k<5;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.54,.07,.66),gold);sp.rotation.x=k*Math.PI/5;tire.add(sp)}
-                w.add(tire);g.add(w);g.userData.spin.push(tire);if(z>0)g.userData.front.push(w);
-            });
-            return g;
-        }
-
-        if(b.bicudo){
-            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
-            const blk=M(0x0d0e12,.35,.5),wht=M(0xf5f5f5,.3,.2),tyre=M(0x101012,.92,0),orange=M(0xf2681a,.35,.35);
-            const amb=new THREE.MeshStandardMaterial({color:0xffb000,emissive:0xff8a00,emissiveIntensity:1.3});
-            const rimM=new THREE.MeshStandardMaterial({color:0xe3e9f0,metalness:1,roughness:.15,envMap:ENV,envMapIntensity:1.4});
-            // rodas cromadas com miolo laranja
-            const wh=(x,z,r,fr)=>{
-                const w=new THREE.Group();w.position.set(x,r,z);
-                const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.5,30).rotateZ(Math.PI/2),tyre);t.castShadow=true;t.userData.r=r;
-                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r*.72,.53,26).rotateZ(Math.PI/2),rimM));
-                t.add(new THREE.Mesh(new THREE.CylinderGeometry(r*.3,r*.3,.56,14).rotateZ(Math.PI/2),orange));
-                for(let k=0;k<8;k++){const a=k/8*Math.PI*2,lg=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.58,6).rotateZ(Math.PI/2),dark);lg.position.set(0,Math.cos(a)*r*.5,Math.sin(a)*r*.5);t.add(lg)}
-                w.add(t);g.add(w);g.userData.spin.push(t);if(fr)g.userData.front.push(w);
-            };
-            [-1,1].forEach(s=>{
-                wh(s*1.1,1.75,.58,1);wh(s*1.1,-1.7,.58,0);wh(s*1.1,-2.75,.58,0);
-                // paralamas dianteiros arredondados + saias
-                bx(.78,.16,1.5,s*1.07,1.38,1.75,body);bx(.1,.38,1.4,s*1.45,1.14,1.75,body);
-                bx(.3,.03,.25,s*1.0,1.47,2.2,dark);
-                // faróis redondos nos paralamas (anel cromado + lente) e faróis de milha
-                add(new THREE.CylinderGeometry(.21,.21,.1,20).rotateX(Math.PI/2),chrome,s*.9,1.3,2.5);
-                add(new THREE.CylinderGeometry(.15,.15,.12,20).rotateX(Math.PI/2),head,s*.9,1.3,2.53);
-                add(new THREE.CylinderGeometry(.1,.1,.08,14).rotateX(Math.PI/2),head,s*.62,.98,2.84);
-                // poste cromado com pisca no paralama
-                add(new THREE.CylinderGeometry(.035,.035,1.2,8),chrome,s*1.2,2.0,2.3);
-                add(new THREE.SphereGeometry(.07,10,8),amb,s*1.2,2.62,2.3,false);
-                // paralamas traseiros + saias + barro
-                bx(.78,.16,2.5,s*1.1,1.45,-2.22,body);bx(.1,.46,2.4,s*1.45,1.25,-2.22,body);bx(.05,.55,.6,s*1.25,.62,-3.45,blk);
-                // cabine: janelas laterais, retrovisores grandes
-                bx(.05,.78,1.0,s*1.03,2.35,0,glass);
-                bx(.35,.05,.05,s*1.22,2.45,.78,chrome);bx(.1,.75,.28,s*1.42,2.35,.78,blk);
-                // tanques cromados e escapamentos altos
-                add(new THREE.CylinderGeometry(.36,.36,1.1,18).rotateX(Math.PI/2),chrome,s*1.0,1.0,-.45);
-                add(new THREE.CylinderGeometry(.1,.1,2.3,12),chrome,s*.78,2.25,-.95);
-                add(new THREE.CylinderGeometry(.14,.1,.1,12),dark,s*.78,3.4,-.95);
-                flame(g,s*.78,3.3,-1.1);
-                // lanternas
-                bx(.35,.2,.06,s*.7,1.0,-3.42,tail);
-            });
-            // chassi + quinta roda
-            bx(1.8,.35,5.9,0,.9,-.45,dark);bx(1.8,.2,.15,0,.85,-3.42,dark);
-            add(new THREE.CylinderGeometry(.75,.75,.14,22),chrome,0,1.17,-2.2);
-            // capô (bico) + grades verticais cromadas
-            bx(1.85,.85,1.75,0,1.5,1.58,body);bx(1.6,.1,1.7,0,1.95,1.58,body);
-            [-1,1].forEach(s=>{
-                bx(.55,.95,.06,s*.45,1.52,2.48,chrome);
-                for(let k=0;k<6;k++)bx(.03,.9,.07,s*.45-.22+k*.088,1.52,2.5,dark);
-            });
-            bx(.4,.08,.05,0,1.9,2.5,tail);
-            // para-choque preto + cromado + placa
-            bx(2.35,.22,.35,0,.95,2.62,blk);bx(2.35,.1,.3,0,.74,2.62,chrome);
-            for(let k=0;k<3;k++)bx(1.9,.05,.05,0,.6+k*.07,2.56,chrome);
-            bx(.55,.2,.04,0,.82,2.8,wht);
-            // cabine alta, para-brisa, teto, quebra-sol e luzes âmbar
-            bx(2.05,1.75,1.5,0,2.0,-.05,body);
-            bx(1.75,.85,.05,0,2.4,.72,glass);
-            bx(1.95,.1,1.55,0,2.92,-.05,body);bx(.9,.05,.6,0,2.98,-.1,glass);
-            const vz=bx(2.0,.07,.6,0,3.0,.95,body);vz.rotation.x=.14;
-            [-.6,0,.6].forEach(x=>bx(.16,.1,.1,x,3.1,1.0,amb));
-            return g;
-        }
-
         if(b.tractor){g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
             const rim=M(0xe0b000,.5,.3),lug=M(0x0c0c0e,1,0);
             const wh=(x,z,r,wd,fr)=>{const w=new THREE.Group();w.position.set(x,r,z);
@@ -2952,12 +2937,12 @@
             add(new THREE.CylinderGeometry(.5,.5,.44,20).rotateZ(Math.PI/2),dark,sx*(b.w/2-.02),.45,z,false);
             const tire=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.42,28).rotateZ(Math.PI/2),M(0x0e0e10,.95,0));tire.castShadow=true;
             tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.4,20).rotateZ(Math.PI/2),M(0x2a2d33,.5,.6)));
-            tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.3,20).rotateZ(Math.PI/2),(cn||isIce)?iceGlowMat:(b.rosso?accent:(b.selecao?selGreen:M(0x8a8f98,.4,.9)))));
+            tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.3,20).rotateZ(Math.PI/2),(opt&&opt.wheel!=null)?M(opt.wheel,.3,.85):((cn||isIce)?iceGlowMat:(b.rosso?accent:(b.selecao?selGreen:M(0x8a8f98,.4,.9))))));
             for(let k=0;k<3;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.4,.07,.62),(cn||isIce)?iceGlowMat:chrome);sp.rotation.x=k*Math.PI/3;tire.add(sp)}
             [-1,1].forEach(e=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.31,.035,8,24).rotateY(Math.PI/2),(cn||isIce||b.hyper)?((cn||isIce)?iceGlowMat:glowM):chrome);t.position.x=e*.2;tire.add(t)});
             tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.44,10).rotateZ(Math.PI/2),(cn||isIce)?iceGlowMat:chrome));
             w.add(tire);g.add(w);g.userData.spin.push(tire);if(sz>0)g.userData.front.push(w)});
-        [-1,1].forEach(s=>flame(g,s*b.w*.28,.45+liftY,-b.l/2-.2,isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xff4d2e:b.pantera?0xff4fb8:b.hyper?0x38a8ff:undefined))));
+        [-1,1].forEach(s=>flame(g,s*b.w*.28,.45+liftY,-b.l/2-.2,(opt&&opt.flame!=null)?opt.flame:isIce?0x38bdf8:(cn?0x00f5ff:(b.rosso?0xff4d2e:b.pantera?0xff4fb8:b.hyper?0x38a8ff:undefined))));
         return g}
 
     /* ---------- Estado & Modos ---------- */
@@ -3185,7 +3170,6 @@
         if(d.kingUnlock)return !!kingUnlocked;
         if(d.shopUnlock)return ownedShopIds.includes(d.id);
         if(d.iceWinsUnlock)return iceWins>=(d.iceWinsUnlock||SNOW_UNLOCK_WINS);
-        if(d.platUnlock)return platDone();
         if(d.scWinsUnlock)return scWins>=d.scWinsUnlock;
         return (d.unlock||0)<=wins;
     }
@@ -3641,7 +3625,7 @@
         renderProfileHeader();
         ensureValidSelection();
         if(prev)scene.remove(prev);
-        prev=makeCar(CARS[sel]);prev.position.y=.6;scene.add(prev);
+        prev=makeCar(CARS[sel],passPaintColor(CARS[sel],CARS[sel].c),passCarOpts());prev.position.y=.6;scene.add(prev);
         const d=CARS[sel],allowed=canUseCar(d),bar=(l,v,max)=>`<div class="bar"><span>${l}</span><i><b style="width:${v/max*100}%"></b></i></div>`;
         if(!allowed){const seen=new Set();prev.traverse(o=>{const m=o.material;if(m&&!seen.has(m)){seen.add(m);m.color.multiplyScalar(.28);if(m.emissive)m.emissiveIntensity=.2}})}
         const alvo2=calcTargetTime2Lap(d);
@@ -3667,14 +3651,14 @@
                 ?(allowed
                     ?`<span style="color:#9dffb0">❄ Liberado! Vitórias no gelo: ${iceWins}/${needIce}</span>`
                     :`<span style="color:#5efaff">❄ Ganhe ${needIce} corridas na Corrida Gelada para liberar (${Math.min(iceWins,needIce)}/${needIce})</span>`)
-                :d.platUnlock
-                    ?(allowed
-                        ?`<span style="color:#ffd93d">🏆 Carro troféu da PLATINA · conquistado!</span>`
-                        :`<span style="color:#ffd93d">🏆 Conquiste TODAS as conquistas (Platina) para liberar</span>`)
                 :d.scWinsUnlock
                     ?(allowed
                         ?`<span style="color:#9dffb0">⚽ Liberado! Vitórias no Futebol 3v3: ${scWins}/${d.scWinsUnlock}</span>`
                         :`<span style="color:#ffd93d">⚽ Ganhe ${d.scWinsUnlock} partidas no Futebol 3v3 para liberar (${Math.min(scWins,d.scWinsUnlock)}/${d.scWinsUnlock})</span>`)
+                    :d.passUnlock
+                        ?(allowed
+                            ?`<span style="color:#9dffb0">🏁 Liberado pelo Passe Turbo (patamar ${d.passUnlock})</span>`
+                            :`<span style="color:#ffd93d">🏁 Exclusivo do Passe Turbo: alcance o patamar ${d.passUnlock} (você está no ${passTierNow()})</span>`)
                     :d.shopUnlock
                         ?(allowed
                             ?`<span style="color:#9dffb0">✔ Comprado na Loja · Saldo: ${fmtMoney(cash)}</span>`
@@ -3774,7 +3758,7 @@
                 ?`💎 ${r.gems||0}`
                 :(r.elim?'OUT':(r.fin?'FIM':`V${Math.min(activeLaps,Math.max(1,r.l+1))}`));
             return `<div class="lb-row ${isMe?'me':''} ${r.elim?'elim':''}">
-        <span class="lb-left"><b>${i+1}º</b><span class="lb-dot" style="background:${r.col}"></span><span>${r.name}</span></span>
+        <span class="lb-left"><b>${i+1}º</b><span class="lb-dot" style="background:${r.col}"></span>${passRacerAv(r)}<span>${r.name}</span></span>
         <span class="lb-lap">${rightDisp}</span>
       </div>`;
         }).join('');
@@ -3800,7 +3784,7 @@
                     :(r.finTime?fmt(r.finTime):(r.fin?`Chegou (${posNum}º)`:`Volta ${Math.min(activeLaps,Math.max(1,r.l+1))}/${activeLaps}`)));
             return `<tr class="${isMe?'me-row':''}">
         <td><b>${posNum}º</b></td>
-        <td>${r.name}${roleTag}</td>
+        <td>${passRacerAv(r)}${r.name}${roleTag}</td>
         <td>${r.def.n}</td>
         <td>${statusCol}</td>
       </tr>`;
@@ -3816,10 +3800,11 @@
     }
 
     function spawn(def,color,slot,isPlayer,customName='',isKing=false){
-        const mesh=makeCar(def,color);scene.add(mesh);
+        if(isPlayer)color=passPaintColor(def,color);
+        const mesh=makeCar(def,color,isPlayer?passCarOpts():null);scene.add(mesh);
         const row=Math.floor(slot/2),side=slot%2?1:-1,i=(N-10-row*5+N)%N,p=P[i],n=Nm[i],t=P[(i+1)%N].clone().sub(p).normalize();
         const baseSkill=isKing?(def.kingSkill??.87):(.86+Math.random()*.11);
-        const mass=def.b?.monsterTruck?2.1:(def.b?.cabTruck?2.0:((def.b?.raceTruck||def.b?.bicudo)?1.9:(def.b?.tractor?1.8:1.15)));
+        const mass=def.b?.monsterTruck?2.1:(def.b?.cabTruck?2.0:(def.b?.raceTruck?1.9:(def.b?.tractor?1.8:1.15)));
         const rad=Math.max(1.35,(def.b?.w||2)*.64);
         const r={mesh,def,name:customName||(isPlayer?(prof?prof.name:'Você'):'Bot'),
             x:p.x+n.x*side*4.2,z:p.z+n.z*side*4.2,a:Math.atan2(t.x,t.z),s:0,vx:0,vz:0,mass,rad,idx:i,l:-1,lat:0,ai:!isPlayer,isKing:!!isKing,elim:false,elimLap:0,elimOrder:0,gems:0,
@@ -3963,7 +3948,7 @@
         }else{
             player=spawn(CARS[sel],CARS[sel].c,cfg.me,true,prof?prof.name:'Você',false);
             opp.forEach(o=>{const d=CARS[o.ci]||CARS[0],r=spawn(d,d.c,o.slot,false,nm(o.name),false);r.net=1;r.key='p:'+o.id;r.tx=r.x;r.tz=r.z;r.ta=r.a;label(r)});
-            cfg.bots.forEach((b,i)=>{const r=spawn(BPOOL[b.ci]||BPOOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`,false);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
+            cfg.bots.forEach((b,i)=>{const r=spawn(POOL[b.ci]||POOL[0],AICOL[b.col%AICOL.length],b.slot,false,`Bot ${i+1}`,false);r.skill=b.skill;r.off=b.off;r.key='b:'+i;if(cfg.netBots){r.net=1;r.tx=r.x;r.tz=r.z;r.ta=r.a}});
             activeLaps=isElim?Math.max(1,racers.length):(isChallenge?CHALLENGE_LAPS:DEFAULT_LAPS);
         }
 
@@ -3996,12 +3981,12 @@
         if(soccerMode||volleyMode||flagMode){scStartSolo();return}
         if(gemHuntMode){
             const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCi(),col:k,slot:sl[k+1],skill:.84+Math.random()*.12,off:(Math.random()-.5)*11}))});
+            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.84+Math.random()*.12,off:(Math.random()-.5)*11}))});
             return;
         }
         if(eliminationMode){
             const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCi(),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))});
+            startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))});
             return;
         }
         if(challenge2LapMode){
@@ -4009,7 +3994,7 @@
             return;
         }
         const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=botsOn?5:0;
-        startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCi(),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))})};
+        startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+1],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}))})};
 
     /* ---------- Física ---------- */
     function drive(r,thr,str,dt){
@@ -4153,6 +4138,701 @@
         }
         racers.forEach(r=>{if(r.elim)return;const[a,b]=mp(r.x,r.z);mm.fillStyle=r.col;mm.beginPath();mm.arc(a,b,r===player?6:4,0,7);mm.fill();if(r===player){mm.strokeStyle='#000';mm.lineWidth=2;mm.stroke()}})}
 
+
+    /* ===================================================================
+       PASSE TURBO — Passe de Batalha permanente + Fotos de Perfil
+       Módulo ADICIONAL: não altera a lógica de corrida/física/rede.
+       Integra-se pelos ganchos: achEvent (eventos), canUseCar, spawn,
+       renderProfileHeader, send/onData (avatar no multiplayer).
+       =================================================================== */
+    /* ===== Avatares do Passe: sprites 16x16 (pixel art blocada) ===== */
+function passGrid(){var g=[],y,x;for(y=0;y<16;y++){g.push([]);for(x=0;x<16;x++)g[y].push('.')}return g}
+function passRows(g){return g.map(function(r){return r.join('')})}
+function passOutline(g){var x,y,n=[];for(y=0;y<16;y++)for(x=0;x<16;x++){if(g[y][x]==='.')continue;
+  var e=(x===0||g[y][x-1]==='.'||x===15||g[y][x+1]==='.'||y===0||g[y-1][x]==='.'||y===15||g[y+1][x]==='.');if(e&&g[y][x]!=='K')n.push([x,y])}
+  n.forEach(function(p){g[p[1]][p[0]]='K'})}
+function passInE(x,y,cx,cy,rx,ry){var dx=(x-cx)/rx,dy=(y-cy)/ry;return dx*dx+dy*dy<=1}
+/* capacete de corrida (frente) */
+function passGenHelmet(){var g=passGrid(),x,y;
+ for(y=0;y<16;y++)for(x=0;x<16;x++)if(passInE(x,y,7.5,7.6,7.7,7.7))g[y][x]='B';
+ for(y=0;y<16;y++)for(x=0;x<16;x++)if(g[y][x]==='B'){
+   if(passInE(x,y,4.6,3.6,2.6,1.7))g[y][x]='L';
+   else if((x-7.5)*.9+(y-7.6)*.7>5.2)g[y][x]='D'}
+ for(y=1;y<=5;y++){g[y][7]='W';g[y][8]='W'}          /* faixa central */
+ for(y=6;y<=10;y++)for(x=2;x<=13;x++)g[y][x]='V';     /* viseira */
+ g[6][2]='B';g[6][13]='B';g[10][2]='B';g[10][13]='B';
+ for(x=3;x<=12;x++){g[5][x]=g[5][x]==='W'?'W':'K';g[11][x]='K'}
+ g[6][2]='K';g[6][13]='K';g[10][2]='K';g[10][13]='K';
+ for(y=7;y<=9;y++){g[y][1]='K';g[y][14]='K'}
+ g[6][3]='K';g[6][12]='K';g[10][3]='K';g[10][12]='K';
+ g[7][4]='R';g[7][5]='R';g[8][4]='R';
+ for(x=5;x<=10;x+=2){g[13][x]='G';g[13][x+1]='G'}
+ g[12][6]='G';g[12][9]='G';
+ passOutline(g);return passRows(g)}
+/* velocimetro (frente) */
+function passGenGauge(){var g=passGrid(),x,y,i;
+ for(y=0;y<16;y++)for(x=0;x<16;x++)if(passInE(x,y,7.5,7.5,7.6,7.6))g[y][x]='S';
+ for(i=0;i<=8;i++){var a=Math.PI*(0.82+1.36*i/8),tx=Math.round(7.5+Math.cos(a)*5.4),ty=Math.round(7.9+Math.sin(a)*5.4);g[ty][tx]=i>=7?'N':'T'}
+ var n=[[8,8],[9,7],[10,6],[11,5],[12,4]];n.forEach(function(p){g[p[1]][p[0]]='N'});
+ [[7,8],[7,9],[8,9],[6,8],[6,9],[9,9]].forEach(function(p){g[p[1]][p[0]]='K'});
+ for(x=5;x<=10;x++)g[12][x]='T';
+ passOutline(g);return passRows(g)}
+
+var PASS_SPR={
+ helmet:{m:0,r:passGenHelmet()},
+ car:{m:1,r:[
+  "........","....KKKK","...KBBBB","..KBGGGG",".KBGGGGG","KKBGGGGG","KBBBBBBB","KBLLBBBB",
+  "KBHHBBBB","KBHHBQqQ","KBBBBQQQ","KDDDDQqQ","TTKDDDDD","TTTKKKKK","TTT.....","........"]},
+ /* coroa */
+ crown:{m:0,r:[
+  "................","................","..K....KK....K..",".KYK...KYK...KYK",
+  ".KYYK.KYYYK.KYYK",".KYYYKYYYYYKYYYK",".KYYYYYYYYYYYYYK",".KYyYYYRRYYYYyYK",
+  ".KYYYYYRRYYYYYYK",".KOOOOOOOOOOOOOK",".KOYOYOYOYOYOYOK",".KKKKKKKKKKKKKKK","................","................","................","................"]},
+ /* bandeira quadriculada num mastro */
+ flag:{m:0,r:[
+  "................","..KKKKKKKKKKKK..","..KWKWKWKWKWKK..","..KKWKWKWKWKWK..","..KWKWKWKWKWKK..","..KKWKWKWKWKWK..",
+  "..KWKWKWKWKWKK..","..KKWKWKWKWKWK..","..KKKKKKKKKKKK..","..KP............","..KP............","..KP............","..KP............","..KP............","..KKK...........","................"]},
+ /* raio */
+ bolt:{m:0,r:[
+  "................","..........KKKK..","........KKYYYK..","......KKYYYYK...",".....KYYYYYK....","....KYYYYYK.....","...KKKKYYYYKK...",
+  ".......KYYYYYK..","......KYYYYYK...",".....KYYYYK.....","....KYYYK.......","...KYYK.........","..KYK...........","..KK............","................","................"]},
+ /* pneu */
+ tire:{m:1,r:[
+  "........","....KKKK","..KKTTTT",".KTTTTTT",".KTTSSSS","KTTSSSSS","KTTSSAAA","KTTSSAAA",
+  "KTTSSAAA","KTTSSAAA","KTTSSSSS",".KTTSSSS",".KTTTTTT","..KKTTTT","....KKKK","........"]},
+ gauge:{m:0,r:passGenGauge()},
+ /* trofeu */
+ trophy:{m:1,r:[
+  "........","..KKKKKK",".KYYYYYY","KKYyyYYY","K.KYyYYY","K.KYyYYY","KKKYYYYY",".K.KYYYY",
+  "...KOOOO","....KKOO",".....KOO",".....KYY","....KKYY","...KOOOO","..KKKKKK","........"]},
+ /* chama */
+ flame:{m:1,r:[
+  "........","........",".......K","......KK","......KO",".....KOO",".K...KOO","KK..KOOR",
+  "KO..KORR","KOK.KORY","KORKKORY","KORRORYY","KORRRRYY",".KORRRYY","..KORRYY","...KKKKK"]},
+ /* estrela */
+ star:{m:1,r:[
+  "........",".......K",".......K",".......K","......KY","......KY","KKKKKKKY","KYYYYYYY",
+  ".KYYYYYY","..KYYYYY","..KYYYYY",".KYYYKKK",".KYYK...",".KYK....",".KK.....","........"]},
+ /* tubarao */
+ shark:{m:0,r:[
+  "................","................","......KK........",".....KGGK.......","....KGGGGK......","...KGGGGGGKKKK..","..KGGGGGGGGGGGK.",
+  ".KGGGGGGGGGGGGGK","KGGWGGGGGGGGGGGK","KGGGGGGGGGGGGGK.","KWWWWWWWWWWWWK..",".KWKWKWKWKWKWK..","..KKKKKKKKKKK...","................","................","................"]},
+ /* dragao (cabeca) */
+ dragon:{m:1,r:[
+  "KK......","KYK.....","KYYK.KKK",".KYKKGGG","..KGGGGG","..KGEEGG","..KGEKEG","..KGGGGG",
+  "..KGGGGG",".KGGGGGG",".KGGGKGG",".KGGGGGG",".KGWGWGW",".KGGGGGG","..KKKKKK","........"]},
+ /* diamante */
+ gem:{m:1,r:[
+  "........","........","..KKKKKK",".KLLLLLL","KLLWWLLL","KLWWLLLL","KKKKKKKK","KLLWLLLL",
+  ".KLLWLLL","..KLLLLL","...KLLLL","....KLLL",".....KLL","......KL",".......K","........"]},
+ /* nitro / lata */
+ nitro:{m:1,r:[
+  "........","....KKKK","...KBBBB","...KBBBB","..KKKKKK",".KBBBLLB",".KBBLBBB",".KBBBBBB",
+  ".KBBWWWW",".KBBWKKW",".KBBWWWW",".KBBBBBB",".KDDDDDD","..KKKKKK","........","........"]},
+ /* rei (carro verde + coroa) */
+ king:{m:1,r:[
+  "..K...K.","..KY.KYK","..KYKKYY","..KYYYYY","...KKKKK","..KBGGGG",".KBGGGGG","KKBGGGGG",
+  "KBBBBBBB","KBHHBBBB","KBHHBQqQ","KBBBBQQQ","KDDDDQqQ","TTKDDDDD","TTTKKKKK","TTT....."]},
+ /* asas */
+ wing:{m:1,r:[
+  "........","........","........","........","K.......","KK......","KWK.....","KWWK....",
+  "KWWWK...","KWWWWK..",".KWWWWK.","..KWWWWK","...KKWWK","......KK","........","........"]}
+};
+/* paletas */
+var PASS_PAL={
+ K:'#1b1b2f',W:'#ffffff',R:'#ff4d4d',Y:'#ffd93d',y:'#fff3a8',O:'#e09f1f',G:'#7a8b99',B:'#e63946',L:'#ff8a93',D:'#9c1f2b',
+ V:'#10213a',T:'#23232e',S:'#dfe3ea',Q:'#2b2d42',q:'#9ca3af',H:'#fff6a8',P:'#c9ced6',N:'#ff3b30',A:'#ffd93d',E:'#fff04a',C:'#00e5ff'
+};
+
+/* ===== Definicoes dos avatares =====
+   free:true  -> gratis para todos | t:N -> desbloqueia no patamar N do Passe */
+var PASS_AVATARS=[
+ /* ---- gratuitos ---- */
+ {id:'f_helm_y',n:'Capacete Amarelo',free:1,spr:'helmet',pal:{B:'#ffd93d',L:'#fff3a8',D:'#c99a00',W:'#e63946'},bg:['#4cc9f0','#4361ee'],pat:'checker'},
+ {id:'f_helm_r',n:'Capacete Vermelho',free:1,spr:'helmet',pal:{W:'#ffd93d'},bg:['#ffd93d','#ff9f1c'],pat:'stripes'},
+ {id:'f_helm_b',n:'Capacete Azul',free:1,spr:'helmet',pal:{B:'#2a6fdb',L:'#7fb2ff',D:'#1b4a98',W:'#ffd93d'},bg:['#ffe14d','#ffb703'],pat:'rays'},
+ {id:'f_flag',n:'Bandeira Quadriculada',free:1,spr:'flag',pal:{},bg:['#7bdff2','#4895ef'],pat:'rays'},
+ {id:'f_car_r',n:'Raio GT',free:1,spr:'car',pal:{G:'#10213a'},bg:['#ffd93d','#ff9f1c'],pat:'checker'},
+ {id:'f_car_y',n:'Hatch Turbo',free:1,spr:'car',pal:{B:'#ffc300',L:'#ffe680',D:'#b88a00',G:'#10213a'},bg:['#3a86ff','#1b1b2f'],pat:'grid'},
+ {id:'f_car_b',n:'Muscle V8',free:1,spr:'car',pal:{B:'#2a6fdb',L:'#7fb2ff',D:'#1b4a98',G:'#10213a'},bg:['#ffd93d','#ff7b00'],pat:'stripes'},
+ {id:'f_crown',n:'Coroa',free:1,spr:'crown',pal:{},bg:['#9b5de5','#4361ee'],pat:'rays'},
+ {id:'f_bolt',n:'Raio de Velocidade',free:1,spr:'bolt',pal:{},bg:['#1b1b2f','#4361ee'],pat:'grid'},
+ {id:'f_tire',n:'Pneu Turbo',free:1,spr:'tire',pal:{},bg:['#ffd93d','#e63946'],pat:'checker'},
+ {id:'f_gauge',n:'Velocímetro',free:1,spr:'gauge',pal:{},bg:['#2b2d42','#4361ee'],pat:'dots'},
+ {id:'f_king',n:'O King',free:1,spr:'king',pal:{B:'#2ecc71',L:'#8affb0',D:'#179a58',G:'#10213a'},bg:['#179a58','#0b5d36'],pat:'rays'},
+ /* ---- exclusivos do Passe ---- */
+ {id:'e_neon',n:'Piloto Neon',t:4,spr:'helmet',pal:{B:'#27358f',L:'#6f86ff',D:'#161f5c',W:'#00e5ff',V:'#00d9ff',R:'#ffffff',G:'#00e5ff'},bg:['#7209b7','#f72585'],pat:'grid',spark:1},
+ {id:'e_flame',n:'Chamas Turbo',t:11,spr:'flame',pal:{O:'#ff7a00',R:'#ff3b30',Y:'#ffe14d'},bg:['#2b0a3d','#ff3b30'],pat:'rays',spark:1},
+ {id:'e_trophy',n:'Troféu de Ouro',t:19,spr:'trophy',pal:{},bg:['#ffd93d','#f77f00'],pat:'rays',spark:1},
+ {id:'e_pink',n:'Cometa Rosa',t:27,spr:'car',pal:{B:'#ff2e93',L:'#ff9ccc',D:'#b3105f',G:'#3a0b2e'},bg:['#ffafcc','#7209b7'],pat:'checker',spark:1},
+ {id:'e_nitro',n:'Nitro Azul',t:34,spr:'flame',pal:{O:'#1e90ff',R:'#2f6bff',Y:'#e6fbff'},bg:['#0b1026','#00b4d8'],pat:'rays',spark:1},
+ {id:'e_gold_helm',n:'Capacete Ouro',t:42,spr:'helmet',pal:{B:'#ffd43b',L:'#fff3a8',D:'#b07f00',W:'#1b1b2f',V:'#2a1a00',R:'#ffd43b',G:'#e0a800'},bg:['#1b1b2f','#6a00f4'],pat:'rays',spark:1},
+ {id:'e_royal',n:'Coroa Real',t:49,spr:'crown',pal:{R:'#ff2e63'},bg:['#111118','#b8860b'],pat:'checker',spark:1},
+ {id:'e_shark',n:'Tubarão Turbo',t:57,spr:'shark',pal:{G:'#4aa3df',W:'#eaf6ff'},bg:['#023e8a','#00b4d8'],pat:'rays',spark:1},
+ {id:'e_diamond',n:'Diamante Turbo',t:64,spr:'gem',pal:{L:'#7df9ff',W:'#ffffff'},bg:['#10002b','#7b2cbf'],pat:'rays',spark:1},
+ {id:'e_dragon',n:'Dragão de Blocos',t:74,spr:'dragon',pal:{G:'#7ee830',E:'#fff04a',Y:'#ff9f1c',W:'#ffffff'},bg:['#240046','#e63946'],pat:'rays',spark:1},
+ {id:'e_king_gold',n:'King Dourado',t:81,spr:'king',pal:{B:'#ffd43b',L:'#fff3a8',D:'#b07f00',G:'#2a1a00',Q:'#6b4a00'},bg:['#1b1b2f','#ffd93d'],pat:'rays',spark:1},
+ {id:'e_aurora',n:'Aurora Imperial',t:89,spr:'star',pal:{Y:'#e0fbff',K:'#0b1026'},bg:['#00f5d4','#7209b7'],pat:'rays',spark:1},
+ {id:'e_legend',n:'Capacete Lendário',t:96,spr:'helmet',pal:{B:'#ffffff',L:'#ffffff',D:'#c9d6e8',W:'#ffd43b',V:'#1b1b2f',R:'#ff4fd8',G:'#ffd43b'},bg:['#ff006e','#3a86ff'],pat:'rays',spark:1},
+ {id:'e_emperor',n:'Imperador Dourado',t:100,spr:'king',pal:{B:'#fff7d6',L:'#ffffff',D:'#e0a800',G:'#3a2a00',Q:'#6b4a00',Y:'#ffd43b',H:'#fff04a'},bg:['#ff006e','#ffd43b'],pat:'rays',spark:2}
+];
+
+function passAvSvg(a){
+ var S=PASS_SPR[a.spr],P=Object.assign({},PASS_PAL,a.pal||{}),o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">';
+ o+='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a.bg[0]+'"/><stop offset="1" stop-color="'+a.bg[1]+'"/></linearGradient></defs><rect width="16" height="16" fill="url(#g)"/>';
+ var pt=a.pat,i,j;
+ if(pt==='checker'){for(i=0;i<8;i++)for(j=0;j<8;j++)if((i+j)%2===0)o+='<rect x="'+i*2+'" y="'+j*2+'" width="2" height="2" fill="#fff" opacity=".13"/>'}
+ else if(pt==='stripes'){for(i=-2;i<10;i++)o+='<polygon points="'+(i*2)+',16 '+(i*2+1)+',16 '+(i*2+17)+',0 '+(i*2+16)+',0" fill="#fff" opacity=".14"/>'}
+ else if(pt==='rays'){for(i=0;i<12;i+=2){var a1=i/12*Math.PI*2,a2=(i+1)/12*Math.PI*2;o+='<polygon points="8,8 '+(8+Math.cos(a1)*20).toFixed(2)+','+(8+Math.sin(a1)*20).toFixed(2)+' '+(8+Math.cos(a2)*20).toFixed(2)+','+(8+Math.sin(a2)*20).toFixed(2)+'" fill="#fff" opacity=".14"/>'}}
+ else if(pt==='dots'){for(i=0;i<4;i++)for(j=0;j<4;j++)o+='<rect x="'+(i*4+1)+'" y="'+(j*4+1)+'" width="1" height="1" fill="#fff" opacity=".28"/>'}
+ else if(pt==='grid'){for(i=0;i<16;i+=4)o+='<rect x="'+i+'" y="0" width=".5" height="16" fill="#fff" opacity=".13"/><rect x="0" y="'+i+'" width="16" height=".5" fill="#fff" opacity=".13"/>'}
+ /* sombra do sprite */
+ var cells=[],r,c,ch;
+ for(r=0;r<16;r++){var row=S.r[r];if(S.m)row=row+row.split('').reverse().join('');
+  for(c=0;c<16;c++){ch=row[c];if(ch&&ch!=='.')cells.push([c,r,P[ch]||'#f0f'])}}
+ for(i=0;i<cells.length;i++)o+='<rect x="'+cells[i][0]+'" y="'+(cells[i][1]+.5)+'" width="1" height="1" fill="#000" opacity=".18"/>';
+ for(i=0;i<cells.length;i++)o+='<rect x="'+cells[i][0]+'" y="'+cells[i][1]+'" width="1.02" height="1.02" fill="'+cells[i][2]+'"/>';
+ if(a.spark){var sp=a.spark>1?[[2,2],[13,3],[3,12],[12,13],[7,1],[14,9],[1,8]]:[[2,2],[13,3],[3,13],[12,12]];
+  for(i=0;i<sp.length;i++)o+='<rect x="'+sp[i][0]+'" y="'+sp[i][1]+'" width="1" height="1" fill="#fff"/><rect x="'+(sp[i][0]-1)+'" y="'+sp[i][1]+'" width="3" height="1" fill="#fff" opacity=".35"/><rect x="'+sp[i][0]+'" y="'+(sp[i][1]-1)+'" width="1" height="3" fill="#fff" opacity=".35"/>'}
+ return o+'</svg>';
+}
+
+
+    /* ---------- Catálogo visual (pinturas, rodas, chamas, molduras) ---------- */
+    var PASS_COS={
+        paint:[
+            {id:'pt_laranja',n:'Laranja Neon',c:0xff6a00,t:3},{id:'pt_azul',n:'Azul Elétrico',c:0x1e90ff,t:8},
+            {id:'pt_lima',n:'Verde Lima',c:0x9dff00,t:14},{id:'pt_roxo',n:'Roxo Galáctico',c:0x8a2be2,t:20},
+            {id:'pt_rosa',n:'Rosa Choque',c:0xff1493,t:28},{id:'pt_ciano',n:'Ciano Glacial',c:0x00e5ff,t:35},
+            {id:'pt_preto',n:'Preto Fosco',c:0x1c1c24,t:44},{id:'pt_perola',n:'Branco Pérola',c:0xf4f1ea,t:52},
+            {id:'pt_ouro',n:'Ouro Real',c:0xffc400,t:63},{id:'pt_carmim',n:'Carmim Metálico',c:0xb3001b,t:72},
+            {id:'pt_cromo',n:'Cromo Espelhado',c:0xcfd6e0,t:80},{id:'pt_esmeralda',n:'Verde Esmeralda',c:0x00a86b,t:92}],
+        wheel:[
+            {id:'wh_dourada',n:'Rodas Douradas',c:0xffd43b,t:6},{id:'wh_vermelha',n:'Rodas Vermelhas',c:0xff2d2d,t:16},
+            {id:'wh_azul',n:'Rodas Azul Neon',c:0x2f6bff,t:22},{id:'wh_verde',n:'Rodas Verde Ácido',c:0x9dff00,t:32},
+            {id:'wh_rosa',n:'Rodas Rosa',c:0xff4fd8,t:46},{id:'wh_gelo',n:'Rodas Branco Gelo',c:0xe6fbff,t:58},
+            {id:'wh_plasma',n:'Rodas Ciano Plasma',c:0x00f5ff,t:68},{id:'wh_imperial',n:'Rodas Imperiais',c:0xffa800,t:88}],
+        flame:[
+            {id:'fl_azul',n:'Nitro Azul',c:0x2f9bff,t:18},{id:'fl_verde',n:'Nitro Verde',c:0x39ff6a,t:38},
+            {id:'fl_roxo',n:'Nitro Roxo',c:0xb14bff,t:50},{id:'fl_rosa',n:'Nitro Rosa',c:0xff4fd8,t:65},
+            {id:'fl_branco',n:'Nitro Branco-Ouro',c:0xfff2b0,t:78}],
+        frame:[
+            {id:'fr_bronze',n:'Moldura Bronze',t:7},{id:'fr_prata',n:'Moldura Prata',t:30},
+            {id:'fr_ouro',n:'Moldura Ouro',t:60},{id:'fr_neon',n:'Moldura Neon',t:83},
+            {id:'fr_lenda',n:'Moldura Lendária',t:100}]
+    };
+    var PASS_DEFAULT_AV='f_helm_y';
+    var PASS_TIERS=100;
+    var PASS_XP={finish:20,pod2:15,pod3:10,win:50,mode:50,flag:5,online:10};
+    /* custo (XP) para ir do patamar t para o t+1 */
+    function passCost(t){return t<=10?100:t<=30?160:t<=60?240:t<=90?320:400}
+    var PASS_NEED=(function(){var a=[0,0],s=0;for(var t=1;t<PASS_TIERS;t++){s+=passCost(t);a.push(s)}return a})(); /* PASS_NEED[t] = XP total p/ atingir o patamar t */
+    function passTierOfXp(xp){var t=1;while(t<PASS_TIERS&&xp>=PASS_NEED[t+1])t++;return t}
+
+    /* ---------- Tabela de recompensas (100 patamares) ---------- */
+    var PASS_REW=(function(){
+        var R=[];for(var t=0;t<=PASS_TIERS;t++)R.push([]);
+        function add(t,it){R[t].push(it)}
+        CARS.forEach(function(d){if(d.passUnlock)add(d.passUnlock,{k:'car',id:d.id,n:d.n,c:d.c})});
+        PASS_AVATARS.forEach(function(a){if(a.t)add(a.t,{k:'avatar',id:a.id,n:a.n})});
+        ['paint','wheel','flame','frame'].forEach(function(k){PASS_COS[k].forEach(function(x){add(x.t,{k:k,id:x.id,n:x.n,c:x.c})})});
+        var bonus={25:500,50:1000,75:1500,100:3000};
+        for(var t2=1;t2<=PASS_TIERS;t2++){
+            var amt=bonus[t2]||0;
+            if(!R[t2].length&&!amt)amt=Math.round((60+4*t2)/10)*10;
+            if(amt)R[t2].unshift({k:'coins',n:'$ '+amt.toLocaleString('pt-BR'),amt:amt,big:!!bonus[t2]});
+        }
+        return R;
+    })();
+
+    /* ---------- Missões (100) ---------- */
+    var PASS_LV_XP=[40,80,150,280,500],PASS_LV_COIN=[0,0,50,100,250];
+    var PASS_CATS=[
+        {id:'race',ic:'🏁',n:'Corrida'},{id:'skill',ic:'⚡',n:'Habilidade'},{id:'multi',ic:'🌐',n:'Multiplayer'},
+        {id:'collect',ic:'🚗',n:'Colecionador'},{id:'ach',ic:'🏅',n:'Conquistas'}
+    ];
+    var PASS_MISSIONS=[];
+    (function(){
+        var C=function(){return passLoad().c};
+        var seq=0;
+        function plural(n,a,b){return n===1?a:b}
+        function G(cat,ic,goals,lvs,names,desc,get){
+            goals.forEach(function(g,i){
+                seq++;
+                PASS_MISSIONS.push({id:'m'+('00'+seq).slice(-3),cat:cat,ic:ic,n:names[i],d:desc(typeof g==='function'?g():g,g),
+                    goal:typeof g==='function'?g:g,lv:lvs[i],xp:PASS_LV_XP[lvs[i]],coins:PASS_LV_COIN[lvs[i]],get:get});
+            });
+        }
+        function K(key){return function(){return C()[key]||0}}
+        function nTracks(){return (typeof TRACKS!=='undefined'&&TRACKS.length)||10}
+        var ct=function(k){return function(){return (C()[k]||[]).length}};
+        /* --- CORRIDA --- */
+        G('race','🏁',[1,10,25,50],[0,1,2,3],['Largada!','Pé na estrada','Maratonista','Resistência total'],function(g){return 'Termine '+g+' '+plural(g,'corrida','corridas')+'.'},K('races'));
+        G('race','🥇',[1,5,10,25,50,100],[0,1,2,3,3,4],['Sabor de vitória','Pegando o jeito','Dezena de ouro','Rei do pedaço','Meio centenário','Centenário do asfalto'],function(g){return 'Vença '+g+' '+plural(g,'corrida','corridas')+'.'},K('wins'));
+        G('race','🥉',[5,25],[1,2],['Frequentador do pódio','Dono do pódio'],function(g){return 'Termine no top 3 em '+g+' corridas.'},K('pods'));
+        G('race','🗺️',[3,6,'ALL'],[1,2,3],['Turista de pistas','Explorador','Conhece tudo'],function(g,raw){return raw==='ALL'?'Termine corridas em todas as pistas.':'Termine corridas em '+g+' pistas diferentes.'},ct('tr'));
+        PASS_MISSIONS.slice(-3).forEach(function(m){if(m.goal==='ALL')m.goal=nTracks;m.d=m.goal===nTracks?'Termine corridas em todas as pistas.':m.d});
+        G('race','🏆',[3],[2],['Campeão regional'],function(){return 'Vença em 3 pistas diferentes.'},ct('tw'));
+        G('race','☠️',[1,5],[1,2],['Último sobrevivente','Mestre da eliminação'],function(g){return 'Vença '+g+' '+plural(g,'corrida','corridas')+' de Eliminação.'},K('elim'));
+        G('race','🪖',[1,5],[1,2],['Soldado do asfalto','General do combate'],function(g){return 'Vença '+g+' '+plural(g,'Corrida Combate','Corridas Combate')+'.'},K('cmb'));
+        /* --- HABILIDADE --- */
+        G('skill','🚀',[150,200,250,300,350],[0,1,2,3,4],['Acelerando','Passando dos 200','Radar estourado','Quase supersônico','Barreira do som'],function(g){return 'Atinja '+g+' km/h em uma corrida.'},K('top'));
+        G('skill','🔥',[30,120,600],[0,1,3],['Primeira dose','Viciado em nitro','Tanque sem fundo'],function(g){return 'Use nitro por '+(g>=120?(g/60)+' minutos':g+' segundos')+' no total.'},K('nit'));
+        G('skill','🛣️',[5,25,100],[0,1,3],['Esquentando os pneus','Rodando por aí','Quase volta ao mundo'],function(g){return 'Percorra '+g+' km em corridas.'},K('km'));
+        G('skill','🔁',[10,50],[1,2],['Voltas e mais voltas','Rato de pista'],function(g){return 'Complete '+g+' voltas.'},K('laps'));
+        G('skill','💨',[10,50,250],[0,2,3],['Passou o carro','Ultrapassagem fácil','Tubarão do asfalto'],function(g){return 'Ultrapasse '+g+' adversários em corridas.'},K('ovt'));
+        G('skill','🔥',[3,7],[2,3],['Embalado','Invencível'],function(g){return 'Vença '+g+' corridas seguidas.'},K('strk'));
+        G('skill','🎯',[5,25],[1,3],['Mira treinada','Sniper dos blocos'],function(g){return 'Acerte '+g+' mísseis na Corrida Combate.'},K('mhit'));
+        /* --- MULTIPLAYER --- */
+        G('multi','👥',[1,5,25,100],[0,1,2,3],['Primeira sala','Habitué','Veterano online','Lenda das salas'],function(g){return 'Termine '+g+' '+plural(g,'corrida','corridas')+' em sala com amigos.'},K('onr'));
+        G('multi','🌐',[1,5,25,100],[1,2,3,4],['Vitória entre amigos','Fera do online','Imbatível na sala','Rei das salas'],function(g){return 'Vença '+g+' '+plural(g,'corrida','corridas')+' em sala com amigos.'},K('onw'));
+        G('multi','💎',[1,5],[1,2],['Caçador de gemas','Rei das gemas'],function(g){return 'Vença '+g+' '+plural(g,'partida','partidas')+' de Pique-Gema.'},K('gem'));
+        G('multi','⚽',[1,5,10],[1,2,3],['Craque','Camisa 10','Artilheiro do time'],function(g){return 'Vença '+g+' '+plural(g,'partida','partidas')+' de Futebol 3v3.'},K('soc'));
+        G('multi','🏐',[1,5],[1,2],['Levantou a bola','Mestre do vôlei'],function(g){return 'Vença '+g+' '+plural(g,'partida','partidas')+' de Vôlei 3v3.'},K('vol'));
+        G('multi','🚩',[1,5],[1,2],['Pique-bandeira!','Dono da bandeira'],function(g){return 'Vença '+g+' '+plural(g,'partida','partidas')+' de Pique-Bandeira 3v3.'},K('flg'));
+        G('multi','🏴',[5,25],[1,2],['Ladrão de bandeiras','Mestre dos assaltos'],function(g){return 'Capture '+g+' bandeiras.'},K('fcap'));
+        G('multi','🤝',[3],[0],['Turma do pit stop'],function(){return 'Tenha 3 amigos na lista.'},function(){return (typeof friends!=='undefined'&&friends.length)||0});
+        /* --- COLECIONADOR --- */
+        var nCars=function(){var n=0;CARS.forEach(function(c){if(!c.admOnly&&canUseCar(c))n++});return n};
+        var maxCls=function(){var m=0;CARS.forEach(function(c){if(!c.admOnly&&canUseCar(c)){var i=CLASS_DEF.indexOf(carClass(c));if(i>m)m=i}});return m};
+        G('collect','🚗',[5,10,15,25,35],[0,1,2,3,4],['Garagem iniciante','Garagem animada','Garagem cheia','Colecionador','Dono do showroom'],function(g){return 'Tenha '+g+' carros liberados.'},nCars);
+        G('collect','🛒',[1,3,5],[0,1,2],['Primeira compra','Cliente fiel','Cliente VIP'],function(g){return 'Compre '+g+' '+plural(g,'carro','carros')+' na Loja.'},function(){return ownedShopIds.length});
+        [['Carro Raro',1,'Raro'],['Carro Épico',2,'Épico'],['Carro Lendário',3,'Lendário'],['Carro Insano',4,'Insano']].forEach(function(a,i){
+            G('collect','💠',[a[1]],[i+1],[a[0]],function(){return 'Tenha um carro da classe '+a[2]+' liberado.'},maxCls);
+        });
+        G('collect','💰',[1000,5000,10000,25000],[0,1,2,3],['Cofrinho','Cofre cheio','Magnata','Bilionário dos blocos'],function(g){return 'Junte '+fmtMoney(g)+' de saldo.'},function(){return cash});
+        G('collect','🎨',[5],[1],['Pintor de carros'],function(){return 'Libere 5 pinturas no Passe.'},function(){return passCount('paint')});
+        G('collect','🛞',[4],[1],['Rodas de respeito'],function(){return 'Libere 4 rodas no Passe.'},function(){return passCount('wheel')});
+        G('collect','📸',[6],[2],['Galeria de pilotos'],function(){return 'Libere 6 fotos de perfil exclusivas do Passe.'},function(){return passCount('avatar')});
+        G('collect','🏎️',[3],[2],['Garagem do Passe'],function(){return 'Libere 3 carros exclusivos do Passe.'},function(){return passCount('car')});
+        /* --- CONQUISTAS --- */
+        var achN=function(){var u=achLoad().u,n=0;for(var k in u)if(u[k])n++;return n};
+        G('ach','🏅',[3,6,10,15,20,25,30,35,40,45],[0,0,1,1,2,2,3,3,4,4],['Primeiros troféus','Estante enchendo','Caçador de troféus','Dedicado','Colecionador de medalhas','Meio caminho','Sala de troféus','Quase lá','Elite das conquistas','Lenda das conquistas'],function(g){return 'Desbloqueie '+g+' conquistas.'},achN);
+        [['king','🤴','Derrubou o Rei','Conquiste "Rei derrubado".',2],['rk2','💜','Classe Épica','Conquiste "Épico!".',2],['rk3','💛','Classe Lendária','Conquiste "Lendário!".',3],
+         ['soc10','🥅','Artilheiro','Conquiste "Artilheiro do time".',3],['gol50','👟','Goleador','Conquiste "Goleador".',3],['tall','🌎','Conhece o mundo','Conquiste "Conhece tudo".',3],
+         ['wall','🏅','Campeão absoluto','Conquiste "Campeão em tudo".',3],['call','🏛️','Dono de tudo','Conquiste "Colecionador".',4],['w500','🌟','Lenda do asfalto','Conquiste "Lenda do asfalto".',4],['plat','🏆','PLATINA','Conquiste a PLATINA.',4]
+        ].forEach(function(a){
+            G('ach',a[1],[1],[a[4]],[a[2]],function(){return a[3]},function(){return achLoad().u[a[0]]?1:0});
+        });
+    })();
+    function passCount(kind){
+        var t=passTierNow(),n=0;
+        if(kind==='avatar'){PASS_AVATARS.forEach(function(a){if(a.t&&a.t<=t)n++});return n}
+        if(kind==='car'){CARS.forEach(function(c){if(c.passUnlock&&c.passUnlock<=t)n++});return n}
+        PASS_COS[kind].forEach(function(x){if(x.t<=t)n++});return n;
+    }
+
+    /* ---------- Estado, assinatura e anti-adulteração ---------- */
+    var PS=null,PASS_PEER={},PASS_Q=[],PASS_BUSY=false,PASS_TAMPER=0;
+    function passH(str,seed){var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed,i,ch;for(i=0;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+        h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+        return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
+    var PASS_SALT=['tb','r$','pa','ss','#9','x'].join('');
+    function passSig(pid,json){return passH(PASS_SALT+'|'+pid+'|'+json,7)+passH(json+'|'+pid+'|'+PASS_SALT,31)}
+    function passLs(k){try{return localStorage.getItem(k)}catch(e){return null}}
+    function passLsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+    function passFresh(){return {v:1,xp:0,c:{},done:{},paid:0,eq:{av:PASS_DEFAULT_AV,fr:'',paint:'',wheel:'',flame:''}}}
+    function passNorm(o){
+        var f=passFresh();if(!o||typeof o!=='object')return f;
+        f.xp=Math.max(0,Math.floor(+o.xp||0));
+        if(o.c&&typeof o.c==='object')f.c=o.c;
+        if(o.done&&typeof o.done==='object')f.done=o.done;
+        f.paid=Math.max(0,Math.min(PASS_TIERS,Math.floor(+o.paid||0)));
+        if(o.eq&&typeof o.eq==='object')['av','fr','paint','wheel','flame'].forEach(function(k){if(typeof o.eq[k]==='string')f.eq[k]=o.eq[k]});
+        return f;
+    }
+    function passTryRead(key,pid){
+        var raw=passLs(key);if(!raw)return null;
+        try{var o=JSON.parse(raw);if(o&&typeof o.d==='string'&&o.s===passSig(pid,o.d))return JSON.parse(o.d)}catch(e){}
+        return false; /* existe, mas inválido */
+    }
+    function passLoad(){
+        var pid=(typeof prof!=='undefined'&&prof&&prof.id)?prof.id:'guest';
+        if(PS&&PS.pid===pid)return PS;
+        var a=passTryRead('tbr_pass_'+pid,pid),core=null,tamper=false;
+        if(a)core=a;
+        else{
+            var b=passTryRead('tbr_pass_'+pid+'_bk',pid);
+            if(b)core=b;
+            if(a===false)tamper=true;
+        }
+        PS=passNorm(core);PS.pid=pid;
+        if(tamper){PASS_TAMPER=Date.now();try{toast('⚠️ Dados do Passe alterados fora do jogo: progresso restaurado.')}catch(e){}}
+        if(!core)passSave();
+        return PS;
+    }
+    function passSave(){
+        if(!PS||PS.pid==='guest')return;
+        var core={v:PS.v,xp:PS.xp,c:PS.c,done:PS.done,paid:PS.paid,eq:PS.eq},json=JSON.stringify(core),key='tbr_pass_'+PS.pid;
+        var old=passLs(key);if(old){try{var oo=JSON.parse(old);if(oo&&oo.s===passSig(PS.pid,oo.d))passLsSet(key+'_bk',old)}catch(e){}}
+        passLsSet(key,JSON.stringify({d:json,s:passSig(PS.pid,json)}));
+    }
+    function passXp(p){p=p||passLoad();var x=p.xp;PASS_MISSIONS.forEach(function(m){if(p.done[m.id])x+=m.xp});return x}
+    function passTierNow(){return passTierOfXp(passXp(passLoad()))}
+    function passMissionDone(){var n=0,p=passLoad();PASS_MISSIONS.forEach(function(m){if(p.done[m.id])n++});return n}
+    function passGoal(m){return typeof m.goal==='function'?m.goal():m.goal}
+    function passVal(m){var v=0;try{v=+m.get()||0}catch(e){v=0}return v}
+
+    /* ---------- Avisos (pop-ups) ---------- */
+    function passPop(ic,small,title,extra){PASS_Q.push({ic:ic,s:small,t:title,e:extra||''});passPump()}
+    function passPump(){
+        if(PASS_BUSY||!PASS_Q.length)return;
+        var it=PASS_Q.shift();PASS_BUSY=true;
+        var el=document.getElementById('passPop');if(!el)return;
+        el.innerHTML='<div class="pp-ic">'+it.ic+'</div><div><small>'+it.s+'</small><b>'+it.t+'</b>'+(it.e?'<em>'+it.e+'</em>':'')+'</div>';
+        requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('show')})});
+        setTimeout(function(){el.classList.remove('show');setTimeout(function(){PASS_BUSY=false;passPump()},480)},3000);
+    }
+    function passRewText(it){return it.k==='coins'?'+'+fmtMoney(it.amt):({car:'Carro: ',avatar:'Foto: ',paint:'Pintura: ',wheel:'',flame:'',frame:''}[it.k]||'')+it.n}
+
+    /* ---------- Verificação de missões / patamares ---------- */
+    function passCheck(){
+        var p=passLoad();if(!p||p.pid==='guest')return;
+        var changed=false,guard=0,again=true;
+        while(again&&guard++<6){
+            again=false;
+            PASS_MISSIONS.forEach(function(m){
+                if(p.done[m.id])return;
+                if(passVal(m)>=passGoal(m)){
+                    p.done[m.id]=Date.now();changed=true;again=true;
+                    if(m.coins)addCash(m.coins);
+                    passPop(m.ic,'🎯 Missão concluída!',m.n,'+'+m.xp+' XP'+(m.coins?' · +'+fmtMoney(m.coins):''));
+                }
+            });
+            var t=passTierOfXp(passXp(p));
+            if(t>p.paid){
+                for(var i=p.paid+1;i<=t;i++){
+                    var its=PASS_REW[i]||[],txt=[];
+                    its.forEach(function(it){if(it.k==='coins')addCash(it.amt);txt.push(passRewText(it))});
+                    if(i>1||its.length){var nm2=its.filter(function(x){return x.k!=='coins'}).map(function(x){return x.n}).join(' + ');passPop(its.some(function(x){return x.k==='car'})?'🏎️':'🎁','🏁 Patamar '+i+' do Passe!',nm2||'Moedas',its.map(function(x){return x.k==='coins'?passRewText(x):PASS_KIND_LBL[x.k]}).join(' · '))}
+                }
+                p.paid=t;changed=true;again=true;
+            }
+        }
+        if(changed){passSave();passRefreshHeader();passRenderOpen()}
+    }
+    function passAddXp(n){var p=passLoad();if(!p||p.pid==='guest')return;p.xp+=Math.max(0,Math.floor(n));}
+
+    /* ---------- Eventos de jogo (via achEvent) ---------- */
+    function passHumans(){try{return !!(roomActive&&racers&&racers.some(function(r){return r.net&&String(r.key||'').indexOf('p:')===0}))}catch(e){return false}}
+    function passOnEvent(type,d){
+        var p=passLoad();if(!p||p.pid==='guest')return;
+        var c=p.c,inc=function(k,n){c[k]=(c[k]||0)+(n||1)},arr=function(k,v){var a=c[k]=c[k]||[];if(v&&a.indexOf(v)<0)a.push(v)};
+        var trn=(typeof TRACKS!=='undefined'&&TRACKS[trackIdx]&&TRACKS[trackIdx].name)||'';
+        var hum=passHumans();
+        if(type==='finish'){
+            passFlush(true);
+            var pos=(d&&+d.pos)||99;
+            if(typeof raceT==='number'&&raceT<8)return;
+            inc('races');arr('tr',trn);
+            var xp=PASS_XP.finish+(pos===2?PASS_XP.pod2:pos===3?PASS_XP.pod3:0);
+            if(hum){inc('onr');xp+=PASS_XP.online}
+            if(pos<=3&&!(d&&d.king))inc('pods');
+            if(pos>1)c.cstrk=0;
+            passAddXp(xp);
+        }else if(type==='win'){
+            inc('wins');arr('tw',trn);
+            if(d&&d.elim)inc('elim');if(d&&d.combat)inc('cmb');
+            if(hum)inc('onw');
+            c.cstrk=(c.cstrk||0)+1;if(c.cstrk>(c.strk||0))c.strk=c.cstrk;
+            passAddXp(PASS_XP.win);
+        }else if(type==='gem_win'){inc('gem');if(hum)inc('onw');passAddXp(PASS_XP.mode)}
+        else if(type==='sc_win'){
+            if(d&&d.kind==='volley')inc('vol');else if(d&&d.kind==='flag')inc('flg');else inc('soc');
+            if(hum)inc('onw');passAddXp(PASS_XP.mode);
+        }
+        else if(type==='missile_hit')inc('mhit');
+        else if(type==='flag_cap'){inc('fcap');passAddXp(PASS_XP.flag)}
+        else return;
+        passSave();passCheck();
+    }
+    /* medições por frame (velocidade, nitro, distância, voltas, ultrapassagens) */
+    var PT={prev:'',lastLaps:0,ord:-1,cand:-1,ovT:0,nit:0,km:0,flushT:0,chkT:1,dirty:false};
+    function passFlush(final){
+        var p=passLoad();if(!p||p.pid==='guest')return;
+        var c=p.c;
+        try{if(typeof lapTimes!=='undefined'&&lapTimes.length>PT.lastLaps){c.laps=(c.laps||0)+(lapTimes.length-PT.lastLaps);PT.lastLaps=lapTimes.length;PT.dirty=true}}catch(e){}
+        if(PT.nit>0){c.nit=Math.round(((c.nit||0)+PT.nit)*10)/10;PT.nit=0;PT.dirty=true}
+        if(PT.km>0){c.km=Math.round(((c.km||0)+PT.km)*100)/100;PT.km=0;PT.dirty=true}
+        if(PT.dirty){PT.dirty=false;passSave()}
+    }
+    function passTick(dt){
+        try{
+            if(typeof prof==='undefined'||!prof||!prof.id)return;
+            var st=state,p=passLoad();
+            if(st==='race'&&player&&!player.fin&&!player.elim&&dt>0&&dt<.5){
+                if(PT.prev!=='race'){PT.lastLaps=lapTimes.length;PT.ord=-1;PT.cand=-1;PT.flushT=0}
+                var spd=Math.abs(player.s||0)*3.2,c=p.c;
+                if(spd>(c.top||0)){c.top=Math.round(spd);PT.dirty=true}
+                if(player.nOn&&spd>5)PT.nit+=dt;
+                PT.km+=spd*dt/3600;
+                if(lapTimes.length>PT.lastLaps){c.laps=(c.laps||0)+(lapTimes.length-PT.lastLaps);PT.lastLaps=lapTimes.length;PT.dirty=true}
+                PT.ovT-=dt;
+                if(PT.ovT<=0){
+                    PT.ovT=.4;
+                    if(!(soccerMode||volleyMode||flagMode||gemHuntMode)&&typeof raceT==='number'&&raceT>6){
+                        var idx=getSortedRacers().indexOf(player);
+                        if(idx>=0){
+                            if(PT.ord<0)PT.ord=idx;
+                            else if(idx<PT.ord){if(PT.cand===idx){c.ovt=(c.ovt||0)+(PT.ord-idx);PT.ord=idx;PT.dirty=true}else PT.cand=idx}
+                            else{PT.ord=idx;PT.cand=-1}
+                        }
+                    }
+                }
+                PT.flushT+=dt;if(PT.flushT>8){PT.flushT=0;passFlush()}
+            }
+            if(PT.prev==='race'&&st!=='race')passFlush(true);
+            PT.prev=st;
+            PT.chkT-=dt;
+            if(PT.chkT<=0){PT.chkT=2;passCheck()}
+        }catch(e){}
+    }
+
+    /* ---------- Avatares: ajudantes ---------- */
+    var PASS_AVMAP={};PASS_AVATARS.forEach(function(a){PASS_AVMAP[a.id]=a});
+    var PASS_URI={};
+    function passAvUri(id){var a=PASS_AVMAP[id]||PASS_AVMAP[PASS_DEFAULT_AV];if(!PASS_URI[a.id])PASS_URI[a.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(passAvSvg(a));return PASS_URI[a.id]}
+    function passAvOwned(id){var a=PASS_AVMAP[id];if(!a)return false;return !!a.free||passTierNow()>=a.t}
+    function passFrOwned(id){if(!id)return true;var f=PASS_COS.frame.filter(function(x){return x.id===id})[0];return !!f&&passTierNow()>=f.t}
+    function passCleanAv(v){return (typeof v==='string'&&PASS_AVMAP[v])?v:''}
+    function passCleanFr(v){return (typeof v==='string'&&PASS_COS.frame.some(function(x){return x.id===v}))?v:''}
+    function passMyAv(){var e=passLoad().eq;return passAvOwned(e.av)?e.av:PASS_DEFAULT_AV}
+    function passMyFr(){var e=passLoad().eq;return passFrOwned(e.fr)?e.fr:''}
+    function passAvHtml(av,fr,size,cls){
+        var s=size||40;
+        return '<span class="pav '+(fr?'fr-'+fr.slice(3):'')+' '+(cls||'')+'" style="--s:'+s+'px"><img alt="" draggable="false" src="'+passAvUri(av||PASS_DEFAULT_AV)+'"></span>';
+    }
+    function passAvEl(id,size){
+        var d=PASS_PEER[id]||{},w=document.createElement('span');w.innerHTML=passAvHtml(d.av,d.fr,size||30);return w.firstChild;
+    }
+    function passRacerAv(r){
+        try{
+            if(!r)return '';
+            if(r===player)return passAvHtml(passMyAv(),passMyFr(),22,'pav-in');
+            if(r.net&&String(r.key||'').indexOf('p:')===0){var d=PASS_PEER[r.key.slice(2)]||{};return passAvHtml(d.av,d.fr,22,'pav-in')}
+        }catch(e){}
+        return '';
+    }
+    /* rede: o que sai e o que entra (apenas IDs conhecidos; nada além disso é aceito) */
+    function passOut(m){
+        try{
+            if(!m||!m.t)return m;
+            if(m.t==='hi'||m.t==='ping'||m.t==='pong'||m.t==='r_join'){m.av=passMyAv();m.fr=passMyFr()}
+            else if(m.t==='r_sync'&&Array.isArray(m.members)){
+                m.members=m.members.map(function(x){
+                    var o=Object.assign({},x);
+                    if(prof&&x.id===prof.id){o.av=passMyAv();o.fr=passMyFr()}
+                    else{var d=PASS_PEER[x.id]||{};o.av=d.av||'';o.fr=d.fr||''}
+                    return o;
+                });
+            }
+        }catch(e){}
+        return m;
+    }
+    function passPeerSet(id,av,fr){
+        id=cleanId(id);if(!id||(prof&&id===prof.id))return;
+        av=passCleanAv(av);fr=passCleanFr(fr);
+        var o=PASS_PEER[id];if(o&&o.av===av&&o.fr===fr)return;
+        PASS_PEER[id]={av:av,fr:fr};
+        var ks=Object.keys(PASS_PEER);if(ks.length>150)delete PASS_PEER[ks[0]];
+        passLsSet('tbr_peer_av',JSON.stringify(PASS_PEER));
+        try{refreshPresenceUI()}catch(e){}
+    }
+    function passNetIn(id,m){
+        try{
+            if(m.av!==undefined||m.fr!==undefined){if(m.t==='hi'||m.t==='ping'||m.t==='pong'||m.t==='r_join')passPeerSet(id,m.av,m.fr)}
+            if(m.t==='r_sync'&&Array.isArray(m.members))m.members.forEach(function(x){if(x&&x.id&&x.id!==id)passPeerSet(x.id,x.av,x.fr)});
+        }catch(e){}
+    }
+    try{var _pc=JSON.parse(passLs('tbr_peer_av')||'{}');if(_pc&&typeof _pc==='object')Object.keys(_pc).forEach(function(k){var v=_pc[k];if(v&&typeof v==='object')PASS_PEER[k]={av:passCleanAv(v.av),fr:passCleanFr(v.fr)}})}catch(e){}
+    function passBroadcastAv(){try{Object.keys(conns).forEach(function(id){send(id,{t:'hi',name:prof.name})})}catch(e){}}
+
+    /* ---------- Visual do carro (pintura, rodas, chamas) ---------- */
+    function passEqItem(kind,list){var id=passLoad().eq[kind];if(!id)return null;var it=PASS_COS[kind].filter(function(x){return x.id===id})[0];return(it&&passTierNow()>=it.t)?it:null}
+    function passPaintColor(def,base){var it=passEqItem('paint');return it?it.c:base}
+    function passCarOpts(){var w=passEqItem('wheel'),f=passEqItem('flame');return (w||f)?{wheel:w?w.c:null,flame:f?f.c:null}:null}
+    function passHasCar(d){return passTierNow()>=(d.passUnlock||999)}
+    function passHex(n){return '#'+('000000'+(n>>>0).toString(16)).slice(-6)}
+
+    /* ---------- Interface do Passe ---------- */
+    var PUI={tab:'rew',filter:'all',cat:'race'};
+    var PASS_KIND_LBL={coins:'Moedas',car:'Carro',avatar:'Foto',paint:'Pintura',wheel:'Rodas',flame:'Chama',frame:'Moldura'};
+    function passCarSvg(body,wheel,flame){
+        var b=passHex(body),w=wheel!=null?passHex(wheel):'#8a8f98';
+        return '<svg viewBox="0 0 64 36" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+
+            (flame!=null?'<rect x="1" y="21" width="8" height="3" fill="'+passHex(flame)+'"/><rect x="3" y="22" width="6" height="1" fill="#fff" opacity=".8"/>':'')+
+            '<rect x="10" y="18" width="46" height="9" fill="'+b+'"/><rect x="18" y="10" width="26" height="9" fill="'+b+'"/>'+
+            '<rect x="21" y="12" width="9" height="6" fill="#10213a"/><rect x="32" y="12" width="9" height="6" fill="#10213a"/>'+
+            '<rect x="10" y="18" width="46" height="2" fill="#fff" opacity=".28"/><rect x="52" y="20" width="4" height="3" fill="#fff6a8"/><rect x="10" y="20" width="3" height="3" fill="#ff3b30"/>'+
+            '<rect x="10" y="26" width="46" height="2" fill="#000" opacity=".25"/>'+
+            '<rect x="14" y="24" width="11" height="11" fill="#23232e"/><rect x="17" y="27" width="5" height="5" fill="'+w+'"/>'+
+            '<rect x="41" y="24" width="11" height="11" fill="#23232e"/><rect x="44" y="27" width="5" height="5" fill="'+w+'"/></svg>';
+    }
+    function passIcon(it){
+        if(it.k==='coins')return '<div class="pi-coin"><b>$</b></div>';
+        if(it.k==='car')return passCarSvg(it.c,null,null);
+        if(it.k==='paint')return '<div class="pi-sw" style="background:radial-gradient(circle at 32% 28%,#fff9,transparent 38%),'+passHex(it.c)+'"></div>';
+        if(it.k==='wheel')return '<svg viewBox="0 0 32 32" shape-rendering="crispEdges"><circle cx="16" cy="16" r="14" fill="#23232e"/><circle cx="16" cy="16" r="9" fill="'+passHex(it.c)+'"/><rect x="15" y="7" width="2" height="18" fill="#0005"/><rect x="7" y="15" width="18" height="2" fill="#0005"/><circle cx="16" cy="16" r="3" fill="#23232e"/></svg>';
+        if(it.k==='flame')return '<svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M16 2 C20 9 26 12 24 21 C23 27 19 30 16 30 C12 30 8 27 8 21 C6 13 13 10 16 2Z" fill="'+passHex(it.c)+'"/><path d="M16 14 C18 18 21 20 20 24 C19 27 17 28 16 28 C15 28 12 27 12 24 C11 20 15 18 16 14Z" fill="#fff" opacity=".85"/></svg>';
+        if(it.k==='avatar')return '<img class="pi-av" alt="" src="'+passAvUri(it.id)+'">';
+        if(it.k==='frame')return passAvHtml(PASS_DEFAULT_AV,it.id,52);
+        return '';
+    }
+    function passRefreshHeader(){
+        var el=document.getElementById('meAv');
+        if(el&&prof){el.innerHTML=passAvHtml(passMyAv(),passMyFr(),60)}
+        var b=document.getElementById('passBtn');
+        if(b&&prof)b.textContent='🏁 Passe · P'+passTierNow();
+    }
+    function passHeroUpdate(){
+        var xp=passXp(),t=passTierOfXp(xp),max=t>=PASS_TIERS;
+        var cur=PASS_NEED[t],nxt=max?cur:PASS_NEED[t+1],pct=max?100:Math.round((xp-cur)/(nxt-cur)*100);
+        document.getElementById('passBadge').textContent=t;
+        document.getElementById('passXpTxt').innerHTML='<b>XP total: '+xp.toLocaleString('pt-BR')+'</b>'+(max?' · <span style="color:#ffd93d">PATAMAR MÁXIMO! 👑</span>':'');
+        document.getElementById('passBar').style.width=pct+'%';
+        document.getElementById('passNextTxt').textContent=max?'Você completou todos os 100 patamares!':'Faltam '+(nxt-xp).toLocaleString('pt-BR')+' XP para o patamar '+(t+1)+' ('+(xp-cur)+' / '+(nxt-cur)+')';
+        document.getElementById('passSum').innerHTML='🎯 Missões <b>'+passMissionDone()+'/'+PASS_MISSIONS.length+'</b>';
+        document.querySelectorAll('#passTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===PUI.tab)});
+    }
+    function passRenderRewards(){
+        var t=passTierNow(),h='<div class="pass-chips">';
+        [['all','Todas'],['car','🏎️ Carros'],['avatar','📸 Fotos'],['look','🎨 Visual'],['coins','🪙 Moedas']].forEach(function(f){h+='<button type="button" class="sm chip'+(PUI.filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>'});
+        h+='<button type="button" class="sm chip" data-goto="1" style="margin-left:auto;background:#ffd93d">📍 Meu patamar</button></div><div class="pass-grid" id="passGrid">';
+        for(var i=1;i<=PASS_TIERS;i++){
+            var its=PASS_REW[i];
+            var show=its.filter(function(x){var f=PUI.filter;return f==='all'||(f==='look'?(x.k==='paint'||x.k==='wheel'||x.k==='flame'||x.k==='frame'):x.k===f)});
+            if(!show.length)continue;
+            var main=show.filter(function(x){return x.k!=='coins'})[0]||show[0];
+            var st=i<=t?'got':(i===t+1?'next':'lock'),big=its.some(function(x){return x.k==='car'||x.big});
+            var tip='Patamar '+i+': '+its.map(passRewText).join(' + ')+(i<=t?' ✓ desbloqueado':' · faltam '+(PASS_NEED[i]-passXp()).toLocaleString('pt-BR')+' XP');
+            h+='<button type="button" class="pcard '+st+(big?' big':'')+(i===t?' cur':'')+'" data-tier="'+i+'" data-tip="'+tip.replace(/"/g,'&quot;')+'">'+
+                '<span class="pc-t">'+i+'</span>'+(i===t?'<span class="pc-here">VOCÊ</span>':'')+
+                '<span class="pc-ic">'+passIcon(main)+'</span><span class="pc-n">'+main.n+'</span>'+
+                (show.length>1?'<span class="pc-x">+'+(show.length-1)+' item'+(show.length>2?'s':'')+'</span>':'<span class="pc-x">'+PASS_KIND_LBL[main.k]+'</span>')+
+                '<span class="pc-s">'+(st==='got'?'✔':'🔒')+'</span></button>';
+        }
+        return h+'</div>';
+    }
+    function passRenderMissions(){
+        var p=passLoad(),h='<div class="pass-chips">';
+        PASS_CATS.forEach(function(c){
+            var tot=0,dn=0;PASS_MISSIONS.forEach(function(m){if(m.cat===c.id){tot++;if(p.done[m.id])dn++}});
+            h+='<button type="button" class="sm chip'+(PUI.cat===c.id?' on':'')+'" data-cat="'+c.id+'">'+c.ic+' '+c.n+' <small>'+dn+'/'+tot+'</small></button>';
+        });
+        h+='</div><div class="pass-missions">';
+        var list=PASS_MISSIONS.filter(function(m){return m.cat===PUI.cat});
+        list.sort(function(a,b){return (p.done[a.id]?1:0)-(p.done[b.id]?1:0)});
+        list.forEach(function(m){
+            var g=passGoal(m),done=!!p.done[m.id],v=Math.min(g,passVal(m)),pc=Math.min(100,Math.round(v/g*100));
+            var vs=(m.cat==='skill'&&(m.d.indexOf('km')>0&&m.d.indexOf('km/h')<0))?(Math.round(v*10)/10):Math.floor(v);
+            h+='<button type="button" class="pmis'+(done?' done':'')+' lv'+m.lv+'" data-tip="'+m.n+' — '+m.d.replace(/"/g,'&quot;')+'">'+
+                '<span class="pm-ic">'+m.ic+'</span><span class="pm-tx"><b>'+m.n+'</b><small>'+m.d+'</small>'+
+                '<span class="pm-bar"><i style="width:'+(done?100:pc)+'%"></i></span></span>'+
+                '<span class="pm-r"><b>+'+m.xp+' XP</b>'+(m.coins?'<em>+'+fmtMoney(m.coins)+'</em>':'')+'<small>'+(done?'✔ Concluída':vs+' / '+g)+'</small></span></button>';
+        });
+        return h+'</div>';
+    }
+    function passRenderVisual(){
+        var p=passLoad(),t=passTierNow();
+        var body=passEqItem('paint'),wh=passEqItem('wheel'),fl=passEqItem('flame');
+        var h='<div class="pass-prev">'+passCarSvg(body?body.c:0xffc300,wh?wh.c:null,fl?fl.c:null)+'<div><b>Seu visual</b><small>Vale para o seu carro na garagem e nas corridas.</small></div></div>';
+        [['paint','🎨 Pintura do carro'],['wheel','🛞 Rodas'],['flame','🔥 Chama do nitro']].forEach(function(s){
+            h+='<div class="pass-sec">'+s[1]+'</div><div class="pass-sw">';
+            h+='<button type="button" class="sm swb'+(!p.eq[s[0]]?' on':'')+'" data-eq="'+s[0]+':">↺<small>Original</small></button>';
+            PASS_COS[s[0]].forEach(function(x){
+                var own=t>=x.t;
+                h+='<button type="button" class="sm swb'+(p.eq[s[0]]===x.id&&own?' on':'')+(own?'':' lk')+'" data-eq="'+s[0]+':'+x.id+'" title="'+x.n+'"><span class="swi">'+passIcon({k:s[0],c:x.c})+'</span><small>'+(own?x.n:'🔒 P'+x.t)+'</small></button>';
+            });
+            h+='</div>';
+        });
+        return h;
+    }
+    function passRenderHow(){
+        return '<div class="pass-how"><h3>Como ganhar XP</h3><ul>'+
+            '<li>🏁 Terminar uma corrida: <b>+'+PASS_XP.finish+' XP</b> (2º lugar +'+PASS_XP.pod2+', 3º +'+PASS_XP.pod3+')</li>'+
+            '<li>🥇 Vencer: <b>+'+PASS_XP.win+' XP</b> · vitórias em Gema, Futebol, Vôlei e Bandeira: <b>+'+PASS_XP.mode+' XP</b></li>'+
+            '<li>🌐 Corrida em sala com amigos: <b>+'+PASS_XP.online+' XP</b> extra</li>'+
+            '<li>🚩 Capturar bandeira: <b>+'+PASS_XP.flag+' XP</b></li>'+
+            '<li>🎯 Completar missões: de <b>40</b> a <b>500 XP</b> cada (e moedas nas mais difíceis!)</li></ul>'+
+            '<h3>Regras do Passe</h3><ul><li>100 patamares · 100 missões · sem temporadas e sem prazo.</li>'+
+            '<li>Recompensas são liberadas automaticamente ao atingir o patamar.</li>'+
+            '<li>O progresso é salvo por conta (nome + ID) neste navegador e protegido contra edição manual.</li>'+
+            '<li>Fotos de perfil exclusivas aparecem na galeria, mas só podem ser usadas depois de conquistadas.</li></ul></div>';
+    }
+    function passRenderBody(){
+        var b=document.getElementById('passBody'),keep=b?b.scrollTop:0,gridKeep=0;
+        passHeroUpdate();
+        b.innerHTML=PUI.tab==='rew'?passRenderRewards():PUI.tab==='mis'?passRenderMissions():PUI.tab==='vis'?passRenderVisual():passRenderHow();
+        b.scrollTop=keep;
+    }
+    function passRenderOpen(){var m=document.getElementById('passModal');if(m&&m.style.display==='flex')passRenderBody();var a=document.getElementById('avModal');if(a&&a.style.display==='flex')passRenderAvatars()}
+    function passOpen(){
+        if(!prof){return}
+        passCheck();PUI.tab=PUI.tab||'rew';
+        document.getElementById('passModal').style.display='flex';passRenderBody();
+        setTimeout(function(){var g=document.querySelector('#passGrid .pcard.cur');if(g&&PUI.tab==='rew')g.scrollIntoView({block:'center'})},30);
+    }
+    function passEquip(kind,id){
+        var p=passLoad(),t=passTierNow();
+        if(id){var it=PASS_COS[kind].filter(function(x){return x.id===id})[0];if(!it||t<it.t){toast('🔒 Desbloqueie no Passe: patamar '+(it?it.t:'?'));return}}
+        p.eq[kind]=id;passSave();
+        passRenderOpen();passRefreshHeader();
+        if(state==='menu'){try{showCar()}catch(e){}}
+        if(kind==='frame')passBroadcastAv();
+    }
+    /* ---------- Galeria de fotos de perfil ---------- */
+    function passRenderAvatars(){
+        var p=passLoad(),t=passTierNow(),cur=passMyAv(),fr=passMyFr();
+        var h='<div class="av-cur">'+passAvHtml(cur,fr,96)+'<div><b>'+PASS_AVMAP[cur].n+'</b><small>'+(PASS_AVMAP[cur].free?'Foto gratuita':'Exclusiva do Passe')+'</small></div></div>';
+        h+='<div class="pass-sec">Fotos gratuitas</div><div class="av-grid">';
+        var ex='';
+        PASS_AVATARS.forEach(function(a){
+            var own=!!a.free||t>=a.t;
+            var b='<button type="button" class="avb'+(cur===a.id?' sel':'')+(own?'':' lk')+'" data-av="'+a.id+'" title="'+a.n+'">'+passAvHtml(a.id,'',64)+(own?'':'<span class="avl">🔒<small>Passe · P'+a.t+'</small></span>')+'<small class="avn">'+a.n+'</small></button>';
+            if(a.free)h+=b;else ex+=b;
+        });
+        h+='</div><div class="pass-sec">Exclusivas do Passe Turbo</div><div class="av-grid">'+ex+'</div>';
+        h+='<div class="pass-sec">Molduras</div><div class="av-grid av-fr"><button type="button" class="avb'+(!fr?' sel':'')+'" data-fr="">'+passAvHtml(cur,'',48)+'<small class="avn">Sem moldura</small></button>';
+        PASS_COS.frame.forEach(function(f){var own=t>=f.t;h+='<button type="button" class="avb'+(fr===f.id?' sel':'')+(own?'':' lk')+'" data-fr="'+f.id+'">'+passAvHtml(cur,f.id,48)+(own?'':'<span class="avl">🔒<small>P'+f.t+'</small></span>')+'<small class="avn">'+f.n.replace('Moldura ','')+'</small></button>'});
+        document.getElementById('avBody').innerHTML=h+'</div>';
+    }
+    function passOpenAvatars(){if(!prof)return;passRenderAvatars();document.getElementById('avModal').style.display='flex'}
+    function passPickAvatar(id){
+        if(!passAvOwned(id)){var a=PASS_AVMAP[id];toast('🔒 Desbloqueie no Passe Turbo: patamar '+(a?a.t:'?'));return}
+        passLoad().eq.av=id;passSave();passRefreshHeader();passRenderAvatars();passBroadcastAv();
+        try{refreshPresenceUI()}catch(e){}
+    }
+    function passBindUI(){
+        var $$=function(i){return document.getElementById(i)};
+        var pb=$$('passBtn'),ma=$$('meAv');
+        if(pb)pb.onclick=passOpen;
+        if(ma)ma.onclick=passOpenAvatars;
+        $$('passClose').onclick=function(){$$('passModal').style.display='none'};
+        $$('avClose').onclick=function(){$$('avModal').style.display='none'};
+        $$('passTabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;PUI.tab=b.dataset.tab;passRenderBody();var bd=$$('passBody');bd.scrollTop=0};
+        $$('passBody').onclick=function(e){
+            var b=e.target.closest('button');if(!b)return;
+            if(b.dataset.f){PUI.filter=b.dataset.f;passRenderBody();return}
+            if(b.dataset.cat){PUI.cat=b.dataset.cat;passRenderBody();return}
+            if(b.dataset.goto){var g=document.querySelector('#passGrid .pcard.cur');if(g)g.scrollIntoView({block:'center',behavior:'smooth'});return}
+            if(b.dataset.eq){var a=b.dataset.eq.split(':');passEquip(a[0],a[1]);return}
+            if(b.dataset.tip)toast(b.dataset.tip);
+        };
+        $$('avBody').onclick=function(e){
+            var b=e.target.closest('button');if(!b)return;
+            if(b.dataset.av)passPickAvatar(b.dataset.av);
+            else if(b.dataset.fr!==undefined){var f=b.dataset.fr;if(f&&!passFrOwned(f)){var x=PASS_COS.frame.filter(function(y){return y.id===f})[0];toast('🔒 Desbloqueie no Passe: patamar '+x.t);return}passLoad().eq.fr=f;passSave();passRefreshHeader();passRenderAvatars();passBroadcastAv()}
+        };
+    }
+    /* ---------- Ganchos (envolvem funções existentes sem reescrevê-las) ---------- */
+    (function(){
+        var _ae=achEvent;achEvent=function(t,d){var r=_ae.apply(this,arguments);try{passOnEvent(t,d)}catch(e){}return r};
+        var _cu=canUseCar;canUseCar=function(d){if(d&&d.passUnlock)return passHasCar(d);return _cu(d)};
+        var _rp=renderProfileHeader;renderProfileHeader=function(){var r=_rp.apply(this,arguments);try{passRefreshHeader()}catch(e){}return r};
+        passBindUI();
+        try{passCheck();passRefreshHeader()}catch(e){}
+    })();
+
     /* ---------- Online: conexão entre redes diferentes via PeerJS + STUN ---------- */
     try{prof=JSON.parse(localStorage.getItem('tbr_prof'))}catch(e){}
     try{savedList=JSON.parse(localStorage.getItem('tbr_profiles'))||[]}catch(e){}
@@ -4232,7 +4912,7 @@
     const conns={},onl={};let peer=null,peerUp=false,tries=0,pend=null,out=null,acc=null,hostId=null,netT=0,tt;
     let roomActive=false, roomHostId=null, roomCode='', roomMembers=[];
     function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3800)}
-    const send=(id,m)=>{try{if(conns[id]&&conns[id].open)conns[id].send(m)}catch(e){}};
+    const send=(id,m)=>{try{if(conns[id]&&conns[id].open)conns[id].send(passOut(m))}catch(e){}};
     const broadcastPeers=m=>{
         const ids=racers.filter(r=>r.net&&r.key&&r.key[0]==='p').map(r=>r.key.slice(2));
         ids.forEach(id=>send(id,m));
@@ -4340,8 +5020,8 @@
         let settled=false;
         const op=()=>{
             conns[id]=c;onl[id]=true;
-            c.send({t:'hi',name:prof.name});
-            if(roomActive&&roomHostId===prof.id)c.send({t:'r_sync',code:roomCode,members:roomMembers,track:trackIdx,cup:cupOn,mode:curModeKey()});
+            c.send(passOut({t:'hi',name:prof.name}));
+            if(roomActive&&roomHostId===prof.id)c.send(passOut({t:'r_sync',code:roomCode,members:roomMembers,track:trackIdx,cup:cupOn,mode:curModeKey()}));
             refreshPresenceUI();
             if(!settled&&opts.onReady){settled=true;opts.onReady(c)}
         };
@@ -4444,7 +5124,7 @@
             const sm=document.createElement('small');sm.textContent=f.id+(onl[f.id]?' · online':' · offline');n.append(sm);
             const b=document.createElement('button');b.className='sm';b.textContent='Desafiar';b.disabled=!onl[f.id];b.onclick=()=>challenge(f.id);
             const x=document.createElement('button');x.className='sm';x.textContent='✕';x.onclick=()=>{friends=friends.filter(y=>y.id!==f.id);saveF();refreshPresenceUI()};
-            d.append(dot,n,b,x);el.append(d);
+            d.append(passAvEl(f.id,30),dot,n,b,x);el.append(d);
         });
     }
 
@@ -4578,7 +5258,7 @@
                     send(f.id,{t:'r_inv',code:roomCode,hostName:prof.name,car:sel,bots:botsOn,track:trackIdx});
                     toast('Convite de sala enviado para '+f.name+'!');
                 };
-                row.append(dot,fn,btn);fBox.append(row);
+                row.append(passAvEl(f.id,30),dot,fn,btn);fBox.append(row);
             });
         }
 
@@ -4592,7 +5272,7 @@
             const myTeam=isSoc?scRoomTeams()[roomMembers.indexOf(m)]:0;
             const sm=document.createElement('small');sm.textContent=`ID: ${m.id} · Carro: ${carName}`+(isSoc?` · Time ${myTeam?'🔵 Azul':'🔴 Vermelho'}`:'');fn.append(sm);
             const badge=document.createElement('span');badge.className='badge ok';badge.textContent='Pronto';
-            row.append(fn,badge);
+            row.append((m.id===prof.id?(()=>{const w=document.createElement('span');w.innerHTML=passAvHtml(passMyAv(),passMyFr(),30);return w.firstChild})():passAvEl(m.id,30)),fn,badge);
             if(isSoc&&isHost){
                 const tmBtn=document.createElement('button');
                 tmBtn.className='sm';
@@ -4673,7 +5353,7 @@
         const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
         const nb=botsOn?Math.max(0,6-totalPlayers):0;
         const bots=Array.from({length:nb},(_,k)=>({
-            ci:botCi([CARS[sel],...guests.map(m=>CARS[+m.car||0])]),
+            ci:Math.floor(Math.random()*POOL.length),
             col:k,
             slot:sl[totalPlayers+k],
             skill:.86+Math.random()*.11,
@@ -4698,7 +5378,7 @@
         out={id,car:sel,bots:botsOn,track:trackIdx};send(id,{t:'inv',name:prof.name,car:sel,bots:botsOn,track:trackIdx});$('friends').style.display='none';toast('Convite enviado. Aguardando resposta…');
         const o=out;setTimeout(()=>{if(out===o){out=null;toast('Seu amigo não respondeu')}},25000)}
 
-    function onData(id,m){if(!m||!m.t)return;
+    function onData(id,m){if(!m||!m.t)return;passNetIn(id,m);
         if(m.t==='hi'||m.t==='ping'){
             onl[id]=true;
             const f=friends.find(x=>x.id===id);
@@ -4805,7 +5485,7 @@
             const tName=(TRACKS[pend.track]||TRACKS[0]).name;
             $('invt').textContent=`${pend.name} desafiou você em ${tName}! ${pend.bots?'Com bots.':'Só vocês dois.'}`;$('invite').style.display='flex'}
         else if(m.t==='acc'&&out&&out.id===id){const sl=[0,1,2,3,4,5].sort(()=>Math.random()-.5),nb=out.bots?4:0,
-            bots=Array.from({length:nb},(_,k)=>({ci:botCi([CARS[sel],CARS[+m.car||0]]),col:k,slot:sl[k+2],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}));
+            bots=Array.from({length:nb},(_,k)=>({ci:Math.floor(Math.random()*POOL.length),col:k,slot:sl[k+2],skill:.86+Math.random()*.11,off:(Math.random()-.5)*9}));
             send(id,{t:'go',hs:sl[0],gs:sl[1],bots,track:out.track||0});sel=out.car;const o={id,name:m.name,ci:+m.car||0,slot:sl[1]},tr=out.track||0;out=null;hostId=null;startRace({me:sl[0],track:tr,bots,opp:[o]})}
         else if((m.t==='dec'||m.t==='busy')&&out&&out.id===id){out=null;toast(m.t==='dec'?'Seu amigo recusou o desafio':'Seu amigo está ocupado')}
         else if(m.t==='go'&&acc&&acc.id===id){const a=acc;acc=null;hostId=id;sel=a.car;try{startRace({me:+m.gs,track:+m.track||0,bots:Array.isArray(m.bots)?m.bots:[],netBots:true,opp:[{id,name:a.name,ci:a.hostCar,slot:+m.hs}]})}catch(err){console.error(err);toast('Erro ao entrar na corrida: '+(err&&err.message||err))}}
@@ -6240,18 +6920,6 @@
 
     // ================== CONQUISTAS + RECORDE POR PISTA ==================
     var ACH={pid:null,d:null,q:[],busy:false,tt:1,defs:null};
-    var PLATC;
-    function platDone(){
-        try{
-            const now=performance.now();
-            PLATC=PLATC||{t:-1e9,v:false};
-            if(now-PLATC.t<800)return PLATC.v;
-            let pid=null;try{pid=prof&&prof.id}catch(e){}
-            const ks=pid?['tbr_ach_'+pid]:Object.keys(localStorage).filter(k=>k.startsWith('tbr_ach_'));
-            PLATC.v=ks.some(k=>{const d=JSON.parse(localStorage.getItem(k)||'null');return !!(d&&d.u&&d.u.plat)});
-            PLATC.t=now;return PLATC.v;
-        }catch(e){return false}
-    }
     function achLoad(){
         const pid=(typeof prof!=='undefined'&&prof&&prof.id)?prof.id:'guest';
         if(ACH.pid===pid&&ACH.d)return ACH.d;
@@ -6261,7 +6929,7 @@
         ACH.d.u=ACH.d.u||{};ACH.d.s=ACH.d.s||{};ACH.d.tw=ACH.d.tw||[];ACH.d.rec=ACH.d.rec||{};
         return ACH.d;
     }
-    function achSave(){try{localStorage.setItem('tbr_ach_'+ACH.pid,JSON.stringify(ACH.d))}catch(e){}if(PLATC)PLATC.t=-1e9}
+    function achSave(){try{localStorage.setItem('tbr_ach_'+ACH.pid,JSON.stringify(ACH.d))}catch(e){}}
     function achDefs(){
         if(ACH.defs)return ACH.defs;
         const S=()=>achLoad().s,D=()=>achLoad();
@@ -6321,7 +6989,7 @@
             A('on1','🌐','Online!','Termine uma corrida ou partida em sala com amigos.',100,1,()=>S().online||0)
         ];
         const ids=L.map(a=>a.id);
-        L.push(A('plat','🏆','PLATINA','Conquiste todas as outras conquistas e ganhe o carro troféu Platina Imperial!',5000,L.length,()=>ids.filter(i=>D().u[i]).length));
+        L.push(A('plat','🏆','PLATINA','Conquiste todas as outras conquistas!',5000,L.length,()=>ids.filter(i=>D().u[i]).length));
         return ACH.defs=L;
     }
     function achCheck(silent){
@@ -6340,7 +7008,7 @@
         const it=ACH.q.shift();ACH.busy=true;
         let el=document.getElementById('achPop');
         if(!el){el=document.createElement('div');el.id='achPop';document.body.appendChild(el)}
-        el.innerHTML=`<div class="ap-ic">${it.ic}</div><div><small>${it.plat?'🏆 PLATINA CONQUISTADA!':'Conquista desbloqueada!'}</small><b>${it.n}</b>${it.r?`<em>+${fmtMoney(it.r)}</em>`:''}${it.plat?'<em style="display:block">🚗 Carro troféu liberado: Platina Imperial!</em>':''}</div>`;
+        el.innerHTML=`<div class="ap-ic">${it.ic}</div><div><small>${it.plat?'🏆 PLATINA CONQUISTADA!':'Conquista desbloqueada!'}</small><b>${it.n}</b>${it.r?`<em>+${fmtMoney(it.r)}</em>`:''}</div>`;
         requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
         setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{ACH.busy=false;achPump()},520)},it.plat?5200:3400);
     }
@@ -6432,6 +7100,7 @@
             burst(player.x+Math.sin(player.a)*ah+Math.cos(player.a)*lt,16+Math.random()*22,player.z+Math.cos(player.a)*ah-Math.sin(player.a)*lt)}}
         garageFrame();
         achTick(dt);
+        passTick(dt);
         podTick(dt);
         if(PD&&PD.active){podiumFrame(dt)}
         else if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
