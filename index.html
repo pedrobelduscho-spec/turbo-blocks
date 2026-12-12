@@ -799,6 +799,7 @@
             b:{w:2.2,h:.5,l:5.8,cw:1.2,ch:.4,cl:1.6,cz:.2,neon:0xff7a00,machZero:true}
         },
         {n:'King',tier:'Insano · $ 16.000',price:16000,shopUnlock:true,c:0x179a58,v:142,acc:80,h:3.6,nit:2.8,b:{w:2.1,h:.5,l:4.4,cw:1.6,ch:.5,cl:1.9,cz:-.1,evoGT:1}},
+        {id:'shop_rex',n:'Rex Turbo',tier:'Lendário · $ 12.000',price:12000,shopUnlock:true,c:0x3fae49,v:118,acc:64,h:3.0,nit:2.0,b:{w:2.3,h:.6,l:5.2,cw:1.5,ch:.5,cl:1.6,cz:-.6,rex:1}},
         {
             id:'shop_ktchau',
             n:'K-Tchau',
@@ -1602,6 +1603,57 @@
         const bx=(w,h,l,x,y,z,mat)=>add(new THREE.BoxGeometry(w,h,l),mat,x,y,z);
         const y0=.5+b.h/2+liftY,top=y0+b.h/2,hy=.5+b.h*.65+liftY,tfC=b.ch*.8,tbC=b.ch*.55;
         {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:isIce?0x38bdf8:(b.pinkAceF1GT?0xff4fa3:(b.eclipseSovereign?0x00f5ff:(cn?0x00f5ff:0x000000))),map:SHT,transparent:true,opacity:(isIce||b.pinkAceF1GT||b.eclipseSovereign)?.74:(cn?.75:.55),depthWrite:false}));sh.position.y=.11;g.add(sh)}
+
+
+        /* ===== Rex Turbo: carro-dragão/dinossauro (cabeça de T-Rex com dentes, espinhos, asas, cauda e fogo no nitro) ===== */
+        if(b.rex){
+            g.userData.spin=[];g.userData.front=[];g.userData.tail=tail;
+            const PM=(c,r=.45,m=.15)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+            const belly=PM(0xf2d28b,.6,0),spike=PM(0xff8a1f,.35,.3),dkG=PM(0x1f6b2c,.5,.1),tooth=PM(0xffffff,.25,0);
+            const eye=new THREE.MeshStandardMaterial({color:0xffe14d,emissive:0xffc400,emissiveIntensity:2.2});
+            const mem=new THREE.MeshStandardMaterial({color:0xff6b1a,roughness:.5,emissive:0x7a2200,emissiveIntensity:.5,side:THREE.DoubleSide});
+            const cone=(r,h,m,x,y,z,flip)=>{const c=add(new THREE.ConeGeometry(r,h,6),m,x,y,z);if(flip)c.rotation.x=Math.PI;return c};
+            // corpo + barriga + cabine
+            add(slab(b.w,b.h,b.l*.7,.25,.25,.1),body,0,y0,-.15);
+            bx(b.w*.82,.12,b.l*.66,0,.54,-.15,belly);
+            add(slab(b.cw,b.ch,b.cl,.5,.55,.2),glass,0,top+b.ch/2,b.cz);
+            // pescoço + cabeça de T-Rex (mandíbula aberta)
+            bx(1,.8,.9,0,1.2,1.55,body);
+            bx(1.25,.5,1.5,0,1.5,2.15,body);
+            bx(1.3,.12,.5,0,1.82,2,dkG);
+            const jaw=bx(1,.2,1.3,0,.88,2.2,belly);jaw.rotation.x=.2;
+            for(let k=0;k<5;k++)[-1,1].forEach(s=>{cone(.07,.24,tooth,s*.55,1.17,1.55+k*.3,true);cone(.06,.2,tooth,s*.42,1.02+k*.02,1.65+k*.28,false)});
+            [-1,1].forEach(s=>{
+                add(new THREE.SphereGeometry(.15,12,10),eye,s*.66,1.62,1.95);
+                bx(.05,.16,.08,s*.78,1.62,1.97,dark);
+                bx(.1,.08,.08,s*.22,1.72,2.9,dark);
+                bx(.3,.16,.06,s*.6,.72,1.72,head);
+                // bracinhos de T-Rex + garras
+                bx(.15,.15,.55,s*.8,.85,1.5,body);cone(.05,.2,tooth,s*.8,.8,1.85,false).rotation.x=Math.PI/2;
+                // asas de dragão
+                const wg=new THREE.Group();wg.position.set(s*.8,top+.12,-.9);wg.rotation.z=s*.4;
+                const mm2=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.3).rotateX(-Math.PI/2),mem);mm2.position.set(s*.85,0,-.1);wg.add(mm2);
+                [[1.7,.07,.1,.85,.02,.5],[.07,.07,1.5,1.55,.02,-.1]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[0],a[1],a[2]),dkG);m.position.set(s*a[3],a[4],a[5]);wg.add(m)});
+                g.add(wg);
+                // rodas com aro laranja
+                [1.35,-1.3].forEach(z=>{
+                    const w=new THREE.Group();w.position.set(s*(b.w/2-.04),.5,z);
+                    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.46,28).rotateZ(Math.PI/2),M(0x0e0e10,.95,0));tire.castShadow=true;tire.userData.r=.5;
+                    tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.48,24).rotateZ(Math.PI/2),spike));
+                    tire.add(new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.49,24).rotateZ(Math.PI/2),M(0x15161a,.4,.6)));
+                    w.add(tire);g.add(w);g.userData.spin.push(tire);if(z>0)g.userData.front.push(w);
+                });
+            });
+            // espinhos nas costas (do pescoço até a cauda)
+            for(let k=0;k<9;k++){const z=1.45-k*.55,y=z>.2?top+.2:z>-1.4?top+b.ch+.2:z>-2?top+.2:1.2-(k-6)*.04,sc=1.1-k*.07;cone(.2*sc,.5*sc,spike,0,y,z,false)}
+            // cauda em 3 segmentos + ponta
+            [[1.4,.5,-2.3,.82],[1,.4,-3.1,.84],[.6,.3,-3.9,.9]].forEach(a=>bx(a[0],a[1],1.1,0,a[3],a[2],body));
+            cone(.28,.9,spike,0,.95,-4.7,false).rotation.x=-Math.PI/2;
+            bx(.6,.08,.05,0,.95,-1.97,tail);
+            // fogo pela boca no nitro
+            flame(g,0,1.15,3);g.userData.flames[g.userData.flames.length-1].rotation.y=Math.PI;
+            return g;
+        }
 
         /* ===== Tuner Veneno (carro novo, inspirado): verde + roxo, aerofólio gigante em escada, rodas neon ===== */
         if(b.tunerLadder){
