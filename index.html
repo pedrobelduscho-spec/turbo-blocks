@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
     <meta name="google-site-verification" content="lzRAbs1gAZfVrLOlblAXsmyDeyyn64jlU2h4UBbFgw8" />
     <title>Turbo Blocks Racing</title>
     <link rel="icon" type="image/webp" href="logo.webp">
@@ -315,6 +315,42 @@
         .row2 #passBtn{font-size:14px}
         @media (max-width:640px){.pass-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.pass-missions{grid-template-columns:1fr}}
     </style>
+<style id="touch-style">
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body.touch-on{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body.touch-on input,body.touch-on textarea{-webkit-user-select:text;user-select:text}
+#touchUI{display:none;position:fixed;inset:0;z-index:45;pointer-events:none;--s:clamp(52px,17vh,88px);touch-action:none}
+#touchUI.show{display:block}
+#touchUI .tbtn,#touchUI .tpad{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#fff;background:rgba(27,27,47,.55);border:3px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-user-select:none;user-select:none}
+#touchUI .tbtn{border-radius:50%;line-height:1;flex-direction:column}
+#touchUI .tbtn.down,#touchUI .tdir.down{background:rgba(255,217,61,.8);color:#1b1b2f}
+#touchUI .tbtn.down{transform:scale(.94)}
+#touchUI .tpad{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(var(--s)*2.5);height:calc(var(--s)*1.15);border-radius:999px;overflow:hidden}
+#touchUI .tdir{flex:1;height:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*.5)}
+#touchUI .t-gas{width:calc(var(--s)*1.2);height:calc(var(--s)*1.2);right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:calc(var(--s)*.55)}
+#touchUI .t-brake{width:calc(var(--s)*.8);height:calc(var(--s)*.8);right:calc(14px + var(--s)*.2 + env(safe-area-inset-right,0px));bottom:calc(24px + var(--s)*1.2 + env(safe-area-inset-bottom,0px));font-size:calc(var(--s)*.38)}
+#touchUI .t-nit{width:calc(var(--s)*1.2);height:calc(var(--s)*1.2);right:calc(30px + var(--s)*1.2 + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:calc(var(--s)*.5);background:rgba(255,122,0,.55);border-color:#ffb347}
+#touchUI .t-nit small{font-size:calc(var(--s)*.18);margin-top:2px;letter-spacing:.5px}
+#touchUI .t-act{display:none;width:auto;height:calc(var(--s)*.75);padding:0 18px;border-radius:999px;right:calc(30px + var(--s)*.9 + env(safe-area-inset-right,0px));bottom:calc(24px + var(--s)*1.2 + env(safe-area-inset-bottom,0px));font-size:calc(var(--s)*.3);background:rgba(56,189,248,.65);border-color:#bae6fd;white-space:nowrap}
+#touchUI .t-act.on{display:flex}
+#tRot{display:none;position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#1b1b2fe6;border:3px solid #ffd93d;border-radius:16px;padding:10px 16px;font:700 16px 'Fredoka',sans-serif;color:#fff;text-align:center;pointer-events:none;max-width:86vw}
+@media (orientation:portrait){#touchUI.show #tRot{display:block}}
+body.touch-race #liveBoard{transform:scale(.62);transform-origin:top left;top:6px;left:6px}
+body.touch-race #pos{top:6px;right:12px;font-size:34px}
+body.touch-race #pos small{font-size:14px}
+body.touch-race #ttHud{top:50px;right:12px;font-size:11px;padding:4px 8px}
+body.touch-race #mm{width:88px;height:88px;left:50%;top:6px;bottom:auto;margin-left:-44px;border-width:2px}
+body.touch-race #spd{font-size:28px;bottom:30px;right:auto;left:50%;transform:translateX(-50%)}
+body.touch-race #spd small{font-size:12px}
+body.touch-race #nit{bottom:8px;width:min(220px,30vw);font-size:11px}
+body.touch-race #nt{height:11px;border-width:2px}
+body.touch-race #lapBanner{font-size:16px;padding:6px 14px;top:16%}
+@media (pointer:coarse) and (max-height:520px){
+  button{font-size:15px!important;padding:6px 12px!important;border-radius:10px!important;box-shadow:0 3px 0 #0005!important}
+  #go{font-size:19px!important;padding:7px 20px!important}
+  .modal .box{max-height:94vh;overflow:auto}
+}
+</style>
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
@@ -7207,6 +7243,8 @@ function passAvSvg(a){
     const BK={g:null,ball:null,sh:null,btn:null,hold:'',bx:0,bz:0,by:1.3,fl:null,cd:0};
     const bkHz=t=>t?-BK_HZH:BK_HZH;
     function bkAim(r){const hz=bkHz(r.team),d=Math.hypot(r.x,hz-r.z);let e=Math.atan2(-r.x,hz-r.z)-r.a;e=Math.atan2(Math.sin(e),Math.cos(e));return{d,e,ok:Math.abs(e)<.32&&d<=46}}
+    // chance de acertar: quanto mais perto da cesta, maior (de qualquer lugar da quadra dá pra arremessar)
+    function bkChance(a){return scClamp(.93-a.d*.012-(a.d>BK_PR?.04:0),.05,.93)}
     function bkEnsure(){
         if(BK.g)return;
         const g=new THREE.Group();BK.g=g;scene.add(g);
@@ -7247,9 +7285,9 @@ function passAvSvg(a){
     }
     function bkShoot(r){
         if(!SC.auth||BK.hold!==scId(r)||BK.fl||SC.phase!==1)return false;
-        const a=bkAim(r);if(!a.ok)return false;
+        const a=bkAim(r);
         const hz=bkHz(r.team),pts=a.d<=BK_PR?2:3;
-        const pr=scClamp(.93-Math.abs(a.e)*1.8-(a.d>30?.12:0)-(a.d>BK_PR?.05:0),.25,.95)*(r.bot?.85:1);
+        const pr=bkChance(a)*(r.bot?.85:1);
         const ok=Math.random()<pr,an=Math.random()*6.28,m=2.4+Math.random()*2.2;
         BK.fl={id:scId(r),sx:r.x,sz:r.z,tx:ok?0:Math.cos(an)*m,tz:ok?hz:hz+Math.sin(an)*m,el:0,D:.9+a.d*.018,ok,pts,team:r.team,who:r.name};
         BK.hold='';BK.cd=.8;return true;
@@ -7280,9 +7318,10 @@ function passAvSvg(a){
     }
     function bkReq(id){if(SC.active&&SC.auth&&SC.kind==='hoop'){const r=scFind('p:'+id);if(r)bkShoot(r)}}
     function bkPress(){
-        if(!SC.active||SC.kind!=='hoop'||!player||SC.phase!==1||BK.hold!==scId(player))return;
+        if(!SC.active||SC.kind!=='hoop'||!player||SC.phase!==1)return;
+        if(BK.hold!==scId(player)){toast('🏀 Você está sem a bola!');return}
         if(!SC.auth){if(typeof hostId!=='undefined'&&hostId)send(hostId,{t:'bk_shoot'});return}
-        if(!bkShoot(player))toast('🎯 Mire o carro na cesta!');
+        bkShoot(player);
     }
     addEventListener('keydown',e=>{if(e.code==='KeyP'&&SC.active&&SC.kind==='hoop'&&e.target.tagName!=='INPUT')bkPress()});
     function bkPack(){const f=BK.fl;return[BK.hold,+BK.bx.toFixed(1),+BK.bz.toFixed(1),f?[+f.sx.toFixed(1),+f.sz.toFixed(1),+f.tx.toFixed(1),+f.tz.toFixed(1),+f.el.toFixed(2),+f.D.toFixed(2),f.ok?1:0]:0]}
@@ -7374,7 +7413,7 @@ function passAvSvg(a){
         const c_=Math.max(0,Math.ceil(SC.t)),mn=Math.floor(c_/60),sec=String(c_%60).padStart(2,'0');
         $('pos').innerHTML=`${SC_EMO[0]} ${SC.score[0]} × ${SC.score[1]} ${SC_EMO[1]}<small>${SC.ot?'PRORROGAÇÃO · cesta de ouro':`${mn}:${sec} · até ${BK_WIN}`}</small>`;
         const tt=$('ttHud');tt.style.display='block';let msg;
-        if(mine){const a=bkAim(p);msg=a.ok?`🎯 Alinhado! Aperte P (${a.d<=BK_PR?'2':'3'} pts)`:'🏀 Com a bola! Mire o carro na cesta';}
+        if(mine){const a=bkAim(p);msg=`🏀 Com a bola! Aperte P (${a.d<=BK_PR?'2':'3'} pts · ${Math.round(bkChance(a)*100)}% de acerto)`;}
         else{const h=scFind(BK.hold);msg=h?(h.team===SC.myTeam?'Proteja quem está com a bola!':'Bata nele pra roubar a bola!'):'Pegue a bola!'}
         tt.innerHTML=`<div><b>BASQUETE 3v3</b></div><div style="color:${SC.myTeam?'#6ea8ff':'#ff7b86'}">Seu time: ${SC_EMO[SC.myTeam]} ${SC_NAME[SC.myTeam]}</div><div>${msg}</div><div style="font-size:12px;opacity:.8">Dentro da área: 2 pts · fora: 3 pts</div>`;
         $('spd').innerHTML=`${Math.max(0,Math.round(p.s*3.2))}<small> km/h</small>`;
@@ -8325,6 +8364,69 @@ function passAvSvg(a){
             });
             requestAnimationFrame(frame);
         }catch(err){console.warn('Suporte a controle indisponível:',err)}
+    })();
+
+    /* ===== CONTROLES DE TOQUE (celular/tablet): setinhas + nitro + botão de ação ===== */
+    (function(){
+        try{
+            const B=document.body;
+            if(matchMedia('(pointer:coarse)').matches)B.classList.add('touch-on');
+            else addEventListener('touchstart',()=>B.classList.add('touch-on'),{once:true,passive:true});
+            const root=document.createElement('div');root.id='touchUI';
+            root.innerHTML=`<div class="tpad" id="tSteer"><div class="tdir">◀</div><div class="tdir">▶</div></div>
+<div class="tbtn t-brake" data-k="ArrowDown">▼</div>
+<div class="tbtn t-gas" data-k="ArrowUp">▲</div>
+<div class="tbtn t-nit" data-k="KeyT,ArrowUp">⚡<small>NITRO</small></div>
+<div class="tbtn t-act" id="tAct"></div>
+<div id="tRot">📱 Gire o celular para jogar deitado</div>`;
+            B.appendChild(root);
+            root.addEventListener('contextmenu',e=>e.preventDefault());
+            const fire=(t,c)=>window.dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true}));
+            const cnt={};
+            const kd=c=>{if(!cnt[c]){cnt[c]=1;fire('keydown',c)}else cnt[c]++};
+            const ku=c=>{if(cnt[c]){cnt[c]--;if(!cnt[c])fire('keyup',c)}};
+            const rels=[];
+            // botões de segurar: acelerar, frear, nitro (o nitro também acelera)
+            root.querySelectorAll('.tbtn[data-k]').forEach(el=>{
+                const ks=el.dataset.k.split(',');let id=null;
+                el.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}el.classList.add('down');ks.forEach(kd)});
+                const off=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove('down');ks.forEach(ku)};
+                ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,off));
+                rels.push(()=>{if(id!==null){id=null;el.classList.remove('down');ks.forEach(ku)}});
+            });
+            // direção: o dedo pode deslizar entre ◀ e ▶
+            const pad=root.querySelector('#tSteer');let pid=null,dir=null;
+            const setDir=k=>{if(k===dir)return;if(dir)ku(dir);dir=k;if(k)kd(k);pad.children[0].classList.toggle('down',k==='ArrowLeft');pad.children[1].classList.toggle('down',k==='ArrowRight')};
+            const dirAt=x=>{const r=pad.getBoundingClientRect();return x<r.left+r.width/2?'ArrowLeft':'ArrowRight'};
+            pad.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;try{pad.setPointerCapture(pid)}catch(_){}setDir(dirAt(e.clientX))});
+            pad.addEventListener('pointermove',e=>{if(e.pointerId===pid)setDir(dirAt(e.clientX))});
+            const padOff=e=>{if(e.pointerId!==pid)return;pid=null;setDir(null)};
+            ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pad.addEventListener(t,padOff));
+            rels.push(()=>{pid=null;setDir(null)});
+            // botão de ação (sacar / arremessar / atirar / câmera): um toque
+            const actEl=root.querySelector('#tAct');let actKey=null;
+            actEl.addEventListener('pointerdown',e=>{e.preventDefault();if(!actKey)return;const k=actKey;actEl.classList.add('down');fire('keydown',k);setTimeout(()=>{fire('keyup',k);actEl.classList.remove('down')},90)});
+            const relAll=()=>rels.forEach(f=>f());
+            addEventListener('blur',relAll);
+            document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
+            // mostra/esconde conforme a tela e troca o botão de ação conforme o modo
+            const vis=el=>{if(!el)return false;return getComputedStyle(el).display!=='none'};
+            let shown=false;
+            setInterval(()=>{
+                let on=B.classList.contains('touch-on')&&!document.getElementById('introScreen')&&state!=='menu'&&vis($('hud'))&&!vis($('end'))&&!(PD&&PD.active);
+                if(on){document.querySelectorAll('.modal').forEach(m=>{if(vis(m))on=false})}
+                if(on!==shown){shown=on;root.classList.toggle('show',on);B.classList.toggle('touch-race',on);if(!on)relAll()}
+                if(!on)return;
+                let a=null;
+                if(SC.active&&SC.kind==='volley')a=['🏐 SACAR','KeyP'];
+                else if(SC.active&&SC.kind==='hoop')a=['🏀 ARREMESSAR','KeyP'];
+                else if(combatOn)a=['💥 ATIRAR','KeyR'];
+                else if(SC.active&&SC.kind==='ball')a=['📷 CÂMERA','KeyC'];
+                const k=a?a[1]:null;
+                if(k!==actKey){actKey=k;actEl.classList.toggle('on',!!a);if(a)actEl.textContent=a[0]}
+                else if(a&&actEl.textContent!==a[0])actEl.textContent=a[0];
+            },120);
+        }catch(err){console.warn('Controles de toque indisponíveis:',err)}
     })();
 
 </script>
