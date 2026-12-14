@@ -6108,7 +6108,7 @@
         const pk=r=>[+r.x.toFixed(2),+r.z.toFixed(2),+r.a.toFixed(3),+r.s.toFixed(1),r.l,r.idx,r.nb?1:0,r.fin?1:0,r.fin||0,+(r.finTime||0).toFixed(2),r.gems||0],m={t:'st',p:pk(player)},bots=racers.filter(r=>!r.net&&r.key&&r.key[0]==='b');
         if(bots.length){m.b=[];bots.forEach(r=>m.b[+r.key.slice(2)]=pk(r))}if(SC.active&&SC.auth)scPack(m);ids.forEach(id=>send(id,m))}
     function dropNet(id){if(state==='menu')return;racers=racers.filter(r=>{const g=r.net&&(r.key==='p:'+id||(r.key[0]==='b'&&hostId===id));if(g)scene.remove(r.mesh);return !g})}
-    function backToMenu(){if(PD&&PD.active)closePodium();scCleanup();cbClear();racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;elimProcessedLap=0;huntActive=false;if(huntRelic)huntRelic.visible=false;clearGems();state='menu';ped.visible=true;
+    function backToMenu(){if(PD&&PD.active)closePodium();scCleanup();cbClear();racers.forEach(r=>scene.remove(r.mesh));racers=[];player=null;finished=0;raceT=0;won=false;timeTrial=false;kingMode=false;challengeWon2=false;elimProcessedLap=0;huntActive=false;if(huntRelic)huntRelic.visible=false;clearGems();state='menu';cam.fov=65;cam.zoom=1;cam.updateProjectionMatrix();ped.visible=true;
         $('ttHud').style.display='none';$('lapBanner').style.display='none';$('endBoard').innerHTML='';
         if(AC){eg.gain.value=0;ng.gain.value=0}showCar();updateTrackUI();$('menu').style.display='flex';$('hud').style.display='none';$('end').style.display='none';$('big').textContent=''}
     function curModeKey(){return hoopMode?'hoop':soccerMode?'soccer':volleyMode?'volley':flagMode?'flag':combatMode?'combat':(gemHuntMode?'gem':(eliminationMode?'elim':'normal'))}
@@ -7980,7 +7980,7 @@ try{(function(){
         passTick(dt);
         podTick(dt);
         if(PD&&PD.active){podiumFrame(dt)}
-        else if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
+        else if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;if(cam.fov!==65||cam.zoom!==1){cam.fov=65;cam.zoom=1;cam.updateProjectionMatrix()}cam.up.set(0,1,0);cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
         else if((soccerMode||volleyMode||flagMode||hoopMode)&&SC.active&&state!=='menu'&&player){SC.kind==='hoop'?bkFrame(dt):SC.kind==='volley'?vbFrame(dt):SC.kind==='flag'?fgFrame(dt):scFrame(dt)}
         else if(state!=='menu'&&player){
             if(state==='count'){countT-=dt;const c=Math.ceil(countT-.4);$('big').textContent=c>0?c:'VAI!';if(countT<=0){state='race';$('big').textContent=''}}
