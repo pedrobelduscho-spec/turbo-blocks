@@ -419,7 +419,6 @@
 .cthumb span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cthumb.sel{border-color:#ffd93d;background:#3b3b68;transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 2px #ffd93d66}
 .cthumb.lock svg{filter:grayscale(1) brightness(.6)}
-.cthumb.lock::after{content:'🔒';position:absolute;top:2px;right:4px;font-size:13px}
 /* Folha de modos */
 .mo-box{width:min(720px,94vw)}
 #modeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
@@ -454,6 +453,21 @@
   .cthumb{font-size:11px!important;padding:5px 4px!important}
   .mtile{font-size:14px!important;padding:8px!important}
 }
+
+/* Troféus por carro, níveis e favoritos */
+.cs-top{display:flex;align-items:center;justify-content:center;gap:10px}
+#favBtn{flex:none;width:40px;height:40px;padding:0;font-size:24px;color:#9aa3b2;background:#252540;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+#favBtn.on{color:#ffd93d;background:#3b3b68}
+#carProg{margin:2px 0 8px;padding:8px 10px;background:#252540;border-radius:12px}
+.cp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.cp-bar{height:10px;margin:6px 0 3px;background:#0008;border-radius:6px;overflow:hidden}
+.cp-bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .4s}
+#cpNext{font-size:12px;opacity:.85}
+#carTag #carLv{display:inline-block;margin:6px 0 0 8px;padding:2px 12px;font-size:13px;font-weight:700;background:#10102acc;border:2px solid currentColor;border-radius:999px}
+.ct-top{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 3px;font-size:11px;min-height:14px}
+.ct-top em{font-style:normal;color:#ffd93d}
+.ct-top b{margin-left:auto;color:#ffe9a0}
+@media (max-height:520px){#carProg{margin:2px 0 4px;padding:5px 8px}#cpNext{display:none}#cn2{font-size:22px}}
 
 </style>
 </head>
@@ -512,7 +526,7 @@
         <button type="button" class="rbtn sml" id="cupBtn">🏆 Copa</button>
         <button type="button" class="rbtn sml" id="achBtn">🏅 Conquistas</button>
     </nav>
-    <div id="carTag"><div id="cn"></div></div>
+    <div id="carTag"><div id="cn"></div><div id="carLv"></div></div>
     <div id="dock">
         <button type="button" id="modeChip"></button>
         <button id="go">Correr!</button>
@@ -521,8 +535,9 @@
         <button type="button" class="back" id="carsBack">◀ Voltar</button>
         <div class="sheet-title">Carros</div>
         <aside class="cs-card">
-            <div id="cn2"></div>
+            <div class="cs-top"><button type="button" id="favBtn" aria-label="Favoritar carro" aria-pressed="false">☆</button><div id="cn2"></div></div>
             <div id="ccls2"></div>
+            <div id="carProg"><div class="cp-row"><b id="cpTrophy">🏆 0</b><span id="cpLevel"></span></div><div class="cp-bar"><i id="cpBar"></i></div><small id="cpNext"></small></div>
             <div id="st"></div>
             <button type="button" id="carPick">Selecionar</button>
         </aside>
@@ -6247,10 +6262,44 @@
     let confirmed=sel;
     const carsOpen=()=>carsM.style.display==='block',modesOpen=()=>modesM.style.display==='block';
 
+    /* ---- Troféus por carro, níveis Turbo e favoritos (máx. 3) ---- */
+    const LV=[[0,'Largada','#9aa3b2'],[3,'Aceleração','#4cd964'],[10,'Turbo','#38bdf8'],[25,'Nitro','#c084fc'],[50,'Supersônico','#ff9f1c'],[100,'Lendário','#ffd93d']];
+    const lvOf=t=>{let i=0;LV.forEach((l,k)=>{if(t>=l[0])i=k});return i};
+    const pid=()=>(prof&&prof.id)||'guest',ck=d=>d.id||d.n;
+    const rd=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+    const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+    const trophies=d=>(rd('tbr_car_trophies_v1',{})[pid()]||{})[ck(d)]||0;
+    const favs=()=>rd('tbr_car_favs_v1',{})[pid()]||[];
+    function addTrophies(d,n){
+        const all=rd('tbr_car_trophies_v1',{}),m=all[pid()]=all[pid()]||{},before=m[ck(d)]||0;
+        m[ck(d)]=before+n;wr('tbr_car_trophies_v1',all);
+        if(lvOf(before+n)>lvOf(before))toast(`⚡ ${d.n} chegou ao nível ${LV[lvOf(before+n)][1]}!`);
+    }
+    function toggleFav(d){
+        const all=rd('tbr_car_favs_v1',{}),l=all[pid()]||[],k=ck(d),i=l.indexOf(k);
+        if(i>=0)l.splice(i,1);else{if(l.length>=3)return 'max';l.push(k)}
+        all[pid()]=l;wr('tbr_car_favs_v1',all);return i>=0?'off':'on';
+    }
+    /* favoritos primeiro (setas ◀ ▶ seguem a mesma ordem da fileira) */
+    const _gv=getVisibleCarIndices;
+    getVisibleCarIndices=function(){
+        const fv=favs();
+        return _gv().slice().sort((a,b)=>{const x=fv.includes(ck(CARS[a])),y=fv.includes(ck(CARS[b]));return x===y?0:(x?-1:1)});
+    };
+    /* conta troféus ganhos (qualquer modo) para o carro em uso */
+    let lastWins=wins,raceCar=CARS[sel];
+    setInterval(()=>{
+        if(state!=='menu')raceCar=CARS[sel]||raceCar;
+        if(wins===lastWins)return;
+        if(wins>lastWins&&state!=='menu'&&raceCar)addTrophies(raceCar,wins-lastWins);
+        lastWins=wins;
+    },300);
+
     function buildThumbs(){
+        const fv=favs();
         $('carThumbs').innerHTML=getVisibleCarIndices().map(i=>{
             const d=CARS[i],lock=!canUseCar(d)&&!isKingChallengerCar(d);
-            return `<button type="button" class="cthumb${lock?' lock':''}" data-i="${i}" style="--cc:${carClass(d).c}">${carSvg(hex(d.c))}<span>${d.n}</span></button>`;
+            return `<button type="button" class="cthumb${lock?' lock':''}" data-i="${i}" style="--cc:${carClass(d).c}"><div class="ct-top"><em>${fv.includes(ck(d))?'★':''}</em><b>🏆 ${trophies(d)}</b></div>${carSvg(hex(d.c))}<span>${lock?'🔒 ':''}${d.n}</span></button>`;
         }).join('');
     }
     function sync(){
@@ -6259,6 +6308,13 @@
             $('carsIc').innerHTML=carSvg(hex(d.c));
             $('cn2').textContent=$('cn').textContent;$('cn2').style.color=$('cn').style.color;
             const k=$('ccls');if(k){$('ccls2').textContent=k.textContent;$('ccls2').style.color=k.style.color}
+            const t=trophies(d),li=lvOf(t),L=LV[li],N=LV[li+1],isF=favs().includes(ck(d));
+            $('cpTrophy').textContent='🏆 '+t;
+            $('cpLevel').textContent='⚡ Nv '+(li+1)+' · '+L[1];$('cpLevel').style.color=L[2];
+            $('cpBar').style.width=(N?Math.min(100,(t-L[0])/(N[0]-L[0])*100):100)+'%';$('cpBar').style.background=L[2];
+            $('cpNext').textContent=N?`Faltam ${N[0]-t} 🏆 pro nível ${N[1]}`:'Nível máximo!';
+            $('favBtn').textContent=isF?'★':'☆';$('favBtn').classList.toggle('on',isF);$('favBtn').setAttribute('aria-pressed',isF);
+            $('carLv').textContent=`🏆 ${t} · ⚡ ${L[1]}`;$('carLv').style.color=L[2];
             const blocked=$('go').disabled;
             $('carPick').disabled=blocked;$('carPick').textContent=blocked?'Bloqueado 🔒':'Selecionar';
             document.querySelectorAll('.cthumb').forEach(b=>{
@@ -6279,6 +6335,11 @@
     $('carPick').onclick=()=>{
         if($('go').disabled)return;
         confirmed=sel;closeCars(false);toast(CARS[sel].n+' selecionado!');
+    };
+    $('favBtn').onclick=()=>{
+        const r=toggleFav(CARS[sel]);
+        if(r==='max')toast('Você já tem 3 favoritos. Tire um pra escolher outro.');
+        buildThumbs();sync();
     };
     $('carThumbs').addEventListener('click',e=>{
         const b=e.target.closest('.cthumb');if(!b)return;
