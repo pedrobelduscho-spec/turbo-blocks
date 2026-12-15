@@ -537,6 +537,119 @@
 #cupClose{background:#ffffff1c;color:#fff;border:2px solid #ffffff44;box-shadow:0 3px 0 #0006}
 @media(max-width:560px){.cx-hero{padding:24px 14px 14px;gap:10px}.cx-trophy{width:54px;height:54px;font-size:30px}.cx-modes button i{font-size:28px}}
 </style>
+<style id="pz-style">
+/* ===== VISUAL NOVO EM TODOS OS PAINÉIS (estilo Passe/Copa) — só design ===== */
+@keyframes pzIn{0%{transform:translateX(34px);opacity:0}100%{transform:none;opacity:1}}
+
+/* ---- caixa padrão: fundo azul, borda escura, sombra grossa ---- */
+.box.pz{position:relative;padding:0 18px 18px;border:4px solid var(--ink);border-radius:26px;background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 55%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 12px 0 var(--ink),0 24px 50px #000a;animation:cxPop .22s ease-out}
+/* ---- cabeçalho amarelo com faixa quadriculada ---- */
+.box.pz>h2:first-child{position:relative;margin:0 -18px 14px!important;padding:26px 20px 14px;background:linear-gradient(135deg,#ffe36a,#ffb400 55%,#ff8a00);color:var(--ink);border-bottom:4px solid var(--ink);font-size:clamp(22px,4.6vw,30px);line-height:1.1;letter-spacing:1px;text-shadow:0 2px 0 #ffffff80}
+.box.pz>h2:first-child::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/10px 10px}
+
+/* ---- cartões e blocos internos ---- */
+.box.pz .track-box,.box.pz .room-car-box,.box.pz .king-picker,.box.pz .qr-box,.box.pz .shop-card,.box.pz .fr,.box.pz .ach-card{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
+.box.pz .shop-card.mythic{background:linear-gradient(135deg,#4a2a8a,#2d1b4e);box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffd93d66}
+.box.pz .ach-card.on{background:linear-gradient(135deg,#5b4710,#2c2a4e);border-color:#ffd93d}
+.box.pz .ach-bar{border:3px solid var(--ink);background:#0009;height:16px}
+.box.pz .fr,.box.pz .shop-card{margin-top:10px;margin-bottom:10px}
+.box.pz #tthumb{border:3px solid var(--ink)!important;border-radius:10px!important;box-shadow:0 3px 0 var(--ink)}
+.box.pz .av-cur,.box.pz .pass-sec{border-radius:16px}
+.box.pz .av-cur{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+
+/* ---- modos de jogo: azulejos coloridos ---- */
+#modeGrid .mtile{color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;font-weight:700;font-family:inherit;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(#2e2e5a,#1f1f40);box-shadow:0 5px 0 var(--ink),inset 0 4px 0 #ffffff55;transition:transform .1s,filter .15s;padding:10px 6px}
+#modeGrid .mtile small{-webkit-text-stroke:0;opacity:1;color:#fff;text-shadow:0 1px 0 #0008}
+#modeGrid .mtile i{-webkit-text-stroke:0}
+#modeGrid .mtile:hover{filter:brightness(1.1);transform:translateY(-2px)}
+#modeGrid .mtile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 4px 0 #ffffff55}
+#modeGrid .mtile[data-k=normal]{background:linear-gradient(#ffe66d,#ff9f1c)}
+#modeGrid .mtile[data-k=elim]{background:linear-gradient(#ff8a8a,#e63946)}
+#modeGrid .mtile[data-k="2lap"]{background:linear-gradient(#6fd3ff,#2879e8)}
+#modeGrid .mtile[data-k=gem]{background:linear-gradient(#f0c7ff,#c026d3)}
+#modeGrid .mtile[data-k=soccer]{background:linear-gradient(#7af08f,#2fa84f)}
+#modeGrid .mtile[data-k=volley]{background:linear-gradient(#ffc08a,#e8742c)}
+#modeGrid .mtile[data-k=flag]{background:linear-gradient(#c4a4ff,#7c3aed)}
+#modeGrid .mtile[data-k=hoop]{background:linear-gradient(#ffb36b,#e0561b)}
+#modeGrid .mtile[data-k=hide]{background:linear-gradient(#9ef0d0,#12a37f)}
+#modeGrid .mtile[data-k=combat]{background:linear-gradient(#ff9a9a,#b91c1c)}
+#modeGrid .mtile.on{outline:4px solid #fff;outline-offset:1px;transform:translateY(-3px);box-shadow:0 8px 0 var(--ink),inset 0 4px 0 #ffffff55,0 0 18px #ffd93dcc}
+#modeGrid .mtile.on::after{content:'✓';-webkit-text-stroke:0;top:-9px;right:-9px;width:26px;height:26px;line-height:21px;text-align:center;font-size:15px;color:var(--ink);background:#4cd964;border:3px solid var(--ink);border-radius:50%;box-shadow:0 2px 0 var(--ink)}
+
+/* ---- fotos das pistas ---- */
+#trackGrid .tcard{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
+#trackGrid .tcard:hover{transform:translateY(-3px);border-color:#ffd93d}
+#trackGrid .tcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+#trackGrid .tcard.sel{border-color:#4cd964;box-shadow:0 5px 0 var(--ink),0 0 0 3px #4cd96499,0 0 16px #4cd96466}
+#trackGrid .tcard img{border:2px solid var(--ink)}
+
+/* ---- botões dentro dos painéis ---- */
+.box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip){font-family:inherit;border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff55;transition:transform .1s,filter .15s}
+.box.pz button.sm:not(.mtile):not(.tcard):not(.avb):not(.chip){border-radius:12px;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #ffffff55}
+.box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip):hover{filter:brightness(1.08);transform:translateY(-1px)}
+.box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip):active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 3px 0 #ffffff55}
+.box.pz button:disabled{filter:grayscale(.6)}
+.box.pz .chip{border:3px solid var(--ink);border-radius:12px;background:linear-gradient(#3b3b68,#2a2a47);box-shadow:0 3px 0 var(--ink)}
+.box.pz .avb{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:linear-gradient(#2e2e5a,#1f1f40)}
+.box.pz .avb.sel{border-color:#4cd964;box-shadow:0 4px 0 var(--ink),0 0 0 3px #4cd96499}
+/* ação principal (dourado/verde grande) */
+#kstart,#pok,#startRoomRace,#iy,#modesClose{font-size:22px;padding:11px 24px;border:4px solid var(--ink)!important;border-radius:18px!important;color:var(--ink);box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66!important}
+#kstart,#pok,#startRoomRace,#iy{background:linear-gradient(#ffe66d,#ffb400)!important}
+#modesClose{background:linear-gradient(#7af08f,#2fa84f)!important;width:100%;margin-top:6px}
+/* voltar / fechar (discreto) */
+#achClose,#shopClose,#fclose,#avClose,#trackPickClose,#closeRoomModal,#kcancel,#pcancel{background:#ffffff1c!important;color:#fff;border:2px solid #ffffff44!important;box-shadow:0 3px 0 #0006!important;border-radius:14px}
+#achClose,#shopClose,#fclose,#avClose{display:block;width:100%;margin:14px 0 0!important;padding:9px;font-size:17px}
+#achClose:hover,#shopClose:hover,#fclose:hover,#avClose:hover,#trackPickClose:hover,#closeRoomModal:hover,#kcancel:hover,#pcancel:hover{background:#ffffff30!important}
+/* campos de texto */
+.box.pz input{border:3px solid var(--ink);border-radius:14px;box-shadow:inset 0 3px 0 #0002,0 3px 0 var(--ink)}
+.box.pz input:focus{outline:3px solid #ffd93d;outline-offset:2px}
+.box.pz .field-lbl{letter-spacing:.5px}
+
+/* ---- Modos e Copa: painel do lado direito, o carro fica livre ---- */
+#modesModal,#cupSetupModal{background:linear-gradient(270deg,#06061acc 0,#06061a88 36%,#06061a00 68%)}
+#modesModal[style*="block"]{display:flex!important}
+#modesModal,#cupSetupModal{justify-content:flex-end;align-items:center;padding:12px calc(14px + env(safe-area-inset-right,0px)) 12px 12px;box-sizing:border-box}
+#modesModal>.box,#cupSetupModal>.box{width:min(420px,40vw)!important;min-width:min(330px,94vw);max-height:calc(100vh - 28px);margin:0;animation:pzIn .25s ease-out}
+#modesModal #modeGrid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:4px 0 14px}
+#cupSetupModal .cx-modes button span{font-size:18px}
+
+/* ---- Carros: cartão e miniaturas no mesmo estilo ---- */
+.cs-card{background:radial-gradient(120% 60% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 8px 0 var(--ink),0 18px 40px #0009}
+#carProg{border:3px solid var(--ink);background:linear-gradient(#2e2e5a,#1f1f40);box-shadow:0 4px 0 var(--ink)}
+.cthumb{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-bottom:6px solid var(--cc,#fff);box-shadow:0 4px 0 var(--ink)}
+.cthumb.sel{border-color:#ffd93d;border-bottom-color:var(--cc,#ffd93d);background:linear-gradient(#4a4a86,#33336a);box-shadow:0 4px 0 var(--ink),0 0 0 3px #ffd93d99,0 0 16px #ffd93d66}
+.cs-strip #pv,.cs-strip #nx{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff66}
+.cs-strip #pv:active,.cs-strip #nx:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.sheet .back{background:linear-gradient(#ffffff,#cfd3e6);border-radius:16px}
+
+/* ---- engrenagem, chip de modo, toast ---- */
+#gearPop{background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);border:4px solid var(--ink);border-radius:20px;box-shadow:0 0 0 3px #ffffff40,0 7px 0 var(--ink),0 16px 30px #0009}
+#gearPop button.sm{border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #ffffff55}
+#gearPop button.sm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#modeChip{background:linear-gradient(#2e2e5a,#1b1b2f);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px #ffffff22}
+#toast{border:4px solid var(--ink);background:linear-gradient(#2e2e5a,#1b1b2f);box-shadow:0 5px 0 var(--ink),0 0 0 3px #ffd93d}
+
+/* ---- tela final da corrida ---- */
+.standings-wrap{background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);border:4px solid var(--ink);box-shadow:0 0 0 3px #ffffff40,0 8px 0 var(--ink),0 18px 36px #0009}
+#again{font-size:24px;padding:12px 30px;color:var(--ink);background:linear-gradient(#ffe66d,#ffb400);border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66}
+#again:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+
+/* ---- celular e telas baixas ---- */
+@media (max-width:760px){
+  #modesModal,#cupSetupModal{justify-content:center;align-items:flex-end;padding:0 10px 10px;background:linear-gradient(0deg,#06061acc 0,#06061a88 45%,#06061a00 75%)}
+  #modesModal>.box,#cupSetupModal>.box{width:100%!important;min-width:0;max-height:62vh}
+}
+@media (max-height:520px){
+  .box.pz>h2:first-child{padding:20px 16px 8px;font-size:20px;margin-bottom:10px!important}
+  #modesModal>.box,#cupSetupModal>.box{max-height:calc(100vh - 16px)}
+  #modeGrid .mtile{padding:6px 4px}
+}
+@media (pointer:coarse) and (max-height:520px){
+  .box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip){box-shadow:0 3px 0 var(--ink)!important}
+}
+@media (prefers-reduced-motion:reduce){.box.pz,#modesModal>.box,#cupSetupModal>.box{animation:none}}
+.box.pz .room-car-row button.sm,.box.pz .king-picker-row button.sm,.box.pz .track-top button.sm{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);min-width:42px}
+</style>
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
@@ -615,7 +728,7 @@
         </div>
     </div>
     <div id="modesModal" class="modal" style="z-index:21">
-        <div class="box mo-box">
+        <div class="box pz mo-box">
             <h2 style="margin:0 0 4px">Modos de jogo</h2>
             <div id="modeGrid"></div>
             <button id="md" style="display:none"></button>
@@ -647,7 +760,7 @@
 <div id="lapBanner"></div>
 <div id="big"></div>
 <div id="achModal" class="modal" style="z-index:57">
-    <div class="box" style="width:min(920px,94vw)">
+    <div class="box pz" style="width:min(920px,94vw)">
         <h2>🏅 Conquistas</h2>
         <div id="achSum" style="font-size:16px;font-weight:700;color:#ffd93d"></div>
         <div class="ach-bar"><i id="achBar"></i></div>
@@ -657,7 +770,7 @@
     </div>
 </div>
 <div id="trackPickModal" class="modal" style="z-index:56">
-    <div class="box" style="width:min(940px,95vw)">
+    <div class="box pz" style="width:min(940px,95vw)">
         <h2 style="margin:0 0 4px">🏁 Escolha a pista</h2>
         <div style="font-size:13px;opacity:.85">Toque numa foto pra correr nela</div>
         <div id="trackGrid"></div>
@@ -715,7 +828,7 @@
     </div>
 </div>
 <div id="avModal" class="modal" style="z-index:59">
-    <div class="box av-box">
+    <div class="box pz av-box">
         <h2 style="margin:0 0 8px">📸 Foto de Perfil</h2>
         <div id="avBody"></div>
         <button type="button" id="avClose" style="margin-top:12px">Fechar</button>
@@ -724,7 +837,7 @@
 
 
 <div id="shopModal" class="modal">
-    <div class="box">
+    <div class="box pz">
         <h2>🛒 Loja de Carros</h2>
         <div id="shopBalance" style="font-size:16px;font-weight:700;color:#9dffb0;margin-bottom:8px"></div>
         <div style="font-size:13px;opacity:.85;margin-bottom:10px">Compre o carro e ele fica liberado para você correr. Ganhe <b>$ 150</b> por vitória!</div>
@@ -734,7 +847,7 @@
 </div>
 
 <div id="kingModal" class="modal">
-    <div class="box">
+    <div class="box pz">
         <h2>👑 Rei do Asfalto</h2>
         <p style="margin:4px 0 0;font-size:15px;opacity:.9">Escolha qual carro liberado você quer usar:</p>
         <div class="king-picker">
@@ -752,7 +865,7 @@
 </div>
 
 <div id="profile" class="modal" style="display:flex">
-    <div class="box">
+    <div class="box pz">
         <h2>Conta / ID</h2>
         <p style="margin:0 0 8px;font-size:15px">Escolha ou digite seu nome e seu código/ID de piloto.</p>
         <span class="field-lbl">Seu nome</span>
@@ -769,7 +882,7 @@
 </div>
 
 <div id="roomModal" class="modal">
-    <div class="box">
+    <div class="box pz">
         <h2>Sala de Amigos</h2>
         <div id="roomCodeTxt" style="font-size:15px;color:#ffd93d;margin-bottom:8px"></div>
         <div class="room-car-box">
@@ -808,7 +921,7 @@
 </div>
 
 <div id="friends" class="modal">
-    <div class="box">
+    <div class="box pz">
         <h2>Amigos</h2>
         <div>
             <input id="fi" maxlength="20" placeholder="Buscar por nome ou ID" autocomplete="off">
@@ -826,7 +939,7 @@
     </div>
 </div>
 
-<div id="invite" class="modal"><div class="box"><h2 id="invt" style="font-size:24px"></h2><div class="row"><button id="iy">Aceitar</button><button id="in">Recusar</button></div></div></div>
+<div id="invite" class="modal"><div class="box pz"><h2 id="invt" style="font-size:24px"></h2><div class="row"><button id="iy">Aceitar</button><button id="in">Recusar</button></div></div></div>
 <div id="end"><div id="endt"></div><div id="endBoard"></div><button id="again">Voltar ao menu</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -6459,67 +6572,29 @@
     sync();syncMode();
 })();
 
-/* ===== Fundo do menu: azul com logo apagada (estilo Brawl Stars) ===== */
+/* ===== Fundo do menu: imagem PNG ===== */
 try{(function(){
     const stage=new THREE.Group();stage.visible=false;
     const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
     const tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
     const basic=(map,extra)=>new THREE.MeshBasicMaterial({map,fog:false,transparent:true,depthWrite:false,...(extra||{})});
-    /* fundo: degradê azul + desenhinhos de corrida (bandeira, raio, troféu, carrinho...) */
-    {
-        const W=1600,H=1120,c=cv(W,H),g=c.getContext('2d');
-        const lin=g.createLinearGradient(0,0,0,H);
-        lin.addColorStop(0,'#0f35b8');lin.addColorStop(.5,'#2a82ee');lin.addColorStop(1,'#7ad0ff');
-        g.fillStyle=lin;g.fillRect(0,0,W,H);
-        const rad=g.createRadialGradient(W/2,H*.48,30,W/2,H*.52,H*.85);
-        rad.addColorStop(0,'rgba(150,215,255,.6)');rad.addColorStop(.5,'rgba(90,170,255,.18)');rad.addColorStop(1,'rgba(10,30,140,.35)');
-        g.fillStyle=rad;g.fillRect(0,0,W,H);
-        g.save();g.translate(W/2,H/2);g.rotate(-.35);g.fillStyle='rgba(255,255,255,.045)';
-        for(let x=-1800;x<1800;x+=320)g.fillRect(x,-1400,130,2800);
-        g.restore();
-        let s=11;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
-        for(let i=0;i<70;i++){g.fillStyle='rgba(255,255,255,'+(.05+rnd()*.07).toFixed(3)+')';g.beginPath();g.arc(rnd()*W,rnd()*H,5+rnd()*11,0,7);g.fill()}
-        const P=(f)=>{g.beginPath();f();g.stroke()};
-        const SH={
-            flag(){P(()=>{g.moveTo(-.35,-.5);g.lineTo(-.35,.5)});g.strokeRect(-.35,-.45,.8,.55);
-                for(let i=0;i<4;i++)for(let k=0;k<3;k++)if((i+k)%2===0)g.fillRect(-.35+i*.2,-.45+k*.1833,.2,.1833)},
-            bolt(){P(()=>{[[.1,-.5],[-.3,.05],[-.02,.05],[-.12,.5],[.3,-.1],[.02,-.1]].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()})},
-            star(){P(()=>{for(let i=0;i<10;i++){const r=i%2?.22:.5,a=-Math.PI/2+i*Math.PI/5;g[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}g.closePath()})},
-            wheel(){P(()=>g.arc(0,0,.42,0,7));P(()=>g.arc(0,0,.16,0,7));for(let i=0;i<6;i++)P(()=>{g.moveTo(Math.cos(i*Math.PI/3)*.16,Math.sin(i*Math.PI/3)*.16);g.lineTo(Math.cos(i*Math.PI/3)*.42,Math.sin(i*Math.PI/3)*.42)})},
-            car(){g.strokeRect(-.5,-.02,1,.26);P(()=>{g.moveTo(-.3,-.02);g.lineTo(-.18,-.3);g.lineTo(.2,-.3);g.lineTo(.34,-.02)});P(()=>g.arc(-.27,.27,.13,0,7));P(()=>g.arc(.27,.27,.13,0,7))},
-            trophy(){P(()=>{g.moveTo(-.3,-.4);g.lineTo(-.24,0);g.quadraticCurveTo(0,.24,.24,0);g.lineTo(.3,-.4);g.closePath()});P(()=>{g.moveTo(0,.12);g.lineTo(0,.32)});g.strokeRect(-.2,.32,.4,.12);P(()=>g.arc(-.3,-.2,.13,Math.PI/2,Math.PI*1.5));P(()=>g.arc(.3,-.2,.13,-Math.PI/2,Math.PI/2))},
-            flame(){P(()=>{g.moveTo(0,-.5);g.bezierCurveTo(.38,-.1,.3,.42,0,.45);g.bezierCurveTo(-.3,.42,-.38,-.1,0,-.5)});P(()=>{g.moveTo(0,-.05);g.bezierCurveTo(.14,.12,.1,.3,0,.3);g.bezierCurveTo(-.1,.3,-.14,.12,0,-.05)})},
-            spark(){P(()=>{g.moveTo(0,-.5);g.quadraticCurveTo(.05,-.05,.5,0);g.quadraticCurveTo(.05,.05,0,.5);g.quadraticCurveTo(-.05,.05,-.5,0);g.quadraticCurveTo(-.05,-.05,0,-.5)})},
-            cube(){P(()=>{for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;g[i?'lineTo':'moveTo'](Math.cos(a)*.48,Math.sin(a)*.48)}g.closePath()});P(()=>{g.moveTo(0,0);g.lineTo(0,.48);g.moveTo(0,0);g.lineTo(-.42,-.24);g.moveTo(0,0);g.lineTo(.42,-.24)})},
-            speed(){[[-.5,-.2,.5],[-.3,0,.8],[-.5,.2,.4]].forEach(l=>P(()=>{g.moveTo(l[0],l[1]);g.lineTo(l[0]+l[2],l[1])}))}
-        };
-        const names=Object.keys(SH);let n=0;
-        g.lineCap='round';g.lineJoin='round';
-        for(let y=110;y<H;y+=215)for(let x=(((y/215)|0)%2?190:90);x<W;x+=215){
-            const px=x+(rnd()-.5)*70,py=y+(rnd()-.5)*60;
-            if(Math.pow((px-W/2)/440,2)+Math.pow((py-H/2)/340,2)<1)continue;
-            const sz=62+rnd()*34;
-            g.save();g.translate(px,py);g.rotate((rnd()-.5)*.9);g.scale(sz,sz);
-            g.lineWidth=.1;g.strokeStyle=g.fillStyle='rgba(255,255,255,'+(.13+rnd()*.07).toFixed(3)+')';
-            SH[names[(n++ + ((rnd()*3)|0))%names.length]]();g.restore();
-        }
-        const m=new THREE.Mesh(new THREE.PlaneGeometry(120,84),basic(tx(c),{transparent:false}));
-        m.position.set(0,-5,-30);stage.add(m);
+    /* ===== IMAGEM DE FUNDO DO MENU (PNG) — troque só o nome/caminho abaixo ===== */
+    const MENU_BG_URL='menu-bg.png';
+    /* ================================================================= */
+    const bgMat=new THREE.MeshBasicMaterial({color:0x8fd3ff,fog:false,depthTest:false,depthWrite:false,toneMapped:false});
+    const bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),bgMat);bg.renderOrder=-1000;bg.frustumCulled=false;stage.add(bg);
+    let bgAsp=0;
+    new THREE.TextureLoader().load(MENU_BG_URL,t=>{t.colorSpace=THREE.SRGBColorSpace;bgMat.map=t;bgMat.color.setHex(0xffffff);bgMat.needsUpdate=true;bgAsp=t.image.width/t.image.height},undefined,()=>console.warn('Imagem de fundo do menu não encontrada:',MENU_BG_URL));
+    const bgFwd=new THREE.Vector3();
+    /* a imagem fica colada na câmera e preenche a tela toda (sem esticar) */
+    function placeBg(){
+        const d=200;
+        bgFwd.set(0,0,-1).applyQuaternion(cam.quaternion).multiplyScalar(d);
+        bg.position.copy(cam.position).add(bgFwd);bg.quaternion.copy(cam.quaternion);
+        const h=2*d*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect;
+        let sw=w,sh=h;if(bgAsp){if(w/h>bgAsp)sh=w/bgAsp;else sw=h*bgAsp}
+        bg.scale.set(sw,sh,1);
     }
-    /* logo apagada */
-    const logoC=cv(1024,256),logoT=tx(logoC);
-    function drawLogo(){
-        const g=logoC.getContext('2d');g.clearRect(0,0,1024,256);g.textAlign='center';g.textBaseline='middle';
-        g.font="700 122px 'Fredoka',system-ui,sans-serif";
-        g.fillStyle='rgba(8,36,120,.16)';g.fillText('TURBO BLOCKS',512,128);
-        g.fillStyle='rgba(255,255,255,.2)';g.fillText('TURBO BLOCKS',512,118);
-        g.font="700 50px 'Fredoka',system-ui,sans-serif";
-        g.fillStyle='rgba(255,255,255,.17)';g.fillText('R  A  C  I  N  G',512,212);
-        logoT.needsUpdate=true;
-    }
-    drawLogo();try{document.fonts.load("700 100px 'Fredoka'").then(drawLogo)}catch(e){}
-    const logo=new THREE.Mesh(new THREE.PlaneGeometry(48,12),basic(logoT));
-    logo.position.set(.4,-.6,-22);stage.add(logo);
     /* chão: brilho suave, anel e sombra do carro */
     {
         const c=cv(256,256),g=c.getContext('2d'),gr=g.createRadialGradient(128,128,10,128,128,128);
@@ -6539,6 +6614,7 @@ try{(function(){
         if(GAR.group)GAR.group.visible=false;
         const want=state==='menu'&&!(PD&&PD.active);
         stage.visible=want;
+        if(want)placeBg();
         if(want&&GAR.hemi)GAR.hemi.groundColor.setHex(0x6c93e0);
     };
 })()}catch(e){console.warn('Fundo do menu:',e)}
@@ -9053,7 +9129,7 @@ try{(function(){
             function buildPause(){
                 if($('gpPause'))return;
                 const d=document.createElement('div');d.id='gpPause';d.className='modal';d.style.zIndex='45';
-                d.innerHTML='<div class="box"><h2>⏸ Pausa</h2><div class="row"><button id="gpResume">▶ Continuar</button></div><div class="row"><button id="gpLeave" class="sm" style="background:#ff8a8a">🏠 Voltar ao menu</button></div><div id="gpPauseNote" style="font-size:13px;opacity:.85;margin-top:8px"></div></div>';
+                d.innerHTML='<div class="box pz"><h2>⏸ Pausa</h2><div class="row"><button id="gpResume">▶ Continuar</button></div><div class="row"><button id="gpLeave" class="sm" style="background:#ff8a8a">🏠 Voltar ao menu</button></div><div id="gpPauseNote" style="font-size:13px;opacity:.85;margin-top:8px"></div></div>';
                 document.body.appendChild(d);
                 $('gpResume').onclick=()=>setPause(false);
                 $('gpLeave').onclick=()=>{setPause(false);try{backToMenu()}catch(e){}};
