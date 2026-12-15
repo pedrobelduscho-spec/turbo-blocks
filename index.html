@@ -9450,14 +9450,31 @@ try{(function(){
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-#tbOn{position:fixed;inset:0;z-index:99999;background:#000c;display:none;align-items:center;justify-content:center;color:#fff;font-family:inherit}
-#tbOn>div{background:#1d2140;border:4px solid #fff;border-radius:18px;padding:16px;width:min(420px,92vw);max-height:88vh;overflow:auto;text-align:center}
-#tbOn input[type=text],#tbOn input[type=password]{width:100%;box-sizing:border-box;margin:4px 0;padding:10px;font-size:16px;border-radius:10px;border:0}
-#tbOn button{margin:4px;padding:9px 14px;font-weight:700;border-radius:10px;border:0;cursor:pointer}
-#tbOn li{display:flex;justify-content:space-between;padding:6px 10px;background:#ffffff14;margin:3px 0;border-radius:8px}
-#tbOn li.eu{background:#ffd93d;color:#000}#tbOn ol{padding:0}
+#tbOn{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:center;justify-content:center;color:#fff;font-family:'Fredoka',system-ui,sans-serif;text-align:center}
+#tbOn .tb-box{width:min(560px,95vw);max-height:92vh;display:flex;flex-direction:column;background:#1b1b2f;border:4px solid #ffd93d;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 #0007}
+#tbOn .tb-hero{position:relative;padding:22px 16px 10px;background:linear-gradient(135deg,#ffd93d,#ff9f1c)}
+#tbOn .tb-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#1b1b2f 0 25%,#fff 0 50%) 0 0/10px 10px}
+#tbOn h2{margin:0;font-size:clamp(28px,7vw,42px);letter-spacing:2px;color:#fff;-webkit-text-stroke:5px #1b1b2f;paint-order:stroke fill;text-shadow:0 4px 0 #e63946}
+#tbOn .tb-body{overflow:auto;padding:14px}
+#tbOn input[type=text],#tbOn input[type=password]{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;font-size:16px;border-radius:12px;border:3px solid #ffd93d}
+#tbOn button{font:700 16px 'Fredoka',system-ui,sans-serif;margin:4px;padding:10px 16px;border:3px solid #fff;border-radius:12px;background:#3a3d6b;color:#fff;box-shadow:0 4px 0 #0008;cursor:pointer}
+#tbOn button.on{background:#ffd93d;color:#1b1b2f;border-color:#1b1b2f}
+#tbOn #tbX{position:absolute;right:8px;top:14px;padding:4px 11px;background:#e63946}
+#tbOn .eu-card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;background:#2b2b52;border-radius:16px;margin-bottom:8px}
+#tbOn .badge{min-width:70px;padding:8px;border:4px solid #fff;border-radius:16px;background:#10102a;color:#ffd93d;font-size:22px;font-weight:700;text-align:center}
+#tbOn .podio{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0 8px}
+#tbOn .deg{flex:1;min-width:0;animation:tbSobe .5s ease-out both}
+#tbOn .deg span{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tbOn .deg i{display:block;font-style:normal;font-size:34px}
+#tbOn .deg b{display:flex;align-items:center;justify-content:center;border-radius:14px 14px 0 0;border:3px solid #fff;border-bottom:0;color:#1b1b2f;font-size:20px}
+#tbOn .p1 b{height:110px;background:linear-gradient(#ffe36a,#ffb300)}#tbOn .p2 b{height:80px;background:linear-gradient(#fff,#aab4c8)}#tbOn .p3 b{height:60px;background:linear-gradient(#ffc08a,#c8702f)}
+#tbOn .lin{display:flex;gap:10px;padding:10px 12px;margin:6px 0;border-radius:12px;background:#2b2b52;font-weight:700;text-align:left}
+#tbOn .lin span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tbOn .eu{outline:3px solid #4cd964}
+@keyframes tbSobe{from{transform:translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#tbOn .deg{animation:none}}
 </style>
-<div id="tbOn"><div><h2>🏆 Ranking e Conta</h2><div id="tbBody"></div><button id="tbX">Fechar</button></div></div>
+<div id="tbOn"><div class="tb-box"><div class="tb-hero"><h2>RANKING</h2><button id="tbX" aria-label="Fechar">✕</button></div><div class="tb-body" id="tbBody"></div></div></div>
 <script>
 (()=>{
 /* COLE AQUI a configuração do seu projeto Firebase */
@@ -9499,14 +9516,22 @@ async function sync(){
   finally{busy=false}
 }
 
+const el=(tag,classe,texto)=>{const e=document.createElement(tag);if(classe)e.className=classe;if(texto!=null)e.textContent=texto;return e};
 async function ranking(campo){
-  const ol=$('tbLista'); ol.textContent='Carregando…';
+  const ol=$('tbLista'),br=campo==='trofeusBR'; ol.textContent='Carregando…';
+  $('tbM').className=br?'':'on';$('tbB').className=br?'on':'';
   try{
     const q=await db.collection('players').orderBy(campo,'desc').limit(100).get();
-    ol.textContent=q.empty?'Ninguém no ranking ainda.':'';
-    q.docs.forEach((d,i)=>{const li=document.createElement('li');if(d.id===user.uid)li.className='eu';
-      const a=document.createElement('span'),b=document.createElement('b');
-      a.textContent=`${i+1}º ${d.data().nome}`;b.textContent='🏆 '+d.data()[campo];li.append(a,b);ol.append(li)});
+    ol.textContent=q.empty?'Ninguém no ranking ainda. Seja o primeiro!':'';
+    const L=q.docs.map((d,i)=>({eu:d.id===user.uid,pos:i+1,nome:d.data().nome,t:d.data()[campo]}));
+    const podio=el('div','podio');
+    [1,0,2].forEach(i=>{const x=L[i];if(!x)return;
+      const d=el('div','deg p'+x.pos);
+      d.append(el('i','',['👑','🥈','🥉'][i]),el('span','',x.nome+(x.eu?' (você)':'')),el('span','','🏆 '+x.t),el('b','',x.pos+'º'));podio.append(d)});
+    if(L.length)ol.append(podio);
+    L.slice(3).forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));d.append(el('b','',x.pos+'º'),el('span','',x.nome),el('b','','🏆 '+x.t));ol.append(d)});
+    const eu=L.find(x=>x.eu);
+    $('tbPos').textContent=eu?`${eu.pos}º lugar ${br?'no Brasil':'no mundo'}`:(br&&ler('tbpais','BR')!=='BR'?'Ranking só do Brasil':'Fora do top 100');
   }catch(e){ol.textContent='Sem conexão. Tente de novo.'}
 }
 
@@ -9525,8 +9550,9 @@ function tela(){
     $('tbE').onclick=()=>ir(false);$('tbC').onclick=()=>ir(true);
     return;
   }
-  c.innerHTML='<p id="tbEu"></p><button id="tbM">🌎 Mundial</button><button id="tbB">🇧🇷 Brasil</button><ol id="tbLista"></ol><button id="tbSair">Sair da conta</button>';
-  $('tbEu').textContent=`${user.email.split('@')[0]}: 🏆 ${trofeus()}`;
+  c.innerHTML='<div class="eu-card"><div class="badge" id="tbT"></div><div><b id="tbEu"></b><div id="tbPos"></div></div></div><button id="tbM">🌎 Mundial</button><button id="tbB">🇧🇷 Brasil</button><div id="tbLista"></div><button id="tbSair">Sair da conta</button>';
+  $('tbEu').textContent=user.email.split('@')[0];
+  $('tbT').textContent='🏆 '+trofeus();
   $('tbM').onclick=()=>ranking('trofeus');$('tbB').onclick=()=>ranking('trofeusBR');
   $('tbSair').onclick=async()=>{await sync();localStorage.removeItem('tbcloud');await auth.signOut()};
   sync().then(()=>ranking('trofeus'));
