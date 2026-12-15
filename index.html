@@ -9514,7 +9514,7 @@ function tela(){
   const c=$('tbBody');
   if(!ok){c.textContent='Online ainda não configurado: falta colar o CONFIG do Firebase no arquivo.';return}
   if(!user){
-    c.innerHTML='<input type="text" id="tbU" placeholder="Apelido (letras e números)" maxlength="14"><input type="password" id="tbS" placeholder="Senha (mínimo 6)"><label><input type="checkbox" id="tbBR" checked> Sou do Brasil</label><br><button id="tbE">Entrar</button><button id="tbC">Criar conta</button><p id="tbMsg"></p>';
+    c.innerHTML='<p>Crie sua conta pra aparecer no ranking e não perder seu progresso.<br><b>É só um apelido e uma senha, uma vez.</b><br>Já tem conta? Aperte Entrar.</p><input type="text" id="tbU" placeholder="Apelido (letras e números)" maxlength="14"><input type="password" id="tbS" placeholder="Senha (mínimo 6)"><label><input type="checkbox" id="tbBR" checked> Sou do Brasil</label><br><button id="tbE">Entrar</button><button id="tbC">Criar conta</button><p id="tbMsg"></p>';
     const ir=async novo=>{
       const u=$('tbU').value.trim().toLowerCase(),s=$('tbS').value;
       if(!/^[a-z0-9_]{3,14}$/.test(u)||s.length<6){$('tbMsg').textContent='Apelido de 3 a 14 letras/números e senha com 6 ou mais.';return}
@@ -9561,7 +9561,14 @@ new MutationObserver(()=>{
 
 if(ok){
   firebase.initializeApp(CONFIG);auth=firebase.auth();db=firebase.firestore();
-  auth.onAuthStateChanged(u=>{user=u;if($('tbOn').style.display==='flex')tela();else sync()});
+  let convidou=false;
+  auth.onAuthStateChanged(u=>{user=u;
+    if(!u&&!convidou){convidou=true;const esp=setInterval(()=>{           // convida uma vez por visita
+      if(user){clearInterval(esp);return}
+      const perfil=$('profile');
+      if(noMenu()&&ler('tbr_prof',null)&&(!perfil||getComputedStyle(perfil).display==='none')){clearInterval(esp);abrir()}
+    },1000)}
+if($('tbOn').style.display==='flex')tela();else sync()});
   setInterval(sync,20000);
 }
 })();
