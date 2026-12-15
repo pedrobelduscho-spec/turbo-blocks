@@ -6581,7 +6581,7 @@ try{(function(){
     const tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
     const basic=(map,extra)=>new THREE.MeshBasicMaterial({map,fog:false,transparent:true,depthWrite:false,...(extra||{})});
     /* ===== IMAGEM DE FUNDO DO MENU (PNG) — troque só o nome/caminho abaixo ===== */
-    const MENU_BG_URL='fundogame.png';
+    const MENU_BG_URL='fundoturbo.png';
     /* ================================================================= */
     const bgMat=new THREE.MeshBasicMaterial({color:0x8fd3ff,fog:false,depthTest:false,depthWrite:false,toneMapped:false});
     const bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),bgMat);bg.renderOrder=-1000;bg.frustumCulled=false;stage.add(bg);
