@@ -3589,9 +3589,7 @@
 
     /* Menu / vitrine */
     const ped=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6,.6,32),new THREE.MeshStandardMaterial({color:0x2b2d42,roughness:.5}));
-    /* tamanho da plataforma preta do menu (1 = original; menor = mais pequena) */
-    const MENU_PED_SCALE=.5;
-    ped.position.y=.3;ped.scale.set(MENU_PED_SCALE,1,MENU_PED_SCALE);ped.receiveShadow=true;scene.add(ped);
+    ped.position.y=.3;ped.receiveShadow=true;scene.add(ped);
     let prev;
     let wins=0,iceWins=0,cash=0,ownedShopIds=[],bestT=0,huntUnlocked=false,kingUnlocked=false,scWins=0;
     try{
@@ -6602,9 +6600,9 @@ try{(function(){
         const c=cv(256,256),g=c.getContext('2d'),gr=g.createRadialGradient(128,128,10,128,128,128);
         gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.6,'rgba(190,225,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
         g.fillStyle=gr;g.fillRect(0,0,256,256);
-        const glow=new THREE.Mesh(new THREE.CircleGeometry(8,48).rotateX(-Math.PI/2),basic(tx(c)));glow.position.y=.03;glow.visible=false;stage.add(glow);
+        const glow=new THREE.Mesh(new THREE.CircleGeometry(8,48).rotateX(-Math.PI/2),basic(tx(c)));glow.position.y=.03;stage.add(glow);
         const ring=new THREE.Mesh(new THREE.RingGeometry(4.5,4.8,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,fog:false,depthWrite:false}));
-        ring.position.y=.04;ring.visible=false;stage.add(ring);
+        ring.position.y=.04;stage.add(ring);
         const sh=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.32}));
         sh.position.y=.02;sh.receiveShadow=true;stage.add(sh);
     }
