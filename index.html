@@ -9468,7 +9468,7 @@ let auth,db,user=null,busy=false;
 const ler=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
 const chaves=()=>Object.keys(localStorage).filter(k=>k.startsWith('tbr_')).sort();
 const foto=()=>JSON.stringify(chaves().map(k=>[k,localStorage.getItem(k)]));
-const trofeus=()=>Object.values(ler('tbr_car_trophies_v1',{})[ler('tbr_prof',{}).id]||{}).reduce((a,b)=>a+(+b||0),0);
+const trofeus=()=>Math.floor(+localStorage.getItem('tbr_wins')||0);
 const noMenu=()=>$('fbtn')&&$('fbtn').offsetParent!==null;
 
 async function sync(){
@@ -9489,11 +9489,12 @@ async function sync(){
       await ref.set({data:atual,rev});
       localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev,snap:atual}));
     }
-    if(!mudou)return;                                   // nada novo: não gasta gravação
+    if(!mudou&&ler('tbcloud',{}).pub===trofeus())return; // nada novo: não gasta gravação
     const nome=user.email.split('@')[0], t=trofeus(), br=ler('tbpais','BR')==='BR';
     const p={nome,pid:ler('tbr_prof',{}).id||'',trofeus:t};
     if(br)p.trofeusBR=t;
     await db.collection('players').doc(user.uid).set(p);
+    localStorage.setItem('tbcloud',JSON.stringify({...ler('tbcloud',{}),pub:t}));
   }catch(e){console.warn('sync',e)}
   finally{busy=false}
 }
