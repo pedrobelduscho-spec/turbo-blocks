@@ -2081,6 +2081,7 @@
         const car=buildF40();
         /* O modelo original aponta para +X; no jogo a frente aponta para +Z. */
         car.rotation.y=-Math.PI/2;
+        car.scale.setScalar(1.18); // tamanho da F40 (1 = original)
         car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
         return car;
     }
