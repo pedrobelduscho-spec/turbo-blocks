@@ -9129,7 +9129,7 @@ try{(function(){
             function buildPause(){
                 if($('gpPause'))return;
                 const d=document.createElement('div');d.id='gpPause';d.className='modal';d.style.zIndex='45';
-                d.innerHTML='<div class="box pz"><h2>⏸ Pausa</h2><div class="row"><button id="gpResume">▶ Continuar</button></div><div class="row"><button id="gpLeave" class="sm" style="background:#ff8a8a">🏠 Voltar ao menu</button></div><div id="gpPauseNote" style="font-size:13px;opacity:.85;margin-top:8px"></div></div>';
+                d.innerHTML='<div class="box pz"><h2>⏸ Pausa</h2><div class="row"><button id="gpResume">▶ Retomar</button></div><div class="row"><button id="gpLeave" class="sm" style="background:#ff8a8a">🏁 Sair da corrida</button></div><div id="gpPauseNote" style="font-size:13px;opacity:.85;margin-top:8px"></div></div>';
                 document.body.appendChild(d);
                 $('gpResume').onclick=()=>setPause(false);
                 $('gpLeave').onclick=()=>{setPause(false);try{backToMenu()}catch(e){}};
@@ -9151,6 +9151,17 @@ try{(function(){
                     GP.frozen=false;
                 }
             }
+
+            /* ---------- pausa no teclado (L) e no botão: só em corrida com bots ---------- */
+            const podePausar=()=>inRaceNow()&&(state==='count'||state==='race')&&racers.length>1&&!racers.some(r=>r&&r.net)
+                &&!(soccerMode||volleyMode||combatMode||flagMode||hoopMode||hideMode);
+            const btnP=document.createElement('button');btnP.type='button';btnP.textContent='⏸ Pausar (L)';
+            btnP.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:300;display:none;font:700 14px Fredoka,sans-serif;padding:6px 14px;border-radius:12px;border:3px solid #fff;background:#1b1b2f;color:#fff;cursor:pointer';
+            document.body.appendChild(btnP);
+            const alterna=()=>{if(GP.paused)setPause(false);else if(podePausar())setPause(true)};
+            btnP.onclick=()=>{btnP.blur();alterna()};
+            addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat&&e.target.tagName!=='INPUT')alterna()});
+            setInterval(()=>{btnP.style.display=!GP.paused&&podePausar()?'block':'none';if(GP.paused&&!inRaceNow())setPause(false)},300);
 
             /* ---------- dica na tela ---------- */
             function updateHint(){
@@ -9524,12 +9535,8 @@ async function ranking(campo){
     const q=await db.collection('players').orderBy(campo,'desc').limit(100).get();
     ol.textContent=q.empty?'Ninguém no ranking ainda. Seja o primeiro!':'';
     const L=q.docs.map((d,i)=>({eu:d.id===user.uid,pos:i+1,nome:d.data().nome,t:d.data()[campo]}));
-    const podio=el('div','podio');
-    [1,0,2].forEach(i=>{const x=L[i];if(!x)return;
-      const d=el('div','deg p'+x.pos);
-      d.append(el('i','',['👑','🥈','🥉'][i]),el('span','',x.nome+(x.eu?' (você)':'')),el('span','','🏆 '+x.t),el('b','',x.pos+'º'));podio.append(d)});
-    if(L.length)ol.append(podio);
-    L.slice(3).forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));d.append(el('b','',x.pos+'º'),el('span','',x.nome),el('b','','🏆 '+x.t));ol.append(d)});
+    L.forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));
+      d.append(el('b','',['🥇','🥈','🥉'][x.pos-1]||x.pos+'º'),el('span','',x.nome+(x.eu?' (você)':'')),el('b','','🏆 '+x.t));ol.append(d)});
     const eu=L.find(x=>x.eu);
     $('tbPos').textContent=eu?`${eu.pos}º lugar ${br?'no Brasil':'no mundo'}`:(br&&ler('tbpais','BR')!=='BR'?'Ranking só do Brasil':'Fora do top 100');
   }catch(e){ol.textContent='Sem conexão. Tente de novo.'}
