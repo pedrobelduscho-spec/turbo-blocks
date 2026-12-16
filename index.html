@@ -9486,6 +9486,13 @@ try{(function(){
 @media(prefers-reduced-motion:reduce){#tbOn .deg{animation:none}}
 </style>
 <style>#passPop:not(.show){opacity:0!important;visibility:hidden;pointer-events:none}</style>
+<script>
+/* com a engrenagem aberta, os atalhos da direita descem pra baixo do menu */
+(()=>{const pop=document.getElementById('gearPop'),rail=document.getElementById('railR');if(!pop||!rail)return;
+const ajusta=()=>{rail.style.marginTop='0px';if(!pop.classList.contains('open'))return;
+  const falta=pop.getBoundingClientRect().bottom+10-rail.getBoundingClientRect().top;if(falta>0)rail.style.marginTop=falta+'px'};
+new MutationObserver(ajusta).observe(pop,{attributes:true,attributeFilter:['class']});addEventListener('resize',ajusta)})();
+</script>
 <div id="tbOn"><div class="tb-box"><div class="tb-hero"><h2>RANKING</h2><button id="tbX" aria-label="Fechar">✕</button></div><div class="tb-body" id="tbBody"></div></div></div>
 <script>
 (()=>{
