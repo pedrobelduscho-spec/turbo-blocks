@@ -5521,6 +5521,7 @@
     var PASS_AVMAP={};PASS_AVATARS.forEach(function(a){PASS_AVMAP[a.id]=a});
     var PASS_URI={};
     function passAvUri(id){var a=PASS_AVMAP[id]||PASS_AVMAP[PASS_DEFAULT_AV];if(!PASS_URI[a.id])PASS_URI[a.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(passAvSvg(a));return PASS_URI[a.id]}
+    window.TBR_avUri=function(a){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(passAvSvg(a))};
     function passAvOwned(id){var a=PASS_AVMAP[id];if(!a)return false;return !!a.free||passTierNow()>=a.t}
     function passFrOwned(id){if(!id)return true;var f=PASS_COS.frame.filter(function(x){return x.id===id})[0];return !!f&&passTierNow()>=f.t}
     function passCleanAv(v){return (typeof v==='string'&&PASS_AVMAP[v])?v:''}
@@ -9950,6 +9951,15 @@ const ha=v=>{if(!v)return '';const m=Math.floor((Date.now()-v.toMillis())/60000)
 #clOv h3{margin:16px 0 4px;color:#ffd93d;-webkit-text-stroke:3px #10102a;paint-order:stroke fill;font-size:22px}
 #clOv .box2{background:#252548;border:3px solid #10102a;border-radius:18px;padding:12px;box-shadow:0 4px 0 #10102a}
 #clOv .box2 h4{margin:0 0 6px;font-size:20px;color:#ffd93d}
+#clOv .sb{position:sticky;top:-12px;z-index:2;margin:-12px -14px 6px;padding:10px 14px 6px;background:#1b1b3a}
+#clOv .sb input{margin:0;border-radius:999px;padding:12px 16px}
+#clOv .emb.pic{padding:0;overflow:hidden}
+#clOv .emb img{display:block;width:100%;height:100%;image-rendering:pixelated}
+#clOv .icg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+#clOv .icg[hidden]{display:none}
+#clOv .icg button.ic{margin:0;padding:0;aspect-ratio:1;border-radius:14px;border:3px solid #10102a;overflow:hidden;background:#10102a;box-shadow:0 3px 0 #10102a;-webkit-text-stroke:0}
+#clOv .icg button.ic img{display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#clOv .icg button.ic.sel{border-color:#ffd93d;box-shadow:0 0 0 3px #ffd93d,0 0 14px #ffd93daa;transform:scale(1.07)}
 #clOv .msg{text-align:center;padding:26px 10px;font-weight:700;font-size:16px;opacity:.9}
 #clOv .msg .big-e{display:block;font-size:44px;margin-bottom:6px}
 </style>
@@ -9957,7 +9967,30 @@ const ha=v=>{if(!v)return '';const m=Math.floor((Date.now()-v.toMillis())/60000)
 (()=>{
 if(!window.firebase||!firebase.apps.length)return;
 const au=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=i=>document.getElementById(i);
-const ICONES=['🏎️','🛡️','🔥','⚡','👑','🛞','🏁','🚀','🐺','🦅'],CUSTO=2500;
+const ICO={
+k0:{spr:'helmet',pal:{B:'#ffd93d',L:'#fff3a8',D:'#c99a00',W:'#e63946'},bg:['#4cc9f0','#4361ee'],pat:'checker'},
+k1:{spr:'helmet',pal:{B:'#2a6fdb',L:'#7fb2ff',D:'#1b4a98',W:'#ffd93d'},bg:['#ffe14d','#ffb703'],pat:'rays'},
+k2:{spr:'helmet',pal:{W:'#ffd93d'},bg:['#ffd93d','#ff9f1c'],pat:'stripes'},
+k3:{spr:'car',pal:{G:'#10213a'},bg:['#ffd93d','#ff9f1c'],pat:'checker'},
+k4:{spr:'car',pal:{B:'#ffc300',L:'#ffe680',D:'#b88a00',G:'#10213a'},bg:['#3a86ff','#1b1b2f'],pat:'grid'},
+k5:{spr:'car',pal:{B:'#2a6fdb',L:'#7fb2ff',D:'#1b4a98',G:'#10213a'},bg:['#ffd93d','#ff7b00'],pat:'stripes'},
+k6:{spr:'flag',pal:{},bg:['#7bdff2','#4895ef'],pat:'rays'},
+k7:{spr:'crown',pal:{},bg:['#9b5de5','#4361ee'],pat:'rays'},
+k8:{spr:'bolt',pal:{},bg:['#1b1b2f','#4361ee'],pat:'grid'},
+k9:{spr:'tire',pal:{},bg:['#ffd93d','#e63946'],pat:'checker'},
+k10:{spr:'gauge',pal:{},bg:['#2b2d42','#4361ee'],pat:'dots'},
+k11:{spr:'trophy',pal:{},bg:['#ffd93d','#f77f00'],pat:'rays',spark:1},
+k12:{spr:'flame',pal:{O:'#ff7a00',R:'#ff3b30',Y:'#ffe14d'},bg:['#2b0a3d','#ff3b30'],pat:'rays',spark:1},
+k13:{spr:'flame',pal:{O:'#1e90ff',R:'#2f6bff',Y:'#e6fbff'},bg:['#0b1026','#00b4d8'],pat:'rays',spark:1},
+k14:{spr:'shark',pal:{G:'#4aa3df',W:'#eaf6ff'},bg:['#023e8a','#00b4d8'],pat:'rays',spark:1},
+k15:{spr:'gem',pal:{L:'#7df9ff',W:'#ffffff'},bg:['#10002b','#7b2cbf'],pat:'rays',spark:1},
+k16:{spr:'dragon',pal:{G:'#7ee830',E:'#fff04a',Y:'#ff9f1c',W:'#ffffff'},bg:['#240046','#e63946'],pat:'rays',spark:1},
+k17:{spr:'king',pal:{B:'#2ecc71',L:'#8affb0',D:'#179a58',G:'#10213a'},bg:['#179a58','#0b5d36'],pat:'rays'},
+k18:{spr:'star',pal:{Y:'#e0fbff',K:'#0b1026'},bg:['#00f5d4','#7209b7'],pat:'rays',spark:1},
+k19:{spr:'wing',pal:{},bg:['#ff006e','#3a86ff'],pat:'rays',spark:1}
+};
+const ICONES=Object.keys(ICO),CUSTO=2500;
+const iconeImg=id=>{const i=new Image();i.alt='';i.draggable=false;try{i.src=window.TBR_avUri(ICO[id])}catch(e){}return i};
 const CARGO={lider:'Líder',vice:'Vice-líder',vet:'Veterano',membro:'Membro'};
 const mes=()=>{const d=new Date();return 'm'+d.getFullYear()+'_'+(d.getMonth()+1)};
 const ler=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
@@ -10023,27 +10056,61 @@ async function criar(box){
 }
 function cartao(c,me){
   const d=E('div',null,'cc'+(me?' me':''));d.style.borderColor=c.cor;d.style.background='linear-gradient(135deg,'+c.cor2+'aa,'+c.cor2+'44)';
-  const emb=E('div',c.icone,'emb');emb.style.borderColor=c.cor;
+  const pic=!!ICO[c.icone]&&window.TBR_avUri,emb=E('div',pic?null:(c.icone||'🛡️'),'emb'+(pic?' pic':''));emb.style.borderColor=c.cor;if(pic)emb.append(iconeImg(c.icone));
   const inf=E('div',null,'inf');
   inf.append(E('b',`[${c.id}] ${c.nome}`),E('small',`👥 ${Object.keys(c.membros).length}/20 · ⭐ nível ${1+Math.floor(c.xp/500)} · 🏆 ${c.m[mes()]||0} no mês · ${c.aberto?'🔓 aberto':'🔒 fechado'}`));
   if(c.desc)inf.append(E('small',c.desc,'d'));
   d.append(emb,inf);return d;
 }
 const msg=(ic,t)=>{const m=E('div',null,'msg');m.append(E('span',ic,'big-e'),document.createTextNode(t));return m};
+function mostrar(box,docs,ranking,vazio){
+  if(!docs.length)box.append(msg(ranking?'🏁':'🛡️',vazio));
+  docs.forEach((s,i)=>{const c={id:s.id,...s.data()},d=cartao(c);
+    if(ranking)d.prepend(E('b',['🥇','🥈','🥉'][i]||(i+1)+'º','rk'));else d.append(E('button',c.aberto?'Entrar':'Pedir pra entrar','go',()=>entrar(c)));box.append(d)});
+}
 async function lista(box,ranking){
   let q=db.collection('clubs');
   q=ranking?q.orderBy('m.'+mes(),'desc').limit(50):q.limit(50);
-  const docs=(await q.get()).docs;
-  if(!docs.length)box.append(msg(ranking?'🏁':'🛡️',ranking?'Ninguém pontuou este mês.':'Nenhum clube ainda. Crie o primeiro!'));
-  docs.forEach((s,i)=>{const c={id:s.id,...s.data()},d=cartao(c);
-    if(ranking)d.prepend(E('b',['🥇','🥈','🥉'][i]||(i+1)+'º','rk'));else d.append(E('button',c.aberto?'Entrar':'Pedir pra entrar','go',()=>entrar(c)));box.append(d)});
+  mostrar(box,(await q.get()).docs,ranking,ranking?'Ninguém pontuou este mês.':'Nenhum clube ainda. Crie o primeiro!');
+}
+async function explorar(box){
+  const bar=E('div',null,'sb'),inp=document.createElement('input'),res=E('div');
+  inp.type='search';inp.id='cBusca';inp.maxLength=20;inp.placeholder='🔎 Buscar clube por nome ou sigla';inp.autocomplete='off';
+  bar.append(inp);box.append(bar,res);
+  let t=0,tm=0;
+  const rodar=async()=>{
+    const n=++t,txt=inp.value.trim(),k=txt.toLowerCase().replace(/[^a-z0-9]/g,''),sg=txt.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    res.textContent=k?'Buscando…':'';
+    try{
+      const todos=(await db.collection('clubs').limit(50).get()).docs;
+      let docs=todos;
+      if(k){
+        const [p,u]=await Promise.all([db.collection('clubs').where('chave','>=',k).where('chave','<=',k+'\uf8ff').limit(50).get(),sg?C(sg).get():Promise.resolve(null)]);
+        const mapa=new Map();
+        if(u&&u.exists)mapa.set(u.id,u);
+        p.docs.forEach(d=>mapa.set(d.id,d));
+        todos.forEach(d=>{const x=d.data();if((x.chave||'').includes(k)||d.id.includes(sg))mapa.set(d.id,d)});
+        docs=[...mapa.values()];
+      }
+      if(n!==t)return;
+      res.textContent='';
+      mostrar(res,docs,false,k?'Nenhum clube encontrado com esse nome.':'Nenhum clube ainda. Crie o primeiro!');
+    }catch(e){
+      console.warn(e);if(n!==t)return;
+      res.textContent='';res.append(msg('🛠️','Não foi possível carregar agora.'),E('button','Tentar de novo','go',()=>rodar()));
+      if(/[?&]debug/.test(location.search))res.append(E('p',String(e&&(e.code||e.message)||e),null));
+    }
+  };
+  inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(rodar,350)});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(tm);rodar()}});
+  await rodar();
 }
 async function meu(box){
   const c=await meuClube();
   if(!c){
     const f=E('div');
-    f.className='box2';f.innerHTML='<h4>🛡️ Criar seu clube</h4><p style="margin:0 0 8px"><span class="pill">2.500 moedas</span></p><input id="cNome" maxlength="20" placeholder="Nome do clube"><input id="cSigla" maxlength="4" placeholder="Sigla (até 4 letras)"><input id="cDesc" maxlength="100" placeholder="Descrição"><div class="row"><select id="cIco"></select><select id="cTipo"><option value="1">🔓 Aberto</option><option value="0">🔒 Fechado</option></select></div><div class="row"><b>Cores</b><input type="color" id="cCor" value="#ffd93d"><input type="color" id="cCor2" value="#2879e8"></div>';
-    box.append(f,E('button','🚀 Criar clube','go big',()=>criar()));ICONES.forEach(i=>f.querySelector('#cIco').append(E('option',i)));return;
+    f.className='box2';f.innerHTML='<h4>🛡️ Criar seu clube</h4><p style="margin:0 0 8px"><span class="pill">2.500 moedas</span></p><input id="cNome" maxlength="20" placeholder="Nome do clube"><input id="cSigla" maxlength="4" placeholder="Sigla (até 4 letras)"><input id="cDesc" maxlength="100" placeholder="Descrição"><b>Ícone</b><input type="hidden" id="cIco" value="k0"><div class="icg" id="icG"></div><div class="row"><select id="cTipo"><option value="1">🔓 Aberto</option><option value="0">🔒 Fechado</option></select></div><div class="row"><b>Cores</b><input type="color" id="cCor" value="#ffd93d"><input type="color" id="cCor2" value="#2879e8"></div>';
+    box.append(f,E('button','🚀 Criar clube','go big',()=>criar()));const hid=f.querySelector('#cIco'),g=f.querySelector('#icG');ICONES.forEach(id=>{const b=E('button',null,'ic'+(id===hid.value?' sel':''));b.type='button';b.onclick=()=>{hid.value=id;g.querySelectorAll('.ic').forEach(x=>x.classList.toggle('sel',x===b))};b.append(iconeImg(id));g.append(b)});return;
   }
   box.append(cartao(c,true));
   if(!c.cargo){box.append(msg('⏳','Pedido enviado. Aguardando aprovação.'),E('button','Cancelar pedido','bad',async()=>{await sair(c);await tela()}));return}
@@ -10059,7 +10126,8 @@ async function meu(box){
     }box.append(l)});
   if(c.cargo==='lider')box.append(E('button',c.aberto?'🔒 Tornar fechado':'🔓 Tornar aberto',null,()=>up({aberto:!c.aberto})),
     E('button','✏️ Mudar descrição',null,()=>{const t=prompt('Descrição',c.desc);return t!=null&&up({desc:t.slice(0,100)})}),
-    E('button','🎨 Mudar ícone',null,()=>up({icone:ICONES[(ICONES.indexOf(c.icone)+1)%ICONES.length]})));
+    E('button','🎨 Mudar ícone',null,()=>{pk.hidden=!pk.hidden}));
+  const pk=E('div',null,'icg');pk.hidden=true;ICONES.forEach(id=>{const b=E('button',null,'ic'+(id===c.icone?' sel':''),()=>up({icone:id}));b.append(iconeImg(id));pk.append(b)});if(c.cargo==='lider')box.append(pk);
   box.append(E('button','Sair do clube','bad big',async()=>{if(confirm('Sair do clube?')){await sair(c);await tela()}}));
 }
 async function missoes(box){
@@ -10076,9 +10144,9 @@ async function tela(){
   const v=++vez,out=$('clBody'),box=E('div');out.textContent='Carregando…';ov.querySelectorAll('nav button[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===aba));
   try{
     if(!eu())box.append(msg('🔑','Entre na sua conta pelo botão 🏆 Ranking primeiro.'));
-    else{await pontuar();await ({meu,explorar:b=>lista(b),ranking:b=>lista(b,true),missoes}[aba])(box)}
-  }catch(e){console.warn(e);box.append(msg('🛠️','Não foi possível carregar agora.'),E('button','Tentar de novo','go',()=>tela()))}
-  if(v===vez){out.textContent='';out.append(...box.childNodes);$('cIco')&&!$('cIco').length&&ICONES.forEach(i=>$('cIco').append(E('option',i)))}
+    else{await pontuar().catch(e=>console.warn('pontuar',e));await ({meu,explorar,ranking:b=>lista(b,true),missoes}[aba])(box)}
+  }catch(e){console.warn(e);box.append(msg('🛠️','Não foi possível carregar agora.'),E('button','Tentar de novo','go',()=>tela()));if(/[?&]debug/.test(location.search))box.append(E('p',String(e&&(e.code||e.message)||e),null))}
+  if(v===vez){out.textContent='';out.append(...box.childNodes);0}
 }
 const ov=E('div');ov.id='clOv';
 ov.innerHTML='<div class="cx"><div class="hero"><div class="emb">🛡️</div><div><h2>TURBO CLUBS</h2><small>Corra em equipe e suba no ranking</small></div></div><nav></nav><div id="clBody"></div></div>';document.body.append(ov);
