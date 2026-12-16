@@ -386,6 +386,12 @@
         #passBtn{background:linear-gradient(#ff8a8a,#e63946)}
         #cupBtn{background:linear-gradient(#c4a4ff,#7c3aed)}
         #achBtn{background:linear-gradient(#f0c7ff,#c026d3)}
+        #menu #clubBtn.rbtn.sml{height:62px;min-width:190px;gap:10px;padding:0 20px 0 14px;border-radius:18px;font-size:22px;background:linear-gradient(#6df5e0,#12a5c9 55%,#1d5fd1);box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66,0 0 16px #35e0f088;animation:clubGlow 2.4s ease-in-out infinite}
+        #menu #clubBtn.rbtn.sml .cb-ic{font-size:30px;-webkit-text-stroke:0;filter:drop-shadow(0 2px 0 #0006)}
+        #menu #clubBtn.rbtn.sml:active{box-shadow:0 3px 0 var(--ink),inset 0 4px 0 #ffffff66;animation:none}
+        @keyframes clubGlow{50%{box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66,0 0 26px #35e0f0cc}}
+        @media (max-height:520px){#menu #clubBtn.rbtn.sml{height:44px;min-width:150px;font-size:16px}#menu #clubBtn.rbtn.sml .cb-ic{font-size:22px}}
+        @media (prefers-reduced-motion:reduce){#menu #clubBtn.rbtn.sml{animation:none}}
         #railL{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:clamp(88px,17vh,112px);display:flex;flex-direction:column;gap:12px;z-index:2}
         #railR{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:clamp(88px,17vh,112px);display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:2}
         #carTag{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);text-align:center;pointer-events:none!important;max-width:44vw}
@@ -651,127 +657,25 @@
         .box.pz .room-car-row button.sm,.box.pz .king-picker-row button.sm,.box.pz .track-top button.sm{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);min-width:42px}
     </style>
 
-<!-- Google Analytics 4: medição somente após consentimento -->
-<style id="tb-ga4-consent-style">
-  #tb-ga4-consent {
-    position: fixed; z-index: 2147483000; left: 16px; right: 16px; bottom: 16px;
-    max-width: 620px; margin: 0 auto; padding: 16px;
-    border: 1px solid rgba(255,255,255,.18); border-radius: 12px;
-    background: #171923; color: #fff; box-shadow: 0 8px 32px rgba(0,0,0,.38);
-    font: 14px/1.45 Arial, sans-serif;
-  }
-  #tb-ga4-consent p { margin: 0 0 12px; }
-  #tb-ga4-consent .tb-ga4-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  #tb-ga4-consent button {
-    border: 0; border-radius: 7px; padding: 9px 14px;
-    font: 600 13px Arial, sans-serif; cursor: pointer;
-  }
-  #tb-ga4-accept { background: #ffd43b; color: #171923; }
-  #tb-ga4-reject { background: #343846; color: #fff; }
-</style>
+<!-- Google Analytics 4 -->
 <script id="tb-ga4-integration">
 (function () {
   "use strict";
   var measurementId = "G-KE60WZHKTK";
-  var consentKey = "tb_ga4_analytics_consent";
-  var analyticsLoaded = false;
-
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-
   window.gtag("consent", "default", {
-    analytics_storage: "denied",
+    analytics_storage: "granted",
     ad_storage: "denied",
     ad_user_data: "denied",
     ad_personalization: "denied"
   });
-
-  function loadAnalytics() {
-    if (analyticsLoaded) return;
-    analyticsLoaded = true;
-    window.gtag("js", new Date());
-    window.gtag("config", measurementId);
-
-    var script = document.createElement("script");
-    script.async = true;
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" +
-      encodeURIComponent(measurementId);
-    document.head.appendChild(script);
-  }
-
-  function saveChoice(accepted) {
-    try {
-      window.localStorage.setItem(consentKey, accepted ? "accepted" : "rejected");
-    } catch (error) {
-      // A escolha permanece válida nesta sessão se o armazenamento estiver indisponível.
-    }
-    window.gtag("consent", "update", {
-      analytics_storage: accepted ? "granted" : "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied"
-    });
-    if (accepted) loadAnalytics();
-    var banner = document.getElementById("tb-ga4-consent");
-    if (banner) banner.remove();
-  }
-
-  function showConsentBanner() {
-    if (document.getElementById("tb-ga4-consent")) return;
-    var banner = document.createElement("section");
-    banner.id = "tb-ga4-consent";
-    banner.setAttribute("role", "dialog");
-    banner.setAttribute("aria-label", "Preferência de análise");
-    banner.setAttribute("aria-live", "polite");
-
-    var message = document.createElement("p");
-    message.textContent =
-      "Este jogo usa o Google Analytics para entender, de forma agregada, como ele é utilizado. " +
-      "A medição só será ativada se você aceitar.";
-
-    var actions = document.createElement("div");
-    actions.className = "tb-ga4-actions";
-
-    var accept = document.createElement("button");
-    accept.type = "button";
-    accept.id = "tb-ga4-accept";
-    accept.textContent = "Aceitar análise";
-    accept.addEventListener("click", function () { saveChoice(true); });
-
-    var reject = document.createElement("button");
-    reject.type = "button";
-    reject.id = "tb-ga4-reject";
-    reject.textContent = "Recusar";
-    reject.addEventListener("click", function () { saveChoice(false); });
-
-    actions.appendChild(accept);
-    actions.appendChild(reject);
-    banner.appendChild(message);
-    banner.appendChild(actions);
-    document.body.appendChild(banner);
-  }
-
-  function initialize() {
-    var choice = null;
-    try { choice = window.localStorage.getItem(consentKey); } catch (error) {}
-    if (choice === "accepted") {
-      window.gtag("consent", "update", {
-        analytics_storage: "granted",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied"
-      });
-      loadAnalytics();
-    } else if (choice !== "rejected") {
-      showConsentBanner();
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initialize, { once: true });
-  } else {
-    initialize();
-  }
+  window.gtag("js", new Date());
+  window.gtag("config", measurementId);
+  var script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+  document.head.appendChild(script);
 })();
 </script>
 <!-- Fim da integração Google Analytics 4 -->
@@ -9996,7 +9900,59 @@ const ha=v=>{if(!v)return '';const m=Math.floor((Date.now()-v.toMillis())/60000)
         }
     })();
 </script>
-<style>#clOv{position:fixed;inset:0;z-index:99998;background:#000b;display:none;align-items:center;justify-content:center;color:#fff;font-family:Fredoka,system-ui,sans-serif}#clOv .cx{width:min(560px,95vw);max-height:92vh;overflow:auto;background:#1b1b2f;border:4px solid #ffd93d;border-radius:20px;padding:12px;text-align:center}#clOv input,#clOv select{margin:4px;padding:9px;border-radius:10px;font-size:16px}#clOv input:not([type=color]){width:90%}#clOv button{margin:3px;padding:8px 12px;border-radius:10px;border:2px solid #fff;background:#3a3d6b;color:#fff;font:700 14px Fredoka,sans-serif;cursor:pointer}#clOv .cc{display:flex;flex-direction:column;gap:3px;border:3px solid;border-radius:14px;padding:10px;margin:8px 0}#clOv .ln{display:flex;align-items:center;gap:6px;background:#2b2b52;border-radius:10px;padding:6px 10px;margin:5px 0;text-align:left}#clOv .ln span{flex:1}</style>
+<style>
+#clOv{position:fixed;inset:0;z-index:99998;background:radial-gradient(120% 80% at 50% 0,#0b1d3acc,#000d);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;color:#fff;font-family:Fredoka,system-ui,sans-serif}
+#clOv .cx{width:min(640px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(120% 60% at 50% 0,#2b3f86 0,#1b1b3a 60%);border:4px solid var(--ink,#10102a);border-radius:26px;box-shadow:0 0 0 4px #ffd93d,0 18px 0 #0005;text-align:left;animation:clPop .28s cubic-bezier(.2,1.3,.4,1)}
+@keyframes clPop{from{transform:scale(.9) translateY(20px);opacity:0}}
+#clOv .hero{position:relative;flex:none;display:flex;align-items:center;gap:14px;padding:24px 18px 14px;background:linear-gradient(135deg,#6df5e0,#12a5c9 55%,#1d5fd1);color:#10102a}
+#clOv .hero::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#10102a 0 25%,#fff 0 50%) 0 0/10px 10px}
+#clOv .hero .emb{flex:none;width:60px;height:60px;display:flex;align-items:center;justify-content:center;font-size:34px;background:#10102a;border:4px solid #fff;border-radius:18px;box-shadow:0 5px 0 #0006;transform:rotate(-5deg)}
+#clOv .hero h2{margin:0;font-size:clamp(26px,6vw,36px);letter-spacing:2px;color:#fff;-webkit-text-stroke:2px #10102a;paint-order:stroke fill;text-shadow:0 4px 0 #1d5fd1}
+#clOv .hero small{display:block;font-weight:700;font-size:13px;opacity:.85;margin-top:-2px}
+#clOv .hero .x{margin-left:auto;width:44px;height:44px;padding:0;font-size:20px;border-radius:50%;background:linear-gradient(#ff8a8a,#e63946);border:3px solid #10102a;box-shadow:0 4px 0 #10102a;color:#fff}
+#clOv nav{flex:none;display:flex;gap:6px;padding:10px 12px 8px;background:#10102a}
+#clOv nav button{flex:1;margin:0;padding:10px 4px;border:3px solid #10102a;border-radius:14px;background:#2a2d5a;color:#cfd6ff;font:700 clamp(12px,3.2vw,16px) Fredoka,sans-serif;box-shadow:0 4px 0 #0008;cursor:pointer;transition:transform .1s}
+#clOv nav button.on{background:linear-gradient(#ffe66d,#ffb400);color:#10102a;box-shadow:0 4px 0 #a87400,0 0 12px #ffd93d88}
+#clOv nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #0008}
+#clBody{flex:1;overflow:auto;padding:12px 14px 16px;-webkit-overflow-scrolling:touch}
+#clOv input,#clOv select{margin:4px 0;padding:11px 12px;border-radius:12px;font:600 16px Fredoka,sans-serif;border:3px solid #10102a;background:#fff;color:#10102a;box-sizing:border-box}
+#clOv input:not([type=color]){width:100%}
+#clOv input[type=color]{width:54px;height:40px;padding:2px;cursor:pointer}
+#clOv .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#clOv .row select{flex:1;min-width:110px}
+#clOv button{margin:3px;padding:10px 16px;border-radius:14px;border:3px solid #10102a;background:linear-gradient(#6fd3ff,#2879e8);color:#fff;-webkit-text-stroke:3px #10102a;paint-order:stroke fill;font:700 15px Fredoka,sans-serif;box-shadow:0 4px 0 #10102a,inset 0 3px 0 #ffffff55;cursor:pointer;transition:transform .1s}
+#clOv button:active{transform:translateY(3px);box-shadow:0 1px 0 #10102a}
+#clOv button:disabled{opacity:.6}
+#clOv button.go{background:linear-gradient(#ffe66d,#ff9f1c)}
+#clOv button.ok{background:linear-gradient(#7af08f,#2fa84f)}
+#clOv button.bad{background:linear-gradient(#ff8a8a,#e63946)}
+#clOv button.big{display:block;width:100%;margin:12px 0 4px;padding:14px;font-size:20px;border-radius:18px}
+#clOv .cc{display:flex;align-items:center;gap:12px;border:4px solid #10102a;border-radius:20px;padding:10px 12px;margin:10px 0;box-shadow:0 5px 0 #10102a,inset 0 0 0 2px #ffffff22;text-align:left}
+#clOv .cc .emb{flex:none;width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#10102a;border:3px solid #fff;border-radius:16px;box-shadow:0 4px 0 #0006}
+#clOv .cc .inf{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#clOv .cc .inf b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0008}
+#clOv .cc .inf small{font-size:13px;opacity:.92}
+#clOv .cc .inf small.d{opacity:.75}
+#clOv .cc>b.rk{flex:none;min-width:38px;text-align:center;font-size:24px}
+#clOv .pill{display:inline-block;padding:2px 10px;margin-right:4px;border-radius:999px;background:#10102a;border:2px solid #ffd93d;color:#ffd93d;font-weight:700;font-size:12px}
+#clOv .cc.me{padding:14px;box-shadow:0 5px 0 #10102a,0 0 18px #ffd93d66}
+#clOv .cc.me .emb{width:68px;height:68px;font-size:38px}
+#clOv .ln{display:flex;align-items:center;gap:8px;background:#252548;border:3px solid #10102a;border-radius:14px;padding:8px 10px;margin:7px 0;box-shadow:0 3px 0 #10102a;text-align:left;flex-wrap:wrap}
+#clOv .ln span{flex:1;min-width:120px;font-weight:600}
+#clOv .ln span em{font-style:normal;font-size:12px;font-weight:700;margin-left:6px;padding:2px 8px;border-radius:999px;background:#10102a;color:#6df5e0;border:2px solid #6df5e0}
+#clOv .ln button{padding:6px 12px;font-size:13px}
+#clOv .ln select{margin:0;padding:6px}
+#clOv .ms{display:block}
+#clOv .ms .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px;margin-bottom:5px}
+#clOv .bar{height:16px;border-radius:9px;background:#10102a;border:3px solid #10102a;overflow:hidden;box-shadow:inset 0 2px 0 #0008}
+#clOv .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(#7af08f,#2fa84f)}
+#clOv .ln.done{border-color:#4cd964}
+#clOv h3{margin:16px 0 4px;color:#ffd93d;-webkit-text-stroke:3px #10102a;paint-order:stroke fill;font-size:22px}
+#clOv .box2{background:#252548;border:3px solid #10102a;border-radius:18px;padding:12px;box-shadow:0 4px 0 #10102a}
+#clOv .box2 h4{margin:0 0 6px;font-size:20px;color:#ffd93d}
+#clOv .msg{text-align:center;padding:26px 10px;font-weight:700;font-size:16px;opacity:.9}
+#clOv .msg .big-e{display:block;font-size:44px;margin-bottom:6px}
+</style>
 <script>
 (()=>{
 if(!window.firebase||!firebase.apps.length)return;
@@ -10006,7 +9962,7 @@ const CARGO={lider:'Líder',vice:'Vice-líder',vet:'Veterano',membro:'Membro'};
 const mes=()=>{const d=new Date();return 'm'+d.getFullYear()+'_'+(d.getMonth()+1)};
 const ler=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
 const wins=()=>Math.floor(+localStorage.getItem('tbr_wins')||0);
-const E=(t,txt,cls,fn)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=async()=>{e.disabled=true;try{await fn()}catch(x){console.warn(x);alert('Não deu certo. Confira a internet e tente de novo.')}e.disabled=false};return e};
+const E=(t,txt,cls,fn)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=async()=>{e.disabled=true;try{await fn()}catch(x){console.warn(x);alert('Não deu certo. Tente de novo.')}e.disabled=false};return e};
 const eu=()=>au.currentUser,nick=()=>eu().email.split('@')[0];
 const C=id=>db.collection('clubs').doc(id),Mb=()=>db.collection('memberships').doc(eu().uid);
 let aba='meu';
@@ -10065,47 +10021,51 @@ async function criar(box){
   lote.set(db.collection('clubNames').doc(chave),{cid:sigla});lote.set(Mb(),{cid:sigla});
   await lote.commit();window.TBR_pagar(CUSTO);await tela();
 }
-function cartao(c){
-  const d=E('div',null,'cc');d.style.borderColor=c.cor;d.style.background=c.cor2+'55';
-  d.append(E('b',`${c.icone} [${c.id}] ${c.nome}`),E('small',`${Object.keys(c.membros).length}/20 · nível ${1+Math.floor(c.xp/500)} · ${c.m[mes()]||0} pts no mês · ${c.aberto?'aberto':'fechado'}`),E('small',c.desc));
-  return d;
+function cartao(c,me){
+  const d=E('div',null,'cc'+(me?' me':''));d.style.borderColor=c.cor;d.style.background='linear-gradient(135deg,'+c.cor2+'aa,'+c.cor2+'44)';
+  const emb=E('div',c.icone,'emb');emb.style.borderColor=c.cor;
+  const inf=E('div',null,'inf');
+  inf.append(E('b',`[${c.id}] ${c.nome}`),E('small',`👥 ${Object.keys(c.membros).length}/20 · ⭐ nível ${1+Math.floor(c.xp/500)} · 🏆 ${c.m[mes()]||0} no mês · ${c.aberto?'🔓 aberto':'🔒 fechado'}`));
+  if(c.desc)inf.append(E('small',c.desc,'d'));
+  d.append(emb,inf);return d;
 }
+const msg=(ic,t)=>{const m=E('div',null,'msg');m.append(E('span',ic,'big-e'),document.createTextNode(t));return m};
 async function lista(box,ranking){
   let q=db.collection('clubs');
   q=ranking?q.orderBy('m.'+mes(),'desc').limit(50):q.limit(50);
   const docs=(await q.get()).docs;
-  if(!docs.length)box.append(E('p',ranking?'Ninguém pontuou este mês.':'Nenhum clube ainda. Crie o primeiro!'));
+  if(!docs.length)box.append(msg(ranking?'🏁':'🛡️',ranking?'Ninguém pontuou este mês.':'Nenhum clube ainda. Crie o primeiro!'));
   docs.forEach((s,i)=>{const c={id:s.id,...s.data()},d=cartao(c);
-    if(ranking)d.prepend(E('b',['🥇','🥈','🥉'][i]||(i+1)+'º'));else d.append(E('button',c.aberto?'Entrar':'Pedir pra entrar',null,()=>entrar(c)));box.append(d)});
+    if(ranking)d.prepend(E('b',['🥇','🥈','🥉'][i]||(i+1)+'º','rk'));else d.append(E('button',c.aberto?'Entrar':'Pedir pra entrar','go',()=>entrar(c)));box.append(d)});
 }
 async function meu(box){
   const c=await meuClube();
   if(!c){
     const f=E('div');
-    f.innerHTML='<p>Criar clube: <b>2.500 moedas</b></p><input id="cNome" maxlength="20" placeholder="Nome"><input id="cSigla" maxlength="4" placeholder="Sigla"><input id="cDesc" maxlength="100" placeholder="Descrição"><select id="cIco"></select><select id="cTipo"><option value="1">Aberto</option><option value="0">Fechado</option></select><label>Cores <input type="color" id="cCor" value="#ffd93d"><input type="color" id="cCor2" value="#2879e8"></label>';
-    box.append(f,E('button','Criar clube',null,()=>criar()));ICONES.forEach(i=>$('cIco').append(E('option',i)));return;
+    f.className='box2';f.innerHTML='<h4>🛡️ Criar seu clube</h4><p style="margin:0 0 8px"><span class="pill">2.500 moedas</span></p><input id="cNome" maxlength="20" placeholder="Nome do clube"><input id="cSigla" maxlength="4" placeholder="Sigla (até 4 letras)"><input id="cDesc" maxlength="100" placeholder="Descrição"><div class="row"><select id="cIco"></select><select id="cTipo"><option value="1">🔓 Aberto</option><option value="0">🔒 Fechado</option></select></div><div class="row"><b>Cores</b><input type="color" id="cCor" value="#ffd93d"><input type="color" id="cCor2" value="#2879e8"></div>';
+    box.append(f,E('button','🚀 Criar clube','go big',()=>criar()));ICONES.forEach(i=>f.querySelector('#cIco').append(E('option',i)));return;
   }
-  box.append(cartao(c));
-  if(!c.cargo){box.append(E('p','Pedido enviado. Aguardando aprovação.'),E('button','Cancelar pedido',null,async()=>{await sair(c);await tela()}));return}
+  box.append(cartao(c,true));
+  if(!c.cargo){box.append(msg('⏳','Pedido enviado. Aguardando aprovação.'),E('button','Cancelar pedido','bad',async()=>{await sair(c);await tela()}));return}
   const u=eu().uid,adm=c.cargo==='lider'||c.cargo==='vice',up=async o=>{await C(c.id).update(o);await tela()};
   if(adm)Object.entries(c.pedidos).forEach(([id,n])=>{const l=E('div',null,'ln');l.append(E('span','📩 '+n),
-    E('button','Aceitar',null,()=>Object.keys(c.membros).length>=20?alert('Clube cheio.'):up({['membros.'+id]:'membro',['pedidos.'+id]:FV.delete()})),
-    E('button','Recusar',null,()=>up({['pedidos.'+id]:FV.delete(),['nomes.'+id]:FV.delete()})));box.append(l)});
-  Object.entries(c.membros).forEach(([id,r])=>{const l=E('div',null,'ln');l.append(E('span',`${c.nomes[id]||'?'} · ${CARGO[r]}`));
+    E('button','Aceitar','ok',()=>Object.keys(c.membros).length>=20?alert('Clube cheio.'):up({['membros.'+id]:'membro',['pedidos.'+id]:FV.delete()})),
+    E('button','Recusar','bad',()=>up({['pedidos.'+id]:FV.delete(),['nomes.'+id]:FV.delete()})));box.append(l)});
+  Object.entries(c.membros).forEach(([id,r])=>{const l=E('div',null,'ln');{const sp=E('span',(r==='lider'?'👑 ':'')+(c.nomes[id]||'?'));sp.append(E('em',CARGO[r]));l.append(sp)}
     if(c.cargo==='lider'&&id!==u){
       const s=E('select');Object.entries(CARGO).forEach(([v,t])=>{const o=E('option',t);o.value=v;s.append(o)});s.value=r;
       s.onchange=()=>{if(s.value!=='lider')return up({['membros.'+id]:s.value});if(confirm('Passar a liderança?'))up({['membros.'+id]:'lider',['membros.'+u]:'vice',lider:id});else s.value=r};
-      l.append(s,E('button','Remover',null,()=>confirm('Remover do clube?')&&up({['membros.'+id]:FV.delete(),['nomes.'+id]:FV.delete()})));
+      l.append(s,E('button','Remover','bad',()=>confirm('Remover do clube?')&&up({['membros.'+id]:FV.delete(),['nomes.'+id]:FV.delete()})));
     }box.append(l)});
-  if(c.cargo==='lider')box.append(E('button',c.aberto?'Tornar fechado':'Tornar aberto',null,()=>up({aberto:!c.aberto})),
-    E('button','Mudar descrição',null,()=>{const t=prompt('Descrição',c.desc);return t!=null&&up({desc:t.slice(0,100)})}),
-    E('button','Mudar ícone',null,()=>up({icone:ICONES[(ICONES.indexOf(c.icone)+1)%ICONES.length]})));
-  box.append(E('button','Sair do clube',null,async()=>{if(confirm('Sair do clube?')){await sair(c);await tela()}}));
+  if(c.cargo==='lider')box.append(E('button',c.aberto?'🔒 Tornar fechado':'🔓 Tornar aberto',null,()=>up({aberto:!c.aberto})),
+    E('button','✏️ Mudar descrição',null,()=>{const t=prompt('Descrição',c.desc);return t!=null&&up({desc:t.slice(0,100)})}),
+    E('button','🎨 Mudar ícone',null,()=>up({icone:ICONES[(ICONES.indexOf(c.icone)+1)%ICONES.length]})));
+  box.append(E('button','Sair do clube','bad big',async()=>{if(confirm('Sair do clube?')){await sair(c);await tela()}}));
 }
 async function missoes(box){
   const c=await meuClube(),b=ler('tbr_clube_base',{}),meuP=b.k===mes()&&b.u===eu().uid?b.w-b.ini:0,cl=c&&c.cargo?c.m[mes()]||0:0;
   [['Você: ganhe 10 troféus',meuP,10],['Você: ganhe 50 (título Rei da Velocidade)',meuP,50],['Você: ganhe 150 (título Elite Racing)',meuP,150],['Clube: somem 200 troféus',cl,200],['Clube: somem 1000 (título Mestre das Pistas)',cl,1000]]
-    .forEach(([t,v,m])=>{const l=E('div',null,'ln');l.append(E('span',(v>=m?'✅ ':'🎯 ')+t),E('b',Math.min(v,m)+'/'+m));box.append(l)});
+    .forEach(([t,v,m])=>{const l=E('div',null,'ln ms'+(v>=m?' done':'')),h=E('div',null,'t');h.append(E('span',(v>=m?'✅ ':'🎯 ')+t),E('b',Math.min(v,m)+'/'+m));const br=E('div',null,'bar'),i=E('i');i.style.width=Math.min(100,v/m*100)+'%';br.append(i);l.append(h,br);box.append(l)});
   box.append(E('h3','Seu título'));
   const s=E('select');['',...ler('tbr_titulos',[])].forEach(t=>{const o=E('option',t||'Sem título');o.value=t;s.append(o)});
   const ref=db.collection('players').doc(eu().uid);s.value=((await ref.get()).data()||{}).titulo||'';
@@ -10113,19 +10073,20 @@ async function missoes(box){
 }
 let vez=0;
 async function tela(){
-  const v=++vez,out=$('clBody'),box=E('div');out.textContent='Carregando…';
+  const v=++vez,out=$('clBody'),box=E('div');out.textContent='Carregando…';ov.querySelectorAll('nav button[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===aba));
   try{
-    if(!eu())box.append(E('p','Entre na sua conta pelo botão 🏆 Ranking primeiro.'));
+    if(!eu())box.append(msg('🔑','Entre na sua conta pelo botão 🏆 Ranking primeiro.'));
     else{await pontuar();await ({meu,explorar:b=>lista(b),ranking:b=>lista(b,true),missoes}[aba])(box)}
-  }catch(e){console.warn(e);box.append(E('p','Não carregou. Confira a internet e as regras do Firebase.'))}
+  }catch(e){console.warn(e);box.append(msg('🛠️','Não foi possível carregar agora.'),E('button','Tentar de novo','go',()=>tela()))}
   if(v===vez){out.textContent='';out.append(...box.childNodes);$('cIco')&&!$('cIco').length&&ICONES.forEach(i=>$('cIco').append(E('option',i)))}
 }
 const ov=E('div');ov.id='clOv';
-ov.innerHTML='<div class="cx"><h2>🛡️ TURBO CLUBS</h2><nav></nav><div id="clBody"></div></div>';document.body.append(ov);
-[['meu','Meu Clube'],['explorar','Explorar'],['ranking','Ranking'],['missoes','Missões']].forEach(([k,t])=>ov.querySelector('nav').append(E('button',t,null,()=>{aba=k;return tela()})));
-ov.querySelector('nav').append(E('button','✕',null,()=>{ov.style.display='none'}));
+ov.innerHTML='<div class="cx"><div class="hero"><div class="emb">🛡️</div><div><h2>TURBO CLUBS</h2><small>Corra em equipe e suba no ranking</small></div></div><nav></nav><div id="clBody"></div></div>';document.body.append(ov);
+const nv=ov.querySelector('nav');
+[['meu','🛡️ Meu Clube'],['explorar','🔎 Explorar'],['ranking','🏆 Ranking'],['missoes','🎯 Missões']].forEach(([k,t])=>{const b=E('button',t,null,()=>{aba=k;return tela()});b.dataset.k=k;nv.append(b)});
+const xb=E('button','✕','x',()=>{ov.style.display='none'});xb.setAttribute('aria-label','Fechar');ov.querySelector('.hero').append(xb);
 ov.addEventListener('keydown',e=>e.stopPropagation());
-const bt=E('button','🛡️ Clubes','rbtn sml');bt.type='button';bt.id='clubBtn';bt.onclick=()=>{ov.style.display='flex';tela()};$('achBtn')&&$('achBtn').after(bt);
+const bt=E('button',null,'rbtn sml');bt.innerHTML='<span class="cb-ic">🛡️</span>Clubes';bt.type='button';bt.id='clubBtn';bt.onclick=()=>{ov.style.display='flex';tela()};$('achBtn')&&$('achBtn').after(bt);
 
 /* última vez online */
 const visto=()=>eu()&&db.collection('players').doc(eu().uid).set({visto:FV.serverTimestamp()},{merge:true}).catch(()=>{});
