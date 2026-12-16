@@ -4,14 +4,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
     <meta name="google-site-verification" content="lzRAbs1gAZfVrLOlblAXsmyDeyyn64jlU2h4UBbFgw8" />
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KE60WZHKTK"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-KE60WZHKTK');
-    </script>
     <title>Turbo Blocks Racing</title>
     <link rel="icon" type="image/webp" href="logo.webp">
     <!-- Compartilhamento: Open Graph (WhatsApp, Discord, Facebook) + Twitter/X -->
@@ -3993,6 +3985,8 @@
         if(state==='menu')showCar();
     }
 
+    window.TBR_pagar=v=>{if(cash<v)return false;cash-=v;syncWalletStorage();renderProfileHeader();return true};
+
     function syncWalletStorage(){
         try{
             localStorage.setItem('tbr_cash',String(cash));
@@ -4018,8 +4012,6 @@
         cash+=addV;
         syncWalletStorage();
     }
-
-    window.tbrWallet={cash:()=>cash,add:n=>addCash(n),spend:n=>{n=Math.floor(+n||0);if(n<=0||cash<n)return false;cash-=n;syncWalletStorage();return true}};
 
     function renderProfileHeader(){
         if($('men'))$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';
@@ -9792,7 +9784,7 @@
                 const nome=user.email.split('@')[0], t=trofeus(), br=ler('tbpais','BR')==='BR';
                 const p={nome,pid:ler('tbr_prof',{}).id||'',trofeus:t};
                 if(br)p.trofeusBR=t;
-                await db.collection('players').doc(user.uid).set(p);
+                await db.collection('players').doc(user.uid).set(p,{merge:true});
                 localStorage.setItem('tbcloud',JSON.stringify({...ler('tbcloud',{}),pub:t}));
             }catch(e){console.warn('sync',e)}
             finally{busy=false}
@@ -9805,7 +9797,7 @@
             try{
                 const q=await db.collection('players').orderBy(campo,'desc').limit(100).get();
                 ol.textContent=q.empty?'Ninguém no ranking ainda. Seja o primeiro!':'';
-                const L=q.docs.map((d,i)=>({eu:d.id===user.uid,pos:i+1,nome:d.data().nome,t:d.data()[campo]}));
+                const L=q.docs.map((d,i)=>({eu:d.id===user.uid,pos:i+1,nome:d.data().nome+(d.data().titulo?' · '+d.data().titulo:''),t:d.data()[campo]}));
                 L.forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));
                     d.append(el('b','',['🥇','🥈','🥉'][x.pos-1]||x.pos+'º'),el('span','',x.nome+(x.eu?' (você)':'')),el('b','','🏆 '+x.t));ol.append(d)});
                 const eu=L.find(x=>x.eu);
@@ -9845,6 +9837,7 @@
 
         /* troféus de cada amigo na lista */
         const cache={};
+const ha=v=>{if(!v)return '';const m=Math.floor((Date.now()-v.toMillis())/60000);return m<6?' · 🟢 Online agora':' · Online há '+(m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d')};
         new MutationObserver(()=>{
             if(!user)return;
             document.querySelectorAll('#fl .fr').forEach(async el=>{
@@ -9857,7 +9850,7 @@
                         cache[id]={h:Date.now(),d:q.empty?null:q.docs[0].data()};
                     }
                     const d=cache[id].d, b=document.createElement('b');
-                    b.textContent=d?` 🏆 ${d.trofeus} (${d.nome})`:' 🏆 sem conta online';
+                    b.textContent=d?` 🏆 ${d.trofeus} (${d.nome})${d.titulo?' · '+d.titulo:''}${ha(d.visto)}`:' 🏆 sem conta online';
                     sm.after(b);
                 }catch(e){}
             });
@@ -9877,235 +9870,142 @@
         }
     })();
 </script>
-<!-- ===== CLUBES: criar, entrar, cargos (presidente, vice, veterano, membro) ===== -->
-<style>
-    #menu #clubBtn.rbtn.sml{height:56px;min-width:176px;font-size:20px;position:relative;overflow:hidden;background:linear-gradient(#7df3df,#14b8a6 50%,#1d4ed8);border-color:var(--ink);justify-content:center}
-    #clubBtn::after{content:'';position:absolute;top:0;bottom:0;width:28%;left:-40%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:cbShine 3.2s infinite;pointer-events:none}
-    @keyframes cbShine{to{left:135%}}
-    @media(prefers-reduced-motion:reduce){#clubBtn::after{animation:none}}
-    @media(max-height:480px){#menu #clubBtn.rbtn.sml{height:38px;min-width:130px;font-size:14px}}
-    #tbClub{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:center;justify-content:center;color:#fff;font-family:'Fredoka',system-ui,sans-serif;text-align:center}
-    #tbClub .cb-box{width:min(600px,95vw);max-height:92vh;display:flex;flex-direction:column;background:#1b1b2f;border:4px solid #2dd4bf;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 #0007}
-    #tbClub .cb-hero{position:relative;padding:22px 16px 10px;background:linear-gradient(135deg,#2dd4bf,#2563eb)}
-    #tbClub .cb-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#1b1b2f 0 25%,#fff 0 50%) 0 0/10px 10px}
-    #tbClub h2{margin:0;font-size:clamp(28px,7vw,42px);letter-spacing:2px;color:#fff;-webkit-text-stroke:5px #1b1b2f;paint-order:stroke fill;text-shadow:0 4px 0 #e63946}
-    #tbClub .cb-body{overflow:auto;padding:14px;text-align:left}
-    #tbClub input,#tbClub select{box-sizing:border-box;margin:5px 0;padding:10px;font-size:16px;border-radius:12px;border:3px solid #2dd4bf;font-family:inherit}
-    #tbClub input{width:100%}
-    #tbClub button{font:700 16px 'Fredoka',system-ui,sans-serif;margin:4px;padding:9px 14px;border:3px solid #fff;border-radius:12px;background:#3a3d6b;color:#fff;box-shadow:0 4px 0 #0008;cursor:pointer}
-    #tbClub button.on,#tbClub button.sel{background:#ffd93d;color:#1b1b2f;border-color:#1b1b2f}
-    #tbClub #cbX{position:absolute;right:8px;top:14px;padding:4px 11px;background:#e63946}
-    #tbClub .cb-tabs{text-align:center}
-    #tbClub .cb-row{display:flex;align-items:center;gap:10px;padding:10px;margin:6px 0;border-radius:12px;background:#2b2b52;font-weight:700}
-    #tbClub .cb-row.eu{outline:3px solid #4cd964}
-    #tbClub .cb-info{flex:1;min-width:0}
-    #tbClub .cb-info b,#tbClub .cb-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #tbClub .cb-info small{opacity:.8;font-weight:400}
-    #tbClub .cb-ic{width:46px;height:46px;border-radius:12px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
-    #tbClub .cb-car{font-size:22px}
-    #tbClub .cb-grid{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
-    #tbClub .cb-grid button{font-size:22px;padding:4px 8px}
-    #tbClub .cb-grid button.cb-cor{width:38px;height:34px}
-    #tbClub .cb-msg{color:#ffd93d;min-height:1.2em;text-align:center;margin:4px 0}
-    #tbClub .cb-lock{font-size:13px;opacity:.8}
-</style>
-<div id="tbClub"><div class="cb-box"><div class="cb-hero"><h2>CLUBES</h2><button id="cbX" aria-label="Fechar">✕</button></div><div class="cb-body" id="cbBody"></div></div></div>
+<style>#clOv{position:fixed;inset:0;z-index:99998;background:#000b;display:none;align-items:center;justify-content:center;color:#fff;font-family:Fredoka,system-ui,sans-serif}#clOv .cx{width:min(560px,95vw);max-height:92vh;overflow:auto;background:#1b1b2f;border:4px solid #ffd93d;border-radius:20px;padding:12px;text-align:center}#clOv input,#clOv select{margin:4px;padding:9px;border-radius:10px;font-size:16px}#clOv input:not([type=color]){width:90%}#clOv button{margin:3px;padding:8px 12px;border-radius:10px;border:2px solid #fff;background:#3a3d6b;color:#fff;font:700 14px Fredoka,sans-serif;cursor:pointer}#clOv .cc{display:flex;flex-direction:column;gap:3px;border:3px solid;border-radius:14px;padding:10px;margin:8px 0}#clOv .ln{display:flex;align-items:center;gap:6px;background:#2b2b52;border-radius:10px;padding:6px 10px;margin:5px 0;text-align:left}#clOv .ln span{flex:1}</style>
 <script>
 (()=>{
-    const $=id=>document.getElementById(id);
-    const ICONES=['🏎️','🏁','👑','🔥','⚡','🦁','🐉','🦅','🐺','🚀','💎','🛡️','⚔️','🌟','🎯','🦈','🐯','🦊','🐻','❄️','☠️','🤖','🌪️','🏆'];
-    const CORES=['#e63946','#ff9f1c','#ffd93d','#4cd964','#14b8a6','#3b82f6','#8b5cf6','#ec4899'];
-    const CUSTO=2500,MAX=30;
-    const CARGOS={presidente:['👑','Presidente'],vice:['⭐','Vice-presidente'],veterano:['🎖️','Veterano'],membro:['🧱','Membro']};
-    const ORDEM={presidente:0,vice:1,veterano:2,membro:3};
-    let db,me=null,meu=null,clube=null,busy=false;
-    const trofeus=()=>Math.floor(+localStorage.getItem('tbr_wins')||0);
-    const nome=u=>u.email.split('@')[0];
-    const FV=()=>firebase.firestore.FieldValue;
-    const fm=n=>'$ '+Math.floor(n).toLocaleString('pt-BR');
-    const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-    const btn=(txt,fn,c)=>{const b=el('button',c||'',txt);b.type='button';b.onclick=fn;return b};
-    const inp=(type,ph,max)=>{const i=el('input');i.type=type;i.placeholder=ph;if(max)i.maxLength=max;return i};
-    const iconBox=c=>{const d=el('div','cb-ic',ICONES.includes(c.icone)?c.icone:'🛡️');d.style.background=CORES.includes(c.cor)?c.cor:CORES[5];return d};
-    const msgEl=()=>{const m=el('p','cb-msg');m.id='cbMsg';return m};
-    const erro=e=>{const m=$('cbMsg');if(!m)return;
-        m.textContent=e&&e.code==='permission-denied'?'O banco ainda não liberou os clubes (falta atualizar as regras do Firestore).':(e&&e.message&&!e.code?e.message:'Não deu. Confere a conexão e tenta de novo.')};
-    const run=async f=>{if(busy)return;busy=true;try{await f()}catch(e){console.warn('clube',e);erro(e)}finally{busy=false}};
-    const ok=()=>window.firebase&&firebase.apps&&firebase.apps.length;
+if(!window.firebase||!firebase.apps.length)return;
+const au=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=i=>document.getElementById(i);
+const ICONES=['🏎️','🛡️','🔥','⚡','👑','🛞','🏁','🚀','🐺','🦅'],CUSTO=2500;
+const CARGO={lider:'Líder',vice:'Vice-líder',vet:'Veterano',membro:'Membro'};
+const mes=()=>{const d=new Date();return 'm'+d.getFullYear()+'_'+(d.getMonth()+1)};
+const ler=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+const wins=()=>Math.floor(+localStorage.getItem('tbr_wins')||0);
+const E=(t,txt,cls,fn)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=async()=>{e.disabled=true;try{await fn()}catch(x){console.warn(x);alert('Não deu certo. Confira a internet e tente de novo.')}e.disabled=false};return e};
+const eu=()=>au.currentUser,nick=()=>eu().email.split('@')[0];
+const C=id=>db.collection('clubs').doc(id),Mb=()=>db.collection('memberships').doc(eu().uid);
+let aba='meu';
 
-    async function carregar(){
-        const d=await db.collection('clubMembers').doc(me.uid).get();
-        meu=d.exists?d.data():null;clube=null;
-        if(meu){
-            const c=await db.collection('clubs').doc(meu.clubId).get();
-            if(c.exists)clube={id:c.id,...c.data()};
-            else{meu=null;db.collection('clubMembers').doc(me.uid).delete().catch(()=>{})}
-        }
-        if(meu&&meu.trofeus!==trofeus()){meu.trofeus=trofeus();db.collection('clubMembers').doc(me.uid).update({trofeus:meu.trofeus,nome:nome(me)}).catch(()=>{})}
-    }
+async function meuClube(){
+  const m=(await Mb().get()).data();if(!m)return null;
+  const d=(await C(m.cid).get()).data(),u=eu().uid;
+  return d&&(d.membros[u]||d.pedidos[u]!=null)?{id:m.cid,...d,cargo:d.membros[u]||''}:null;
+}
+/* pontos = troféus ganhos desde o último envio */
+async function pontuar(){
+  if(!eu())return;const c=await meuClube();if(!c||!c.cargo)return;
+  let b=ler('tbr_clube_base',{});const w=wins(),k=mes();
+  if(b.cid!==c.id||b.u!==eu().uid)b={cid:c.id,u:eu().uid,w,k,ini:w};
+  if(b.k!==k){b.k=k;b.ini=b.w}
+  const n=Math.min(500,w-b.w),antes={...b};
+  if(n>0)b.w+=n;
+  localStorage.setItem('tbr_clube_base',JSON.stringify(b));
+  if(n>0)try{await C(c.id).update({['m.'+k]:FV.increment(n),xp:FV.increment(n)})}catch(e){localStorage.setItem('tbr_clube_base',JSON.stringify(antes))}
+  liberar(c,b);
+}
+/* títulos liberados (valores provisórios) */
+function liberar(c,b){
+  const t=new Set(ler('tbr_titulos',[])),meu=b.k===mes()?b.w-b.ini:0;
+  if(c.cargo){t.add('Piloto do Clube')}
+  if(c.cargo==='lider')t.add('Fundador');
+  if(c.cargo==='vet')t.add('Piloto Veterano');
+  if(meu>=50)t.add('Rei da Velocidade');
+  if(meu>=150)t.add('Elite Racing');
+  if((c.m[mes()]||0)>=1000)t.add('Mestre das Pistas');
+  localStorage.setItem('tbr_titulos',JSON.stringify([...t]));
+}
+async function sair(c){
+  const u=eu().uid,lote=db.batch();
+  if(c.cargo==='lider'){
+    if(Object.keys(c.membros).length>1)return alert('Passe a liderança pra alguém antes de sair.');
+    lote.delete(C(c.id));lote.delete(db.collection('clubNames').doc(c.chave));
+  }else lote.update(C(c.id),{['membros.'+u]:FV.delete(),['pedidos.'+u]:FV.delete(),['nomes.'+u]:FV.delete()});
+  lote.delete(Mb());await lote.commit();
+}
+async function entrar(c){
+  const u=eu().uid;if(await meuClube())return alert('Saia do seu clube (ou cancele o pedido) primeiro.');
+  if(Object.keys(c.membros).length>=20)return alert('Clube cheio.');
+  const lote=db.batch();lote.set(Mb(),{cid:c.id});
+  lote.update(C(c.id),{[(c.aberto?'membros.':'pedidos.')+u]:c.aberto?'membro':nick(),['nomes.'+u]:nick()});
+  await lote.commit();aba='meu';await tela();
+}
+async function criar(box){
+  if(await meuClube())return alert('Você já está em um clube.');
+  const nome=$('cNome').value.trim(),sigla=$('cSigla').value.trim().toUpperCase(),chave=nome.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(chave.length<3||!/^[A-Z0-9]{2,4}$/.test(sigla))return alert('Nome com 3+ letras e sigla de 2 a 4 letras/números.');
+  if((await C(sigla).get()).exists||(await db.collection('clubNames').doc(chave).get()).exists)return alert('Nome ou sigla já usados.');
+  if((+localStorage.getItem('tbr_cash')||0)<CUSTO||!window.TBR_pagar)return alert('Você precisa de 2.500 moedas.');
+  const u=eu().uid,lote=db.batch();
+  lote.set(C(sigla),{nome,chave,icone:$('cIco').value,cor:$('cCor').value,cor2:$('cCor2').value,desc:$('cDesc').value.trim(),aberto:$('cTipo').value==='1',lider:u,membros:{[u]:'lider'},pedidos:{},nomes:{[u]:nick()},m:{},xp:0});
+  lote.set(db.collection('clubNames').doc(chave),{cid:sigla});lote.set(Mb(),{cid:sigla});
+  await lote.commit();window.TBR_pagar(CUSTO);await tela();
+}
+function cartao(c){
+  const d=E('div',null,'cc');d.style.borderColor=c.cor;d.style.background=c.cor2+'55';
+  d.append(E('b',`${c.icone} [${c.id}] ${c.nome}`),E('small',`${Object.keys(c.membros).length}/20 · nível ${1+Math.floor(c.xp/500)} · ${c.m[mes()]||0} pts no mês · ${c.aberto?'aberto':'fechado'}`),E('small',c.desc));
+  return d;
+}
+async function lista(box,ranking){
+  let q=db.collection('clubs');
+  q=ranking?q.orderBy('m.'+mes(),'desc').limit(50):q.limit(50);
+  const docs=(await q.get()).docs;
+  if(!docs.length)box.append(E('p',ranking?'Ninguém pontuou este mês.':'Nenhum clube ainda. Crie o primeiro!'));
+  docs.forEach((s,i)=>{const c={id:s.id,...s.data()},d=cartao(c);
+    if(ranking)d.prepend(E('b',['🥇','🥈','🥉'][i]||(i+1)+'º'));else d.append(E('button',c.aberto?'Entrar':'Pedir pra entrar',null,()=>entrar(c)));box.append(d)});
+}
+async function meu(box){
+  const c=await meuClube();
+  if(!c){
+    const f=E('div');
+    f.innerHTML='<p>Criar clube: <b>2.500 moedas</b></p><input id="cNome" maxlength="20" placeholder="Nome"><input id="cSigla" maxlength="4" placeholder="Sigla"><input id="cDesc" maxlength="100" placeholder="Descrição"><select id="cIco"></select><select id="cTipo"><option value="1">Aberto</option><option value="0">Fechado</option></select><label>Cores <input type="color" id="cCor" value="#ffd93d"><input type="color" id="cCor2" value="#2879e8"></label>';
+    box.append(f,E('button','Criar clube',null,()=>criar()));ICONES.forEach(i=>$('cIco').append(E('option',i)));return;
+  }
+  box.append(cartao(c));
+  if(!c.cargo){box.append(E('p','Pedido enviado. Aguardando aprovação.'),E('button','Cancelar pedido',null,async()=>{await sair(c);await tela()}));return}
+  const u=eu().uid,adm=c.cargo==='lider'||c.cargo==='vice',up=async o=>{await C(c.id).update(o);await tela()};
+  if(adm)Object.entries(c.pedidos).forEach(([id,n])=>{const l=E('div',null,'ln');l.append(E('span','📩 '+n),
+    E('button','Aceitar',null,()=>Object.keys(c.membros).length>=20?alert('Clube cheio.'):up({['membros.'+id]:'membro',['pedidos.'+id]:FV.delete()})),
+    E('button','Recusar',null,()=>up({['pedidos.'+id]:FV.delete(),['nomes.'+id]:FV.delete()})));box.append(l)});
+  Object.entries(c.membros).forEach(([id,r])=>{const l=E('div',null,'ln');l.append(E('span',`${c.nomes[id]||'?'} · ${CARGO[r]}`));
+    if(c.cargo==='lider'&&id!==u){
+      const s=E('select');Object.entries(CARGO).forEach(([v,t])=>{const o=E('option',t);o.value=v;s.append(o)});s.value=r;
+      s.onchange=()=>{if(s.value!=='lider')return up({['membros.'+id]:s.value});if(confirm('Passar a liderança?'))up({['membros.'+id]:'lider',['membros.'+u]:'vice',lider:id});else s.value=r};
+      l.append(s,E('button','Remover',null,()=>confirm('Remover do clube?')&&up({['membros.'+id]:FV.delete(),['nomes.'+id]:FV.delete()})));
+    }box.append(l)});
+  if(c.cargo==='lider')box.append(E('button',c.aberto?'Tornar fechado':'Tornar aberto',null,()=>up({aberto:!c.aberto})),
+    E('button','Mudar descrição',null,()=>{const t=prompt('Descrição',c.desc);return t!=null&&up({desc:t.slice(0,100)})}),
+    E('button','Mudar ícone',null,()=>up({icone:ICONES[(ICONES.indexOf(c.icone)+1)%ICONES.length]})));
+  box.append(E('button','Sair do clube',null,async()=>{if(confirm('Sair do clube?')){await sair(c);await tela()}}));
+}
+async function missoes(box){
+  const c=await meuClube(),b=ler('tbr_clube_base',{}),meuP=b.k===mes()&&b.u===eu().uid?b.w-b.ini:0,cl=c&&c.cargo?c.m[mes()]||0:0;
+  [['Você: ganhe 10 troféus',meuP,10],['Você: ganhe 50 (título Rei da Velocidade)',meuP,50],['Você: ganhe 150 (título Elite Racing)',meuP,150],['Clube: somem 200 troféus',cl,200],['Clube: somem 1000 (título Mestre das Pistas)',cl,1000]]
+    .forEach(([t,v,m])=>{const l=E('div',null,'ln');l.append(E('span',(v>=m?'✅ ':'🎯 ')+t),E('b',Math.min(v,m)+'/'+m));box.append(l)});
+  box.append(E('h3','Seu título'));
+  const s=E('select');['',...ler('tbr_titulos',[])].forEach(t=>{const o=E('option',t||'Sem título');o.value=t;s.append(o)});
+  const ref=db.collection('players').doc(eu().uid);s.value=((await ref.get()).data()||{}).titulo||'';
+  s.onchange=()=>ref.set({titulo:s.value},{merge:true}).catch(()=>alert('Abra o Ranking uma vez e tente de novo.'));box.append(s);
+}
+let vez=0;
+async function tela(){
+  const v=++vez,out=$('clBody'),box=E('div');out.textContent='Carregando…';
+  try{
+    if(!eu())box.append(E('p','Entre na sua conta pelo botão 🏆 Ranking primeiro.'));
+    else{await pontuar();await ({meu,explorar:b=>lista(b),ranking:b=>lista(b,true),missoes}[aba])(box)}
+  }catch(e){console.warn(e);box.append(E('p','Não carregou. Confira a internet e as regras do Firebase.'))}
+  if(v===vez){out.textContent='';out.append(...box.childNodes);$('cIco')&&!$('cIco').length&&ICONES.forEach(i=>$('cIco').append(E('option',i)))}
+}
+const ov=E('div');ov.id='clOv';
+ov.innerHTML='<div class="cx"><h2>🛡️ TURBO CLUBS</h2><nav></nav><div id="clBody"></div></div>';document.body.append(ov);
+[['meu','Meu Clube'],['explorar','Explorar'],['ranking','Ranking'],['missoes','Missões']].forEach(([k,t])=>ov.querySelector('nav').append(E('button',t,null,()=>{aba=k;return tela()})));
+ov.querySelector('nav').append(E('button','✕',null,()=>{ov.style.display='none'}));
+ov.addEventListener('keydown',e=>e.stopPropagation());
+const bt=E('button','🛡️ Clubes','rbtn sml');bt.type='button';bt.id='clubBtn';bt.onclick=()=>{ov.style.display='flex';tela()};$('achBtn')&&$('achBtn').after(bt);
 
-    async function tela(){
-        const b=$('cbBody');b.textContent='Carregando…';
-        if(!ok()){b.textContent='Online ainda não está configurado.';return}
-        if(!me){
-            b.textContent='';
-            b.append(el('p','','Pra usar clubes você precisa de uma conta online (é só apelido e senha, uma vez).'),
-                btn('🏆 Ir pro Ranking e criar conta',()=>{$('tbClub').style.display='none';const r=$('fbtn')&&$('fbtn').nextElementSibling;if(r)r.click()}));
-            return;
-        }
-        try{await carregar()}catch(e){b.textContent='';b.append(msgEl());erro(e);return}
-        clube?meuClube():semClube('buscar');
-    }
-
-    function semClube(aba){
-        const b=$('cbBody');b.textContent='';
-        const t=el('div','cb-tabs');
-        [['buscar','🔎 Procurar clube'],['criar','➕ Criar clube']].forEach(([k,n])=>t.append(btn(n,()=>semClube(k),aba===k?'on':'')));
-        b.append(t,msgEl());
-        aba==='criar'?formCriar(b):lista(b);
-    }
-
-    async function lista(b){
-        const s=inp('text','Buscar pelo nome…',16),box=el('div');b.append(s,box);box.textContent='Carregando…';
-        let L=[];
-        try{L=(await db.collection('clubs').orderBy('membros','desc').limit(50).get()).docs.map(d=>({id:d.id,...d.data()}))}
-        catch(e){box.textContent='';erro(e);return}
-        const mostra=()=>{
-            box.textContent='';const f=s.value.trim().toLowerCase(),R=L.filter(c=>!f||(c.nomeKey||'').includes(f));
-            if(!R.length){box.textContent=L.length?'Nenhum clube com esse nome.':'Ainda não tem clube. Crie o primeiro!';return}
-            R.forEach(c=>{
-                const r=el('div','cb-row'),i=el('div','cb-info');
-                i.append(el('b','',c.nome),el('small','',`👥 ${c.membros}/${MAX} · 🏆 mín. ${c.minTrofeus}`+(c.desc?' · '+c.desc:'')));
-                const falta=c.membros>=MAX?'Lotado':trofeus()<c.minTrofeus?'🔒 '+c.minTrofeus+' 🏆':'';
-                r.append(iconBox(c),i,falta?el('span','cb-lock',falta):btn('Entrar',()=>run(()=>entrar(c))));
-                box.append(r);
-            });
-        };
-        s.oninput=mostra;mostra();
-    }
-
-    function formCriar(b){
-        let ic=ICONES[0],cor=CORES[5];
-        const w=window.tbrWallet;
-        b.append(el('p','',`Criar um clube custa ${fm(CUSTO)}. Você tem ${fm(w?w.cash():0)}.`));
-        const n=inp('text','Nome do clube (3 a 16)',16),d=inp('text','Descrição (opcional)',40),m=inp('number','Troféus mínimos pra entrar (0 = livre)');
-        m.min=0;m.value=0;
-        const pv=iconBox({icone:ic,cor}),g=el('div','cb-grid'),g2=el('div','cb-grid');
-        const pinta=()=>{pv.textContent=ic;pv.style.background=cor;
-            [...g.children].forEach(x=>x.classList.toggle('sel',x.textContent===ic));
-            [...g2.children].forEach(x=>x.classList.toggle('sel',x.dataset.c===cor))};
-        ICONES.forEach(i=>g.append(btn(i,()=>{ic=i;pinta()})));
-        CORES.forEach(c=>{const x=btn('',()=>{cor=c;pinta()},'cb-cor');x.dataset.c=c;x.style.background=c;g2.append(x)});
-        const topo=el('div','cb-tabs');topo.append(pv);pv.style.margin='0 auto 6px';
-        b.append(n,d,el('small','','Troféus mínimos pra entrar:'),m,el('p','','Ícone e cor do clube:'),topo,g,g2,
-            btn('Criar clube — '+fm(CUSTO),()=>run(()=>criar(n.value,d.value,m.value,ic,cor))));
-        pinta();
-    }
-
-    async function criar(n,d,m,ic,cor){
-        n=n.trim();
-        if(!/^[\p{L}\p{N} _-]{3,16}$/u.test(n))return erro({message:'Nome de 3 a 16 letras, números ou espaço.'});
-        const w=window.tbrWallet;
-        if(!w||w.cash()<CUSTO)return erro({message:'Faltam moedas: precisa de '+fm(CUSTO)+'.'});
-        const key=n.toLowerCase();
-        if(!(await db.collection('clubs').where('nomeKey','==',key).limit(1).get()).empty)return erro({message:'Já existe um clube com esse nome.'});
-        if(!w.spend(CUSTO))return erro({message:'Faltam moedas.'});
-        const ref=db.collection('clubs').doc(),ts=FV().serverTimestamp(),B=db.batch();
-        B.set(ref,{nome:n,nomeKey:key,icone:ic,cor,desc:d.trim().slice(0,40),minTrofeus:Math.max(0,Math.min(999999,Math.floor(+m)||0)),membros:1,presidenteUid:me.uid,criadoEm:ts});
-        B.set(db.collection('clubMembers').doc(me.uid),{clubId:ref.id,uid:me.uid,nome:nome(me),cargo:'presidente',trofeus:trofeus(),entrou:ts});
-        try{await B.commit()}catch(e){w.add(CUSTO);throw e}
-        await tela();
-    }
-
-    async function entrar(c){
-        await db.runTransaction(async t=>{
-            const cr=db.collection('clubs').doc(c.id),s=await t.get(cr);
-            if(!s.exists)throw new Error('Esse clube não existe mais.');
-            const d=s.data();
-            if(d.membros>=MAX)throw new Error('Clube lotado.');
-            if(trofeus()<d.minTrofeus)throw new Error('Você precisa de '+d.minTrofeus+' troféus.');
-            t.update(cr,{membros:FV().increment(1)});
-            t.set(db.collection('clubMembers').doc(me.uid),{clubId:c.id,uid:me.uid,nome:nome(me),cargo:'membro',trofeus:trofeus(),entrou:FV().serverTimestamp()});
-        });
-        await tela();
-    }
-
-    async function sair(){
-        await db.runTransaction(async t=>{
-            const cr=db.collection('clubs').doc(clube.id),s=await t.get(cr);
-            if(s.exists){
-                const n=s.data().membros;
-                if(meu.cargo==='presidente'&&n>1)throw new Error('Passe a presidência pra alguém antes de sair.');
-                if(n<=1)t.delete(cr);else t.update(cr,{membros:FV().increment(-1)});
-            }
-            t.delete(db.collection('clubMembers').doc(me.uid));
-        });
-        await tela();
-    }
-
-    async function expulsar(x){
-        await db.runTransaction(async t=>{
-            const cr=db.collection('clubs').doc(clube.id),s=await t.get(cr);
-            if(s.exists)t.update(cr,{membros:FV().increment(-1)});
-            t.delete(db.collection('clubMembers').doc(x.uid));
-        });
-        await meuClube();
-    }
-
-    async function passar(x){
-        const B=db.batch();
-        B.update(db.collection('clubMembers').doc(x.uid),{cargo:'presidente'});
-        B.update(db.collection('clubMembers').doc(me.uid),{cargo:'vice'});
-        B.update(db.collection('clubs').doc(clube.id),{presidenteUid:x.uid});
-        await B.commit();await tela();
-    }
-
-    async function meuClube(){
-        const b=$('cbBody');b.textContent='';
-        const h=el('div','cb-row'),i=el('div','cb-info');
-        i.append(el('b','',clube.nome),el('small','',clube.desc||'Sem descrição'),el('small','',`🏆 mín. ${clube.minTrofeus} · você é ${CARGOS[meu.cargo][1]}`));
-        h.append(iconBox(clube),i);
-        const lst=el('div','','Carregando…');
-        b.append(h,msgEl(),lst);
-        let M;
-        try{M=(await db.collection('clubMembers').where('clubId','==',clube.id).get()).docs.map(d=>d.data())}
-        catch(e){lst.textContent='';erro(e);return}
-        M.sort((a,c)=>(ORDEM[a.cargo]??3)-(ORDEM[c.cargo]??3)||(c.trofeus||0)-(a.trofeus||0));
-        i.append(el('small','',`👥 ${M.length}/${MAX} · 🏆 total do clube: ${M.reduce((s,x)=>s+(x.trofeus||0),0)}`));
-        lst.textContent='';
-        const sou=meu.cargo;
-        M.forEach(x=>{
-            const cg=CARGOS[x.cargo]||CARGOS.membro,eu=x.uid===me.uid,r=el('div','cb-row'+(eu?' eu':'')),inf=el('div','cb-info');
-            inf.append(el('b','',x.nome+(eu?' (você)':'')),el('small','',cg[1]));
-            r.append(el('span','cb-car',cg[0]),inf,el('b','','🏆 '+(x.trofeus||0)));
-            if(!eu&&sou==='presidente'){
-                const s=el('select');
-                [['vice','Vice'],['veterano','Veterano'],['membro','Membro']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;s.append(o)});
-                s.value=x.cargo==='presidente'?'membro':x.cargo;
-                s.onchange=()=>run(async()=>{await db.collection('clubMembers').doc(x.uid).update({cargo:s.value});await meuClube()});
-                r.append(s,btn('👑',()=>confirm('Passar a presidência pra '+x.nome+'? Você vira vice.')&&run(()=>passar(x))),
-                    btn('🚫',()=>confirm('Expulsar '+x.nome+'?')&&run(()=>expulsar(x))));
-            }else if(!eu&&sou==='vice'&&(x.cargo==='membro'||x.cargo==='veterano')){
-                r.append(btn('🚫',()=>confirm('Expulsar '+x.nome+'?')&&run(()=>expulsar(x))));
-            }
-            lst.append(r);
-        });
-        const solo=M.length<=1&&sou==='presidente';
-        b.append(btn(solo?'Sair e apagar o clube':'Sair do clube',()=>confirm(solo?'Você é o único membro: o clube será apagado. Sair?':'Sair do clube?')&&run(sair)));
-    }
-
-    const abrir=()=>{$('tbClub').style.display='flex';tela()};
-    $('cbX').onclick=()=>$('tbClub').style.display='none';
-    ['keydown','keyup'].forEach(k=>$('tbClub').addEventListener(k,e=>e.stopPropagation()));
-    const cb=el('button','rbtn sml','🛡️ Clubes');cb.id='clubBtn';cb.type='button';cb.onclick=abrir;
-    $('railR')&&$('railR').append(cb);
-
-    if(ok()){
-        db=firebase.firestore();
-        firebase.auth().onAuthStateChanged(u=>{me=u;meu=null;clube=null;
-            if($('tbClub').style.display==='flex')tela();else if(u)carregar().catch(()=>{})});
-        setInterval(()=>{if(me&&meu&&meu.trofeus!==trofeus())carregar().catch(()=>{})},60000);
-    }
+/* última vez online */
+const visto=()=>eu()&&db.collection('players').doc(eu().uid).set({visto:FV.serverTimestamp()},{merge:true}).catch(()=>{});
+setInterval(()=>{if(!document.hidden){visto();pontuar().catch(()=>{})}},300000);
+document.addEventListener('visibilitychange',visto);
+au.onAuthStateChanged(u=>{if(u)setTimeout(()=>{visto();pontuar().catch(()=>{})},5000)});
 })();
 </script>
 </body>
