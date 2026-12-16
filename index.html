@@ -351,305 +351,305 @@
             .modal .box{max-height:94vh;overflow:auto}
         }
     </style>
-<style id="menu-style">
-/* ===== MENU NOVO (estilo Brawl Stars) ===== */
-:root{--ink:#10102a}
-#menu{display:block;padding:0}
-#topbar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none;z-index:2}
-#topbar>*{pointer-events:auto}
-#topbar h1{display:none}
-#topbar #me{position:static;display:flex;align-items:center;gap:10px;max-width:none;padding:8px 14px 8px 8px;background:linear-gradient(#2e2e5a,#1b1b2f);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
-.me-info{min-width:120px;max-width:180px}
-#men{display:block;font-size:20px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#topbar .rank{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#topbar .xpbar{height:10px;margin:4px 0 0;border:2px solid var(--ink);background:#0009}
-#me .win-pill{font-size:18px;padding:5px 12px;background:var(--ink);border:2px solid #ffd93d;box-shadow:inset 0 0 8px #ffd93d44}
-#wallet{position:relative;display:flex;align-items:center;gap:8px}
-#wallet .cash-pill{font-size:20px;padding:6px 16px 6px 8px;background:var(--ink);border:3px solid #4cd964;color:#fff;box-shadow:0 4px 0 var(--ink)}
-#wallet .cash-pill::before{content:'';width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffd93d 55%,#e09b00);border:2px solid var(--ink);flex:none}
-#gearBtn{width:46px;height:46px;padding:0;font-size:22px;border:3px solid var(--ink);border-radius:50%;background:#cfd3e6;box-shadow:0 4px 0 var(--ink)}
-#gearPop{display:none;position:absolute;top:58px;right:0;flex-direction:column;gap:8px;padding:12px;min-width:190px;background:#1b1b2ff5;border:3px solid #fff;border-radius:16px;z-index:5}
-#gearPop.open{display:flex}
-#gearPop #mid{font-size:13px;opacity:.85;letter-spacing:2px;text-align:center}
-#menu .rbtn{font-family:inherit;font-weight:700;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;border:3px solid var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:transform .1s}
-#menu .rbtn:hover{transform:translateY(-2px)}
-#menu .rbtn:active{transform:translateY(3px)}
-#menu .rbtn.big{width:clamp(64px,calc(10vh + 20px),86px);aspect-ratio:1;flex-direction:column;gap:4px;padding:0;border-radius:18px;font-size:14px;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff55}
-#menu .rbtn.big:active{box-shadow:0 3px 0 var(--ink),inset 0 4px 0 #ffffff55}
-.rbtn .ric{display:flex;align-items:center;justify-content:center;height:36px;font-size:30px;-webkit-text-stroke:0}
-.rbtn .ric svg{width:48px;height:auto;display:block}
-#carsBtn{background:linear-gradient(#ffe66d,#ff9f1c)}
-#modesBtn{background:linear-gradient(#6fd3ff,#2879e8)}
-#fbtn{background:linear-gradient(#7af08f,#2fa84f)}
-#menu .rbtn.sml{height:44px;min-width:150px;justify-content:flex-start;gap:8px;padding:0 16px 0 12px;border-radius:14px;font-size:17px;box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff55}
-#shopBtn{background:linear-gradient(#ffe66d,#f5a30a)}
-#passBtn{background:linear-gradient(#ff8a8a,#e63946)}
-#cupBtn{background:linear-gradient(#c4a4ff,#7c3aed)}
-#achBtn{background:linear-gradient(#f0c7ff,#c026d3)}
-#railL{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:clamp(88px,17vh,112px);display:flex;flex-direction:column;gap:12px;z-index:2}
-#railR{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:clamp(88px,17vh,112px);display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:2}
-#carTag{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);text-align:center;pointer-events:none!important;max-width:44vw}
-#carTag #cn{font-size:clamp(24px,3.6vw,40px);line-height:1;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 #0006}
-#carTag #ccls{display:inline-block;margin:8px auto 0!important;padding:2px 12px;background:#10102acc;border:2px solid currentColor;border-radius:999px;font-size:13px!important}
-#dock{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:2}
-#modeChip{max-width:min(300px,44vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;padding:7px 16px;color:#fff;background:var(--ink);border:2px solid #ffffff55;border-radius:999px;box-shadow:none}
-#modeChip::before{content:'🎮 '}
-#modeChip::after{content:' ▾';opacity:.7}
-#dock #go{min-width:clamp(180px,22vw,260px);padding:12px 30px;font-size:clamp(26px,3.4vw,38px);letter-spacing:1px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;background:linear-gradient(#ffe66d,#ffb400);border:4px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink),inset 0 5px 0 #ffffff66;animation:goPulse 2.4s ease-in-out infinite}
-#dock #go:active,#dock #go:disabled{animation:none;transform:translateY(5px);box-shadow:0 3px 0 var(--ink),inset 0 5px 0 #ffffff66}
-@keyframes goPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-@media (prefers-reduced-motion:reduce){#dock #go{animation:none}}
-/* Folha de carros */
-.modal.sheet{background:linear-gradient(0deg,#0a0a1ce6 0,#0a0a1c00 42%),linear-gradient(270deg,#0a0a1c99 0,#0a0a1c00 45%)}
-.sheet .back{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;font-size:18px;padding:8px 18px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
-.sheet-title{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:clamp(26px,4vw,42px);font-weight:700;color:#ffd93d;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 #e63946}
-.cs-card{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));bottom:132px;width:min(330px,38vw);display:flex;flex-direction:column;padding:14px 16px;overflow:auto;text-align:center;background:#1b1b2ff0;border:3px solid var(--ink);border-radius:20px;box-shadow:0 0 0 3px #ffffff33,0 6px 0 var(--ink)}
-#cn2{font-size:28px;font-weight:700;line-height:1.1}
-#ccls2{font-size:15px;font-weight:700;margin:3px 0 8px}
-.cs-card #st{flex:1}
-#carPick{width:100%;margin-top:10px;padding:12px;font-size:26px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;background:linear-gradient(#7af08f,#2fa84f);border:3px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff55}
-#carPick:disabled{background:#6b6b86;opacity:.8}
-#carPick:active{transform:translateY(3px);box-shadow:0 3px 0 var(--ink)}
-.cs-strip{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:0 14px}
-.cs-strip #pv,.cs-strip #nx{flex:none;width:50px;height:70px;padding:0;font-size:24px;border:3px solid var(--ink);border-radius:14px}
-#carThumbs{flex:1;display:flex;gap:10px;overflow-x:auto;padding:10px 4px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
-#carThumbs::-webkit-scrollbar{display:none}
-.cthumb{flex:none;width:96px;padding:6px 4px 5px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#fff;background:#252540;border:3px solid #ffffff33;border-bottom:5px solid var(--cc,#fff);border-radius:14px;box-shadow:none;position:relative}
-.cthumb svg{width:78px;height:auto;display:block}
-.cthumb span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cthumb.sel{border-color:#ffd93d;background:#3b3b68;transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 2px #ffd93d66}
-.cthumb.lock svg{filter:grayscale(1) brightness(.6)}
-/* Folha de modos */
-.mo-box{width:min(720px,94vw)}
-#modeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
-.mtile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;color:#fff;font-size:15px;background:#252540;border:3px solid #ffffff33;border-radius:16px;box-shadow:none;position:relative}
-.mtile i{font-style:normal;font-size:30px;line-height:1.1}
-.mtile small{font-size:11.5px;font-weight:500;opacity:.8}
-.mtile.on{border-color:#ffd93d;background:#3b3b68;box-shadow:0 0 0 2px #ffd93d66}
-.mtile.on::after{content:'✓';position:absolute;top:4px;right:8px;color:#ffd93d}
-@media (max-width:760px){
-  #topbar h1{display:none}
-  .me-info{min-width:90px;max-width:120px}
-  #carTag{bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:80vw}
-  #dock{right:50%;transform:translateX(50%);align-items:center}
-  .cs-card{top:auto;bottom:130px;left:12px;right:12px;width:auto;max-height:36vh}
-}
-@media (max-width:900px){#topbar h1{display:none}}
-@media (max-height:520px){
-  #menu .rbtn.big{width:56px;font-size:11px}
-  .rbtn .ric{height:24px;font-size:22px}.rbtn .ric svg{width:34px}
-  #menu .rbtn.sml{height:34px;min-width:120px;font-size:13px}
-  #railL{top:78px;gap:8px}#railR{top:62px;gap:7px}
-  #dock #go{font-size:24px;padding:8px 22px;min-width:150px}
-  .cs-card{top:54px;bottom:96px}.cthumb{width:78px}.cthumb svg{width:62px}
-  .cs-strip #pv,.cs-strip #nx{height:56px}
-}
-@media (pointer:coarse) and (max-height:520px){
-  #menu .rbtn.big,#gearBtn,.cs-strip #pv,.cs-strip #nx{padding:0!important}
-  #menu .rbtn.big{font-size:11px!important}
-  #menu .rbtn.sml{font-size:13px!important;padding:0 12px!important}
-  #dock #go{font-size:24px!important;padding:8px 22px!important}
-  #carPick{font-size:20px!important;padding:8px!important}
-  .cthumb{font-size:11px!important;padding:5px 4px!important}
-  .mtile{font-size:14px!important;padding:8px!important}
-}
+    <style id="menu-style">
+        /* ===== MENU NOVO (estilo Brawl Stars) ===== */
+        :root{--ink:#10102a}
+        #menu{display:block;padding:0}
+        #topbar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none;z-index:2}
+        #topbar>*{pointer-events:auto}
+        #topbar h1{display:none}
+        #topbar #me{position:static;display:flex;align-items:center;gap:10px;max-width:none;padding:8px 14px 8px 8px;background:linear-gradient(#2e2e5a,#1b1b2f);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
+        .me-info{min-width:120px;max-width:180px}
+        #men{display:block;font-size:20px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        #topbar .rank{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #topbar .xpbar{height:10px;margin:4px 0 0;border:2px solid var(--ink);background:#0009}
+        #me .win-pill{font-size:18px;padding:5px 12px;background:var(--ink);border:2px solid #ffd93d;box-shadow:inset 0 0 8px #ffd93d44}
+        #wallet{position:relative;display:flex;align-items:center;gap:8px}
+        #wallet .cash-pill{font-size:20px;padding:6px 16px 6px 8px;background:var(--ink);border:3px solid #4cd964;color:#fff;box-shadow:0 4px 0 var(--ink)}
+        #wallet .cash-pill::before{content:'';width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffd93d 55%,#e09b00);border:2px solid var(--ink);flex:none}
+        #gearBtn{width:46px;height:46px;padding:0;font-size:22px;border:3px solid var(--ink);border-radius:50%;background:#cfd3e6;box-shadow:0 4px 0 var(--ink)}
+        #gearPop{display:none;position:absolute;top:58px;right:0;flex-direction:column;gap:8px;padding:12px;min-width:190px;background:#1b1b2ff5;border:3px solid #fff;border-radius:16px;z-index:5}
+        #gearPop.open{display:flex}
+        #gearPop #mid{font-size:13px;opacity:.85;letter-spacing:2px;text-align:center}
+        #menu .rbtn{font-family:inherit;font-weight:700;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;border:3px solid var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:transform .1s}
+        #menu .rbtn:hover{transform:translateY(-2px)}
+        #menu .rbtn:active{transform:translateY(3px)}
+        #menu .rbtn.big{width:clamp(64px,calc(10vh + 20px),86px);aspect-ratio:1;flex-direction:column;gap:4px;padding:0;border-radius:18px;font-size:14px;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff55}
+        #menu .rbtn.big:active{box-shadow:0 3px 0 var(--ink),inset 0 4px 0 #ffffff55}
+        .rbtn .ric{display:flex;align-items:center;justify-content:center;height:36px;font-size:30px;-webkit-text-stroke:0}
+        .rbtn .ric svg{width:48px;height:auto;display:block}
+        #carsBtn{background:linear-gradient(#ffe66d,#ff9f1c)}
+        #modesBtn{background:linear-gradient(#6fd3ff,#2879e8)}
+        #fbtn{background:linear-gradient(#7af08f,#2fa84f)}
+        #menu .rbtn.sml{height:44px;min-width:150px;justify-content:flex-start;gap:8px;padding:0 16px 0 12px;border-radius:14px;font-size:17px;box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff55}
+        #shopBtn{background:linear-gradient(#ffe66d,#f5a30a)}
+        #passBtn{background:linear-gradient(#ff8a8a,#e63946)}
+        #cupBtn{background:linear-gradient(#c4a4ff,#7c3aed)}
+        #achBtn{background:linear-gradient(#f0c7ff,#c026d3)}
+        #railL{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:clamp(88px,17vh,112px);display:flex;flex-direction:column;gap:12px;z-index:2}
+        #railR{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:clamp(88px,17vh,112px);display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:2}
+        #carTag{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);text-align:center;pointer-events:none!important;max-width:44vw}
+        #carTag #cn{font-size:clamp(24px,3.6vw,40px);line-height:1;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 #0006}
+        #carTag #ccls{display:inline-block;margin:8px auto 0!important;padding:2px 12px;background:#10102acc;border:2px solid currentColor;border-radius:999px;font-size:13px!important}
+        #dock{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:2}
+        #modeChip{max-width:min(300px,44vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;padding:7px 16px;color:#fff;background:var(--ink);border:2px solid #ffffff55;border-radius:999px;box-shadow:none}
+        #modeChip::before{content:'🎮 '}
+        #modeChip::after{content:' ▾';opacity:.7}
+        #dock #go{min-width:clamp(180px,22vw,260px);padding:12px 30px;font-size:clamp(26px,3.4vw,38px);letter-spacing:1px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;background:linear-gradient(#ffe66d,#ffb400);border:4px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink),inset 0 5px 0 #ffffff66;animation:goPulse 2.4s ease-in-out infinite}
+        #dock #go:active,#dock #go:disabled{animation:none;transform:translateY(5px);box-shadow:0 3px 0 var(--ink),inset 0 5px 0 #ffffff66}
+        @keyframes goPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+        @media (prefers-reduced-motion:reduce){#dock #go{animation:none}}
+        /* Folha de carros */
+        .modal.sheet{background:linear-gradient(0deg,#0a0a1ce6 0,#0a0a1c00 42%),linear-gradient(270deg,#0a0a1c99 0,#0a0a1c00 45%)}
+        .sheet .back{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;font-size:18px;padding:8px 18px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+        .sheet-title{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:clamp(26px,4vw,42px);font-weight:700;color:#ffd93d;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 #e63946}
+        .cs-card{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));bottom:132px;width:min(330px,38vw);display:flex;flex-direction:column;padding:14px 16px;overflow:auto;text-align:center;background:#1b1b2ff0;border:3px solid var(--ink);border-radius:20px;box-shadow:0 0 0 3px #ffffff33,0 6px 0 var(--ink)}
+        #cn2{font-size:28px;font-weight:700;line-height:1.1}
+        #ccls2{font-size:15px;font-weight:700;margin:3px 0 8px}
+        .cs-card #st{flex:1}
+        #carPick{width:100%;margin-top:10px;padding:12px;font-size:26px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;background:linear-gradient(#7af08f,#2fa84f);border:3px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff55}
+        #carPick:disabled{background:#6b6b86;opacity:.8}
+        #carPick:active{transform:translateY(3px);box-shadow:0 3px 0 var(--ink)}
+        .cs-strip{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:0 14px}
+        .cs-strip #pv,.cs-strip #nx{flex:none;width:50px;height:70px;padding:0;font-size:24px;border:3px solid var(--ink);border-radius:14px}
+        #carThumbs{flex:1;display:flex;gap:10px;overflow-x:auto;padding:10px 4px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
+        #carThumbs::-webkit-scrollbar{display:none}
+        .cthumb{flex:none;width:96px;padding:6px 4px 5px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#fff;background:#252540;border:3px solid #ffffff33;border-bottom:5px solid var(--cc,#fff);border-radius:14px;box-shadow:none;position:relative}
+        .cthumb svg{width:78px;height:auto;display:block}
+        .cthumb span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .cthumb.sel{border-color:#ffd93d;background:#3b3b68;transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 2px #ffd93d66}
+        .cthumb.lock svg{filter:grayscale(1) brightness(.6)}
+        /* Folha de modos */
+        .mo-box{width:min(720px,94vw)}
+        #modeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+        .mtile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;color:#fff;font-size:15px;background:#252540;border:3px solid #ffffff33;border-radius:16px;box-shadow:none;position:relative}
+        .mtile i{font-style:normal;font-size:30px;line-height:1.1}
+        .mtile small{font-size:11.5px;font-weight:500;opacity:.8}
+        .mtile.on{border-color:#ffd93d;background:#3b3b68;box-shadow:0 0 0 2px #ffd93d66}
+        .mtile.on::after{content:'✓';position:absolute;top:4px;right:8px;color:#ffd93d}
+        @media (max-width:760px){
+            #topbar h1{display:none}
+            .me-info{min-width:90px;max-width:120px}
+            #carTag{bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:80vw}
+            #dock{right:50%;transform:translateX(50%);align-items:center}
+            .cs-card{top:auto;bottom:130px;left:12px;right:12px;width:auto;max-height:36vh}
+        }
+        @media (max-width:900px){#topbar h1{display:none}}
+        @media (max-height:520px){
+            #menu .rbtn.big{width:56px;font-size:11px}
+            .rbtn .ric{height:24px;font-size:22px}.rbtn .ric svg{width:34px}
+            #menu .rbtn.sml{height:34px;min-width:120px;font-size:13px}
+            #railL{top:78px;gap:8px}#railR{top:62px;gap:7px}
+            #dock #go{font-size:24px;padding:8px 22px;min-width:150px}
+            .cs-card{top:54px;bottom:96px}.cthumb{width:78px}.cthumb svg{width:62px}
+            .cs-strip #pv,.cs-strip #nx{height:56px}
+        }
+        @media (pointer:coarse) and (max-height:520px){
+            #menu .rbtn.big,#gearBtn,.cs-strip #pv,.cs-strip #nx{padding:0!important}
+            #menu .rbtn.big{font-size:11px!important}
+            #menu .rbtn.sml{font-size:13px!important;padding:0 12px!important}
+            #dock #go{font-size:24px!important;padding:8px 22px!important}
+            #carPick{font-size:20px!important;padding:8px!important}
+            .cthumb{font-size:11px!important;padding:5px 4px!important}
+            .mtile{font-size:14px!important;padding:8px!important}
+        }
 
-/* Troféus por carro, níveis e favoritos */
-.cs-top{display:flex;align-items:center;justify-content:center;gap:10px}
-#favBtn{flex:none;width:40px;height:40px;padding:0;font-size:24px;color:#9aa3b2;background:#252540;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
-#favBtn.on{color:#ffd93d;background:#3b3b68}
-#carProg{margin:2px 0 8px;padding:8px 10px;background:#252540;border-radius:12px}
-.cp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;font-weight:700}
-.cp-bar{height:10px;margin:6px 0 3px;background:#0008;border-radius:6px;overflow:hidden}
-.cp-bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .4s}
-#cpNext{font-size:12px;opacity:.85}
-#carTag #carLv{display:inline-block;margin:6px 0 0 8px;padding:2px 12px;font-size:13px;font-weight:700;background:#10102acc;border:2px solid currentColor;border-radius:999px}
-.ct-top{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 3px;font-size:11px;min-height:14px}
-.ct-top em{font-style:normal;color:#ffd93d}
-.ct-top b{margin-left:auto;color:#ffe9a0}
-@media (max-height:520px){#carProg{margin:2px 0 4px;padding:5px 8px}#cpNext{display:none}#cn2{font-size:22px}}
+        /* Troféus por carro, níveis e favoritos */
+        .cs-top{display:flex;align-items:center;justify-content:center;gap:10px}
+        #favBtn{flex:none;width:40px;height:40px;padding:0;font-size:24px;color:#9aa3b2;background:#252540;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+        #favBtn.on{color:#ffd93d;background:#3b3b68}
+        #carProg{margin:2px 0 8px;padding:8px 10px;background:#252540;border-radius:12px}
+        .cp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;font-weight:700}
+        .cp-bar{height:10px;margin:6px 0 3px;background:#0008;border-radius:6px;overflow:hidden}
+        .cp-bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .4s}
+        #cpNext{font-size:12px;opacity:.85}
+        #carTag #carLv{display:inline-block;margin:6px 0 0 8px;padding:2px 12px;font-size:13px;font-weight:700;background:#10102acc;border:2px solid currentColor;border-radius:999px}
+        .ct-top{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 3px;font-size:11px;min-height:14px}
+        .ct-top em{font-style:normal;color:#ffd93d}
+        .ct-top b{margin-left:auto;color:#ffe9a0}
+        @media (max-height:520px){#carProg{margin:2px 0 4px;padding:5px 8px}#cpNext{display:none}#cn2{font-size:22px}}
 
 
-/* ===== COPA: visual novo (só design) ===== */
-@keyframes cxBob{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-6deg) translateY(-5px)}}
-@keyframes cxShine{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes cxPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
-#cupSetupModal .box.cupx,#cupModal .box{position:relative;width:min(520px,94vw);padding:0 18px 18px;border:4px solid var(--ink);border-radius:26px;background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 55%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 12px 0 var(--ink),0 24px 50px #000a;overflow:auto;animation:cxPop .22s ease-out}
-.cx-hero,#cupTitle{position:relative;display:flex;align-items:center;gap:14px;margin:0 -18px 14px;padding:26px 20px 16px;background:linear-gradient(135deg,#ffe36a,#ffb400 55%,#ff8a00);color:var(--ink);border-bottom:4px solid var(--ink);text-align:left}
-.cx-hero::before,#cupTitle::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/10px 10px}
-#cupTitle{font-size:clamp(20px,4.4vw,28px);justify-content:center;text-align:center;text-shadow:0 2px 0 #ffffff80;margin-top:0}
-.cx-trophy{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:36px;background:var(--ink);border:4px solid #fff;border-radius:18px;box-shadow:0 5px 0 #0006;animation:cxBob 2.4s ease-in-out infinite}
-.cx-hero h2{margin:0;font-size:clamp(26px,6vw,34px);letter-spacing:1px;color:var(--ink);text-shadow:0 2px 0 #ffffff80}
-.cx-hero .cup-setup-sub{color:#4a2b00;font-weight:600;font-size:13.5px;margin-top:2px}
-.cx-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
-.cx-chips span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#ffffff14;border:2px solid #ffffff30;color:#e7efff}
-.cx-step{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#cfe3ff;text-align:left}
-.cx-step b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#ffd93d;color:var(--ink);border:2px solid var(--ink);box-shadow:0 2px 0 #0006;font-size:15px}
-.cx-car{background:linear-gradient(#2e2e5a,#1f1f40)!important;border:3px solid var(--ink)!important;border-radius:18px!important;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22;padding:10px 12px!important;margin:0!important}
-.cx-car .cup-choice-name{font-size:clamp(18px,4vw,24px);text-shadow:0 2px 0 #0008;color:#fff}
-.cx-car button{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;color:var(--ink);background:linear-gradient(#ffe66d,#ffb400);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
-.cx-car button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.cx-modes{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:0!important}
-.cx-modes button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0!important;padding:12px 8px;border:4px solid var(--ink);border-radius:20px;color:#fff;box-shadow:0 7px 0 var(--ink),inset 0 4px 0 #ffffff55;transition:transform .1s,filter .15s}
-.cx-modes button i{font-style:normal;font-size:34px;line-height:1.1}
-.cx-modes button span{font-size:20px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
-.cx-modes button small{font-size:11.5px;font-weight:600;opacity:.95;color:#fff;text-shadow:0 1px 0 #0008}
-.cx-modes button:hover{filter:brightness(1.1);transform:translateY(-2px)}
-.cx-modes button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink),inset 0 4px 0 #ffffff55}
-.cx-bots{background:linear-gradient(#6fd3ff,#2879e8)}
-.cx-friends{background:linear-gradient(#7af08f,#2fa84f)}
-.cx-pts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.cx-pts div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink),inset 0 3px 0 #ffffff44;color:var(--ink)}
-.cx-pts i{font-style:normal;font-size:26px;line-height:1}
-.cx-pts b{font-size:26px;line-height:1.1}
-.cx-pts small{font-size:11px;font-weight:700;opacity:.8}
-.cx-pts .g1{background:linear-gradient(#fff08a,#ffc300)}
-.cx-pts .g2{background:linear-gradient(#f4f6fa,#b8c1d0)}
-.cx-pts .g3{background:linear-gradient(#ffc08a,#d98238)}
-.cx-more{margin-top:10px;font-size:12.5px;color:#aebfe3;text-align:center}
-.cx-prize{margin-top:10px;padding:10px 12px;border:3px solid var(--ink);border-radius:16px;text-align:center;font-weight:700;font-size:15px;color:var(--ink);background:linear-gradient(100deg,#7af08f 0,#d8ffb5 45%,#7af08f 90%);background-size:200% 100%;animation:cxShine 3.2s linear infinite;box-shadow:0 4px 0 var(--ink)}
-.cx-prize b{font-size:17px}
-.cx-back{display:block;width:100%;margin-top:14px;font-size:16px;padding:9px;border-radius:14px;background:#ffffff1c;color:#fff;border:2px solid #ffffff44;box-shadow:0 3px 0 #0006}
-.cx-back:hover{background:#ffffff30}
-/* resultado da Copa */
-#cupBody{text-align:left}
-.cp-dots{display:flex;justify-content:center;gap:8px;margin:2px 0 10px}
-.cp-dots i{width:34px;height:10px;border-radius:99px;background:#ffffff26;border:2px solid var(--ink)}
-.cp-dots i.done{background:#4cd964}.cp-dots i.cur{background:#ffd93d;box-shadow:0 0 10px #ffd93d99}
-.cp-sec{margin:12px 0 6px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#cfe3ff}
-.cp-list{display:flex;flex-direction:column;gap:6px}
-.cp-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:#252548;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
-.cp-row.top1{background:linear-gradient(100deg,#5b4710,#2c2a4e)}
-.cp-row.me{outline:3px solid #ffd93d;box-shadow:0 3px 0 var(--ink),0 0 14px #ffd93d66}
-.cp-pos{flex:none;width:34px;text-align:center;font-size:24px;line-height:1}
-.cp-n{font-size:16px;font-weight:700;opacity:.8}
-.cp-name{flex:1;min-width:0;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cp-name small{opacity:.7;font-weight:500}
-.cp-val{flex:none;padding:3px 12px;border-radius:999px;background:var(--ink);border:2px solid #ffd93d;color:#ffd93d;font-weight:700;font-size:15px}
-.cp-val b{font-size:17px}
-.cp-champ{margin:14px 0 6px;padding:14px;border:4px solid var(--ink);border-radius:20px;text-align:center;font-size:16px;font-weight:700;color:var(--ink);background:linear-gradient(135deg,#fff08a,#ffb400);box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff77}
-.cp-champ b{display:block;font-size:clamp(22px,5vw,30px);margin-top:2px}
-.cp-reward{margin-top:8px;padding:8px;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(#7af08f,#2fa84f);color:var(--ink);font-weight:700;font-size:17px;text-align:center;box-shadow:0 4px 0 var(--ink)}
-.cp-unlock{margin-top:6px;padding:8px;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(#ffe66d,#ff9f1c);color:var(--ink);font-weight:700;font-size:16px;text-align:center}
-#cupModal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#cupNext{font-size:clamp(16px,3.6vw,21px);padding:12px 22px;border:4px solid var(--ink)!important;border-radius:18px;color:var(--ink);background:linear-gradient(#ffe66d,#ffb400)!important;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66}
-#cupNext:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-#cupClose{background:#ffffff1c;color:#fff;border:2px solid #ffffff44;box-shadow:0 3px 0 #0006}
-@media(max-width:560px){.cx-hero{padding:24px 14px 14px;gap:10px}.cx-trophy{width:54px;height:54px;font-size:30px}.cx-modes button i{font-size:28px}}
-</style>
-<style id="pz-style">
-/* ===== VISUAL NOVO EM TODOS OS PAINÉIS (estilo Passe/Copa) — só design ===== */
-@keyframes pzIn{0%{transform:translateX(34px);opacity:0}100%{transform:none;opacity:1}}
+        /* ===== COPA: visual novo (só design) ===== */
+        @keyframes cxBob{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-6deg) translateY(-5px)}}
+        @keyframes cxShine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+        @keyframes cxPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+        #cupSetupModal .box.cupx,#cupModal .box{position:relative;width:min(520px,94vw);padding:0 18px 18px;border:4px solid var(--ink);border-radius:26px;background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 55%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 12px 0 var(--ink),0 24px 50px #000a;overflow:auto;animation:cxPop .22s ease-out}
+        .cx-hero,#cupTitle{position:relative;display:flex;align-items:center;gap:14px;margin:0 -18px 14px;padding:26px 20px 16px;background:linear-gradient(135deg,#ffe36a,#ffb400 55%,#ff8a00);color:var(--ink);border-bottom:4px solid var(--ink);text-align:left}
+        .cx-hero::before,#cupTitle::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/10px 10px}
+        #cupTitle{font-size:clamp(20px,4.4vw,28px);justify-content:center;text-align:center;text-shadow:0 2px 0 #ffffff80;margin-top:0}
+        .cx-trophy{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:36px;background:var(--ink);border:4px solid #fff;border-radius:18px;box-shadow:0 5px 0 #0006;animation:cxBob 2.4s ease-in-out infinite}
+        .cx-hero h2{margin:0;font-size:clamp(26px,6vw,34px);letter-spacing:1px;color:var(--ink);text-shadow:0 2px 0 #ffffff80}
+        .cx-hero .cup-setup-sub{color:#4a2b00;font-weight:600;font-size:13.5px;margin-top:2px}
+        .cx-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+        .cx-chips span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#ffffff14;border:2px solid #ffffff30;color:#e7efff}
+        .cx-step{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#cfe3ff;text-align:left}
+        .cx-step b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#ffd93d;color:var(--ink);border:2px solid var(--ink);box-shadow:0 2px 0 #0006;font-size:15px}
+        .cx-car{background:linear-gradient(#2e2e5a,#1f1f40)!important;border:3px solid var(--ink)!important;border-radius:18px!important;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22;padding:10px 12px!important;margin:0!important}
+        .cx-car .cup-choice-name{font-size:clamp(18px,4vw,24px);text-shadow:0 2px 0 #0008;color:#fff}
+        .cx-car button{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;color:var(--ink);background:linear-gradient(#ffe66d,#ffb400);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+        .cx-car button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+        .cx-modes{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:0!important}
+        .cx-modes button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0!important;padding:12px 8px;border:4px solid var(--ink);border-radius:20px;color:#fff;box-shadow:0 7px 0 var(--ink),inset 0 4px 0 #ffffff55;transition:transform .1s,filter .15s}
+        .cx-modes button i{font-style:normal;font-size:34px;line-height:1.1}
+        .cx-modes button span{font-size:20px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+        .cx-modes button small{font-size:11.5px;font-weight:600;opacity:.95;color:#fff;text-shadow:0 1px 0 #0008}
+        .cx-modes button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+        .cx-modes button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink),inset 0 4px 0 #ffffff55}
+        .cx-bots{background:linear-gradient(#6fd3ff,#2879e8)}
+        .cx-friends{background:linear-gradient(#7af08f,#2fa84f)}
+        .cx-pts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+        .cx-pts div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink),inset 0 3px 0 #ffffff44;color:var(--ink)}
+        .cx-pts i{font-style:normal;font-size:26px;line-height:1}
+        .cx-pts b{font-size:26px;line-height:1.1}
+        .cx-pts small{font-size:11px;font-weight:700;opacity:.8}
+        .cx-pts .g1{background:linear-gradient(#fff08a,#ffc300)}
+        .cx-pts .g2{background:linear-gradient(#f4f6fa,#b8c1d0)}
+        .cx-pts .g3{background:linear-gradient(#ffc08a,#d98238)}
+        .cx-more{margin-top:10px;font-size:12.5px;color:#aebfe3;text-align:center}
+        .cx-prize{margin-top:10px;padding:10px 12px;border:3px solid var(--ink);border-radius:16px;text-align:center;font-weight:700;font-size:15px;color:var(--ink);background:linear-gradient(100deg,#7af08f 0,#d8ffb5 45%,#7af08f 90%);background-size:200% 100%;animation:cxShine 3.2s linear infinite;box-shadow:0 4px 0 var(--ink)}
+        .cx-prize b{font-size:17px}
+        .cx-back{display:block;width:100%;margin-top:14px;font-size:16px;padding:9px;border-radius:14px;background:#ffffff1c;color:#fff;border:2px solid #ffffff44;box-shadow:0 3px 0 #0006}
+        .cx-back:hover{background:#ffffff30}
+        /* resultado da Copa */
+        #cupBody{text-align:left}
+        .cp-dots{display:flex;justify-content:center;gap:8px;margin:2px 0 10px}
+        .cp-dots i{width:34px;height:10px;border-radius:99px;background:#ffffff26;border:2px solid var(--ink)}
+        .cp-dots i.done{background:#4cd964}.cp-dots i.cur{background:#ffd93d;box-shadow:0 0 10px #ffd93d99}
+        .cp-sec{margin:12px 0 6px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#cfe3ff}
+        .cp-list{display:flex;flex-direction:column;gap:6px}
+        .cp-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:#252548;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+        .cp-row.top1{background:linear-gradient(100deg,#5b4710,#2c2a4e)}
+        .cp-row.me{outline:3px solid #ffd93d;box-shadow:0 3px 0 var(--ink),0 0 14px #ffd93d66}
+        .cp-pos{flex:none;width:34px;text-align:center;font-size:24px;line-height:1}
+        .cp-n{font-size:16px;font-weight:700;opacity:.8}
+        .cp-name{flex:1;min-width:0;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .cp-name small{opacity:.7;font-weight:500}
+        .cp-val{flex:none;padding:3px 12px;border-radius:999px;background:var(--ink);border:2px solid #ffd93d;color:#ffd93d;font-weight:700;font-size:15px}
+        .cp-val b{font-size:17px}
+        .cp-champ{margin:14px 0 6px;padding:14px;border:4px solid var(--ink);border-radius:20px;text-align:center;font-size:16px;font-weight:700;color:var(--ink);background:linear-gradient(135deg,#fff08a,#ffb400);box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff77}
+        .cp-champ b{display:block;font-size:clamp(22px,5vw,30px);margin-top:2px}
+        .cp-reward{margin-top:8px;padding:8px;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(#7af08f,#2fa84f);color:var(--ink);font-weight:700;font-size:17px;text-align:center;box-shadow:0 4px 0 var(--ink)}
+        .cp-unlock{margin-top:6px;padding:8px;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(#ffe66d,#ff9f1c);color:var(--ink);font-weight:700;font-size:16px;text-align:center}
+        #cupModal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+        #cupNext{font-size:clamp(16px,3.6vw,21px);padding:12px 22px;border:4px solid var(--ink)!important;border-radius:18px;color:var(--ink);background:linear-gradient(#ffe66d,#ffb400)!important;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66}
+        #cupNext:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+        #cupClose{background:#ffffff1c;color:#fff;border:2px solid #ffffff44;box-shadow:0 3px 0 #0006}
+        @media(max-width:560px){.cx-hero{padding:24px 14px 14px;gap:10px}.cx-trophy{width:54px;height:54px;font-size:30px}.cx-modes button i{font-size:28px}}
+    </style>
+    <style id="pz-style">
+        /* ===== VISUAL NOVO EM TODOS OS PAINÉIS (estilo Passe/Copa) — só design ===== */
+        @keyframes pzIn{0%{transform:translateX(34px);opacity:0}100%{transform:none;opacity:1}}
 
-/* ---- caixa padrão: fundo azul, borda escura, sombra grossa ---- */
-.box.pz{position:relative;padding:0 18px 18px;border:4px solid var(--ink);border-radius:26px;background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 55%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 12px 0 var(--ink),0 24px 50px #000a;animation:cxPop .22s ease-out}
-/* ---- cabeçalho amarelo com faixa quadriculada ---- */
-.box.pz>h2:first-child{position:relative;margin:0 -18px 14px!important;padding:26px 20px 14px;background:linear-gradient(135deg,#ffe36a,#ffb400 55%,#ff8a00);color:var(--ink);border-bottom:4px solid var(--ink);font-size:clamp(22px,4.6vw,30px);line-height:1.1;letter-spacing:1px;text-shadow:0 2px 0 #ffffff80}
-.box.pz>h2:first-child::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/10px 10px}
+        /* ---- caixa padrão: fundo azul, borda escura, sombra grossa ---- */
+        .box.pz{position:relative;padding:0 18px 18px;border:4px solid var(--ink);border-radius:26px;background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 55%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 12px 0 var(--ink),0 24px 50px #000a;animation:cxPop .22s ease-out}
+        /* ---- cabeçalho amarelo com faixa quadriculada ---- */
+        .box.pz>h2:first-child{position:relative;margin:0 -18px 14px!important;padding:26px 20px 14px;background:linear-gradient(135deg,#ffe36a,#ffb400 55%,#ff8a00);color:var(--ink);border-bottom:4px solid var(--ink);font-size:clamp(22px,4.6vw,30px);line-height:1.1;letter-spacing:1px;text-shadow:0 2px 0 #ffffff80}
+        .box.pz>h2:first-child::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/10px 10px}
 
-/* ---- cartões e blocos internos ---- */
-.box.pz .track-box,.box.pz .room-car-box,.box.pz .king-picker,.box.pz .qr-box,.box.pz .shop-card,.box.pz .fr,.box.pz .ach-card{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
-.box.pz .shop-card.mythic{background:linear-gradient(135deg,#4a2a8a,#2d1b4e);box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffd93d66}
-.box.pz .ach-card.on{background:linear-gradient(135deg,#5b4710,#2c2a4e);border-color:#ffd93d}
-.box.pz .ach-bar{border:3px solid var(--ink);background:#0009;height:16px}
-.box.pz .fr,.box.pz .shop-card{margin-top:10px;margin-bottom:10px}
-.box.pz #tthumb{border:3px solid var(--ink)!important;border-radius:10px!important;box-shadow:0 3px 0 var(--ink)}
-.box.pz .av-cur,.box.pz .pass-sec{border-radius:16px}
-.box.pz .av-cur{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+        /* ---- cartões e blocos internos ---- */
+        .box.pz .track-box,.box.pz .room-car-box,.box.pz .king-picker,.box.pz .qr-box,.box.pz .shop-card,.box.pz .fr,.box.pz .ach-card{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
+        .box.pz .shop-card.mythic{background:linear-gradient(135deg,#4a2a8a,#2d1b4e);box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffd93d66}
+        .box.pz .ach-card.on{background:linear-gradient(135deg,#5b4710,#2c2a4e);border-color:#ffd93d}
+        .box.pz .ach-bar{border:3px solid var(--ink);background:#0009;height:16px}
+        .box.pz .fr,.box.pz .shop-card{margin-top:10px;margin-bottom:10px}
+        .box.pz #tthumb{border:3px solid var(--ink)!important;border-radius:10px!important;box-shadow:0 3px 0 var(--ink)}
+        .box.pz .av-cur,.box.pz .pass-sec{border-radius:16px}
+        .box.pz .av-cur{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
 
-/* ---- modos de jogo: azulejos coloridos ---- */
-#modeGrid .mtile{color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;font-weight:700;font-family:inherit;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(#2e2e5a,#1f1f40);box-shadow:0 5px 0 var(--ink),inset 0 4px 0 #ffffff55;transition:transform .1s,filter .15s;padding:10px 6px}
-#modeGrid .mtile small{-webkit-text-stroke:0;opacity:1;color:#fff;text-shadow:0 1px 0 #0008}
-#modeGrid .mtile i{-webkit-text-stroke:0}
-#modeGrid .mtile:hover{filter:brightness(1.1);transform:translateY(-2px)}
-#modeGrid .mtile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 4px 0 #ffffff55}
-#modeGrid .mtile[data-k=normal]{background:linear-gradient(#ffe66d,#ff9f1c)}
-#modeGrid .mtile[data-k=elim]{background:linear-gradient(#ff8a8a,#e63946)}
-#modeGrid .mtile[data-k="2lap"]{background:linear-gradient(#6fd3ff,#2879e8)}
-#modeGrid .mtile[data-k=gem]{background:linear-gradient(#f0c7ff,#c026d3)}
-#modeGrid .mtile[data-k=soccer]{background:linear-gradient(#7af08f,#2fa84f)}
-#modeGrid .mtile[data-k=volley]{background:linear-gradient(#ffc08a,#e8742c)}
-#modeGrid .mtile[data-k=flag]{background:linear-gradient(#c4a4ff,#7c3aed)}
-#modeGrid .mtile[data-k=hoop]{background:linear-gradient(#ffb36b,#e0561b)}
-#modeGrid .mtile[data-k=hide]{background:linear-gradient(#9ef0d0,#12a37f)}
-#modeGrid .mtile[data-k=combat]{background:linear-gradient(#ff9a9a,#b91c1c)}
-#modeGrid .mtile.on{outline:4px solid #fff;outline-offset:1px;transform:translateY(-3px);box-shadow:0 8px 0 var(--ink),inset 0 4px 0 #ffffff55,0 0 18px #ffd93dcc}
-#modeGrid .mtile.on::after{content:'✓';-webkit-text-stroke:0;top:-9px;right:-9px;width:26px;height:26px;line-height:21px;text-align:center;font-size:15px;color:var(--ink);background:#4cd964;border:3px solid var(--ink);border-radius:50%;box-shadow:0 2px 0 var(--ink)}
+        /* ---- modos de jogo: azulejos coloridos ---- */
+        #modeGrid .mtile{color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;font-weight:700;font-family:inherit;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(#2e2e5a,#1f1f40);box-shadow:0 5px 0 var(--ink),inset 0 4px 0 #ffffff55;transition:transform .1s,filter .15s;padding:10px 6px}
+        #modeGrid .mtile small{-webkit-text-stroke:0;opacity:1;color:#fff;text-shadow:0 1px 0 #0008}
+        #modeGrid .mtile i{-webkit-text-stroke:0}
+        #modeGrid .mtile:hover{filter:brightness(1.1);transform:translateY(-2px)}
+        #modeGrid .mtile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 4px 0 #ffffff55}
+        #modeGrid .mtile[data-k=normal]{background:linear-gradient(#ffe66d,#ff9f1c)}
+        #modeGrid .mtile[data-k=elim]{background:linear-gradient(#ff8a8a,#e63946)}
+        #modeGrid .mtile[data-k="2lap"]{background:linear-gradient(#6fd3ff,#2879e8)}
+        #modeGrid .mtile[data-k=gem]{background:linear-gradient(#f0c7ff,#c026d3)}
+        #modeGrid .mtile[data-k=soccer]{background:linear-gradient(#7af08f,#2fa84f)}
+        #modeGrid .mtile[data-k=volley]{background:linear-gradient(#ffc08a,#e8742c)}
+        #modeGrid .mtile[data-k=flag]{background:linear-gradient(#c4a4ff,#7c3aed)}
+        #modeGrid .mtile[data-k=hoop]{background:linear-gradient(#ffb36b,#e0561b)}
+        #modeGrid .mtile[data-k=hide]{background:linear-gradient(#9ef0d0,#12a37f)}
+        #modeGrid .mtile[data-k=combat]{background:linear-gradient(#ff9a9a,#b91c1c)}
+        #modeGrid .mtile.on{outline:4px solid #fff;outline-offset:1px;transform:translateY(-3px);box-shadow:0 8px 0 var(--ink),inset 0 4px 0 #ffffff55,0 0 18px #ffd93dcc}
+        #modeGrid .mtile.on::after{content:'✓';-webkit-text-stroke:0;top:-9px;right:-9px;width:26px;height:26px;line-height:21px;text-align:center;font-size:15px;color:var(--ink);background:#4cd964;border:3px solid var(--ink);border-radius:50%;box-shadow:0 2px 0 var(--ink)}
 
-/* ---- fotos das pistas ---- */
-#trackGrid .tcard{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
-#trackGrid .tcard:hover{transform:translateY(-3px);border-color:#ffd93d}
-#trackGrid .tcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
-#trackGrid .tcard.sel{border-color:#4cd964;box-shadow:0 5px 0 var(--ink),0 0 0 3px #4cd96499,0 0 16px #4cd96466}
-#trackGrid .tcard img{border:2px solid var(--ink)}
+        /* ---- fotos das pistas ---- */
+        #trackGrid .tcard{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #ffffff22}
+        #trackGrid .tcard:hover{transform:translateY(-3px);border-color:#ffd93d}
+        #trackGrid .tcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+        #trackGrid .tcard.sel{border-color:#4cd964;box-shadow:0 5px 0 var(--ink),0 0 0 3px #4cd96499,0 0 16px #4cd96466}
+        #trackGrid .tcard img{border:2px solid var(--ink)}
 
-/* ---- botões dentro dos painéis ---- */
-.box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip){font-family:inherit;border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff55;transition:transform .1s,filter .15s}
-.box.pz button.sm:not(.mtile):not(.tcard):not(.avb):not(.chip){border-radius:12px;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #ffffff55}
-.box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip):hover{filter:brightness(1.08);transform:translateY(-1px)}
-.box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip):active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 3px 0 #ffffff55}
-.box.pz button:disabled{filter:grayscale(.6)}
-.box.pz .chip{border:3px solid var(--ink);border-radius:12px;background:linear-gradient(#3b3b68,#2a2a47);box-shadow:0 3px 0 var(--ink)}
-.box.pz .avb{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:linear-gradient(#2e2e5a,#1f1f40)}
-.box.pz .avb.sel{border-color:#4cd964;box-shadow:0 4px 0 var(--ink),0 0 0 3px #4cd96499}
-/* ação principal (dourado/verde grande) */
-#kstart,#pok,#startRoomRace,#iy,#modesClose{font-size:22px;padding:11px 24px;border:4px solid var(--ink)!important;border-radius:18px!important;color:var(--ink);box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66!important}
-#kstart,#pok,#startRoomRace,#iy{background:linear-gradient(#ffe66d,#ffb400)!important}
-#modesClose{background:linear-gradient(#7af08f,#2fa84f)!important;width:100%;margin-top:6px}
-/* voltar / fechar (discreto) */
-#achClose,#shopClose,#fclose,#avClose,#trackPickClose,#closeRoomModal,#kcancel,#pcancel{background:#ffffff1c!important;color:#fff;border:2px solid #ffffff44!important;box-shadow:0 3px 0 #0006!important;border-radius:14px}
-#achClose,#shopClose,#fclose,#avClose{display:block;width:100%;margin:14px 0 0!important;padding:9px;font-size:17px}
-#achClose:hover,#shopClose:hover,#fclose:hover,#avClose:hover,#trackPickClose:hover,#closeRoomModal:hover,#kcancel:hover,#pcancel:hover{background:#ffffff30!important}
-/* campos de texto */
-.box.pz input{border:3px solid var(--ink);border-radius:14px;box-shadow:inset 0 3px 0 #0002,0 3px 0 var(--ink)}
-.box.pz input:focus{outline:3px solid #ffd93d;outline-offset:2px}
-.box.pz .field-lbl{letter-spacing:.5px}
+        /* ---- botões dentro dos painéis ---- */
+        .box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip){font-family:inherit;border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff55;transition:transform .1s,filter .15s}
+        .box.pz button.sm:not(.mtile):not(.tcard):not(.avb):not(.chip){border-radius:12px;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #ffffff55}
+        .box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip):hover{filter:brightness(1.08);transform:translateY(-1px)}
+        .box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip):active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 3px 0 #ffffff55}
+        .box.pz button:disabled{filter:grayscale(.6)}
+        .box.pz .chip{border:3px solid var(--ink);border-radius:12px;background:linear-gradient(#3b3b68,#2a2a47);box-shadow:0 3px 0 var(--ink)}
+        .box.pz .avb{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:linear-gradient(#2e2e5a,#1f1f40)}
+        .box.pz .avb.sel{border-color:#4cd964;box-shadow:0 4px 0 var(--ink),0 0 0 3px #4cd96499}
+        /* ação principal (dourado/verde grande) */
+        #kstart,#pok,#startRoomRace,#iy,#modesClose{font-size:22px;padding:11px 24px;border:4px solid var(--ink)!important;border-radius:18px!important;color:var(--ink);box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66!important}
+        #kstart,#pok,#startRoomRace,#iy{background:linear-gradient(#ffe66d,#ffb400)!important}
+        #modesClose{background:linear-gradient(#7af08f,#2fa84f)!important;width:100%;margin-top:6px}
+        /* voltar / fechar (discreto) */
+        #achClose,#shopClose,#fclose,#avClose,#trackPickClose,#closeRoomModal,#kcancel,#pcancel{background:#ffffff1c!important;color:#fff;border:2px solid #ffffff44!important;box-shadow:0 3px 0 #0006!important;border-radius:14px}
+        #achClose,#shopClose,#fclose,#avClose{display:block;width:100%;margin:14px 0 0!important;padding:9px;font-size:17px}
+        #achClose:hover,#shopClose:hover,#fclose:hover,#avClose:hover,#trackPickClose:hover,#closeRoomModal:hover,#kcancel:hover,#pcancel:hover{background:#ffffff30!important}
+        /* campos de texto */
+        .box.pz input{border:3px solid var(--ink);border-radius:14px;box-shadow:inset 0 3px 0 #0002,0 3px 0 var(--ink)}
+        .box.pz input:focus{outline:3px solid #ffd93d;outline-offset:2px}
+        .box.pz .field-lbl{letter-spacing:.5px}
 
-/* ---- Modos e Copa: painel do lado direito, o carro fica livre ---- */
-#modesModal,#cupSetupModal{background:linear-gradient(270deg,#06061acc 0,#06061a88 36%,#06061a00 68%)}
-#modesModal[style*="block"]{display:flex!important}
-#modesModal,#cupSetupModal{justify-content:flex-end;align-items:center;padding:12px calc(14px + env(safe-area-inset-right,0px)) 12px 12px;box-sizing:border-box}
-#modesModal>.box,#cupSetupModal>.box{width:min(420px,40vw)!important;min-width:min(330px,94vw);max-height:calc(100vh - 28px);margin:0;animation:pzIn .25s ease-out}
-#modesModal #modeGrid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:4px 0 14px}
-#cupSetupModal .cx-modes button span{font-size:18px}
+        /* ---- Modos e Copa: painel do lado direito, o carro fica livre ---- */
+        #modesModal,#cupSetupModal{background:linear-gradient(270deg,#06061acc 0,#06061a88 36%,#06061a00 68%)}
+        #modesModal[style*="block"]{display:flex!important}
+        #modesModal,#cupSetupModal{justify-content:flex-end;align-items:center;padding:12px calc(14px + env(safe-area-inset-right,0px)) 12px 12px;box-sizing:border-box}
+        #modesModal>.box,#cupSetupModal>.box{width:min(420px,40vw)!important;min-width:min(330px,94vw);max-height:calc(100vh - 28px);margin:0;animation:pzIn .25s ease-out}
+        #modesModal #modeGrid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:4px 0 14px}
+        #cupSetupModal .cx-modes button span{font-size:18px}
 
-/* ---- Carros: cartão e miniaturas no mesmo estilo ---- */
-.cs-card{background:radial-gradient(120% 60% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 8px 0 var(--ink),0 18px 40px #0009}
-#carProg{border:3px solid var(--ink);background:linear-gradient(#2e2e5a,#1f1f40);box-shadow:0 4px 0 var(--ink)}
-.cthumb{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-bottom:6px solid var(--cc,#fff);box-shadow:0 4px 0 var(--ink)}
-.cthumb.sel{border-color:#ffd93d;border-bottom-color:var(--cc,#ffd93d);background:linear-gradient(#4a4a86,#33336a);box-shadow:0 4px 0 var(--ink),0 0 0 3px #ffd93d99,0 0 16px #ffd93d66}
-.cs-strip #pv,.cs-strip #nx{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff66}
-.cs-strip #pv:active,.cs-strip #nx:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
-.sheet .back{background:linear-gradient(#ffffff,#cfd3e6);border-radius:16px}
+        /* ---- Carros: cartão e miniaturas no mesmo estilo ---- */
+        .cs-card{background:radial-gradient(120% 60% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);box-shadow:0 0 0 3px #ffffff40,0 8px 0 var(--ink),0 18px 40px #0009}
+        #carProg{border:3px solid var(--ink);background:linear-gradient(#2e2e5a,#1f1f40);box-shadow:0 4px 0 var(--ink)}
+        .cthumb{background:linear-gradient(#2e2e5a,#1f1f40);border:3px solid var(--ink);border-bottom:6px solid var(--cc,#fff);box-shadow:0 4px 0 var(--ink)}
+        .cthumb.sel{border-color:#ffd93d;border-bottom-color:var(--cc,#ffd93d);background:linear-gradient(#4a4a86,#33336a);box-shadow:0 4px 0 var(--ink),0 0 0 3px #ffd93d99,0 0 16px #ffd93d66}
+        .cs-strip #pv,.cs-strip #nx{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #ffffff66}
+        .cs-strip #pv:active,.cs-strip #nx:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+        .sheet .back{background:linear-gradient(#ffffff,#cfd3e6);border-radius:16px}
 
-/* ---- engrenagem, chip de modo, toast ---- */
-#gearPop{background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);border:4px solid var(--ink);border-radius:20px;box-shadow:0 0 0 3px #ffffff40,0 7px 0 var(--ink),0 16px 30px #0009}
-#gearPop button.sm{border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #ffffff55}
-#gearPop button.sm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-#modeChip{background:linear-gradient(#2e2e5a,#1b1b2f);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px #ffffff22}
-#toast{border:4px solid var(--ink);background:linear-gradient(#2e2e5a,#1b1b2f);box-shadow:0 5px 0 var(--ink),0 0 0 3px #ffd93d}
+        /* ---- engrenagem, chip de modo, toast ---- */
+        #gearPop{background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);border:4px solid var(--ink);border-radius:20px;box-shadow:0 0 0 3px #ffffff40,0 7px 0 var(--ink),0 16px 30px #0009}
+        #gearPop button.sm{border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #ffffff55}
+        #gearPop button.sm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+        #modeChip{background:linear-gradient(#2e2e5a,#1b1b2f);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px #ffffff22}
+        #toast{border:4px solid var(--ink);background:linear-gradient(#2e2e5a,#1b1b2f);box-shadow:0 5px 0 var(--ink),0 0 0 3px #ffd93d}
 
-/* ---- tela final da corrida ---- */
-.standings-wrap{background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);border:4px solid var(--ink);box-shadow:0 0 0 3px #ffffff40,0 8px 0 var(--ink),0 18px 36px #0009}
-#again{font-size:24px;padding:12px 30px;color:var(--ink);background:linear-gradient(#ffe66d,#ffb400);border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66}
-#again:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+        /* ---- tela final da corrida ---- */
+        .standings-wrap{background:radial-gradient(120% 70% at 50% 0,#2b3f86 0,#1b1b3a 60%,#12122a 100%);border:4px solid var(--ink);box-shadow:0 0 0 3px #ffffff40,0 8px 0 var(--ink),0 18px 36px #0009}
+        #again{font-size:24px;padding:12px 30px;color:var(--ink);background:linear-gradient(#ffe66d,#ffb400);border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink),inset 0 4px 0 #ffffff66}
+        #again:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 
-/* ---- celular e telas baixas ---- */
-@media (max-width:760px){
-  #modesModal,#cupSetupModal{justify-content:center;align-items:flex-end;padding:0 10px 10px;background:linear-gradient(0deg,#06061acc 0,#06061a88 45%,#06061a00 75%)}
-  #modesModal>.box,#cupSetupModal>.box{width:100%!important;min-width:0;max-height:62vh}
-}
-@media (max-height:520px){
-  .box.pz>h2:first-child{padding:20px 16px 8px;font-size:20px;margin-bottom:10px!important}
-  #modesModal>.box,#cupSetupModal>.box{max-height:calc(100vh - 16px)}
-  #modeGrid .mtile{padding:6px 4px}
-}
-@media (pointer:coarse) and (max-height:520px){
-  .box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip){box-shadow:0 3px 0 var(--ink)!important}
-}
-@media (prefers-reduced-motion:reduce){.box.pz,#modesModal>.box,#cupSetupModal>.box{animation:none}}
-.box.pz .room-car-row button.sm,.box.pz .king-picker-row button.sm,.box.pz .track-top button.sm{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);min-width:42px}
-</style>
+        /* ---- celular e telas baixas ---- */
+        @media (max-width:760px){
+            #modesModal,#cupSetupModal{justify-content:center;align-items:flex-end;padding:0 10px 10px;background:linear-gradient(0deg,#06061acc 0,#06061a88 45%,#06061a00 75%)}
+            #modesModal>.box,#cupSetupModal>.box{width:100%!important;min-width:0;max-height:62vh}
+        }
+        @media (max-height:520px){
+            .box.pz>h2:first-child{padding:20px 16px 8px;font-size:20px;margin-bottom:10px!important}
+            #modesModal>.box,#cupSetupModal>.box{max-height:calc(100vh - 16px)}
+            #modeGrid .mtile{padding:6px 4px}
+        }
+        @media (pointer:coarse) and (max-height:520px){
+            .box.pz button:not(.mtile):not(.tcard):not(.avb):not(.chip){box-shadow:0 3px 0 var(--ink)!important}
+        }
+        @media (prefers-reduced-motion:reduce){.box.pz,#modesModal>.box,#cupSetupModal>.box{animation:none}}
+        .box.pz .room-car-row button.sm,.box.pz .king-picker-row button.sm,.box.pz .track-top button.sm{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);min-width:42px}
+    </style>
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
@@ -4011,6 +4011,8 @@
         syncWalletStorage();
     }
 
+    window.tbrWallet={cash:()=>cash,add:n=>addCash(n),spend:n=>{n=Math.floor(+n||0);if(n<=0||cash<n)return false;cash-=n;syncWalletStorage();return true}};
+
     function renderProfileHeader(){
         if($('men'))$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';
         if($('mwins'))$('mwins').textContent=`🏆 ${wins}`;
@@ -6696,181 +6698,181 @@
     $('rcnx').onclick=()=>changeRoomCar(1);
     $('cancelRoomBtn').onclick=()=>leaveOrCancelRoom(false);
     $('roomBtn').onclick=openRoomModal;
-/* ===== Menu novo: Carros / Modos / Amigos (estilo Brawl Stars) ===== */
-(function(){
-    const hex=c=>typeof c==='number'?'#'+(c>>>0).toString(16).padStart(6,'0').slice(-6):String(c||'#e63946');
-    const carSvg=c=>`<svg viewBox="0 0 64 38" aria-hidden="true"><ellipse cx="32" cy="35" rx="26" ry="2.6" fill="#0004"/><rect x="5" y="17" width="54" height="13" rx="4" fill="${c}" stroke="#10102a" stroke-width="3"/><rect x="16" y="6" width="31" height="13" rx="4" fill="${c}" stroke="#10102a" stroke-width="3"/><rect x="20" y="9.5" width="10" height="7" rx="1.5" fill="#bfe9ff"/><rect x="33" y="9.5" width="10" height="7" rx="1.5" fill="#bfe9ff"/><rect x="8" y="20" width="48" height="3" rx="1.5" fill="#fff" opacity=".35"/><circle cx="17" cy="30" r="6" fill="#10102a"/><circle cx="47" cy="30" r="6" fill="#10102a"/><circle cx="17" cy="30" r="2.5" fill="#cfd3e6"/><circle cx="47" cy="30" r="2.5" fill="#cfd3e6"/></svg>`;
-    const carsM=$('carsModal'),modesM=$('modesModal');
-    let confirmed=sel;
-    const carsOpen=()=>carsM.style.display==='block',modesOpen=()=>modesM.style.display==='block';
+    /* ===== Menu novo: Carros / Modos / Amigos (estilo Brawl Stars) ===== */
+    (function(){
+        const hex=c=>typeof c==='number'?'#'+(c>>>0).toString(16).padStart(6,'0').slice(-6):String(c||'#e63946');
+        const carSvg=c=>`<svg viewBox="0 0 64 38" aria-hidden="true"><ellipse cx="32" cy="35" rx="26" ry="2.6" fill="#0004"/><rect x="5" y="17" width="54" height="13" rx="4" fill="${c}" stroke="#10102a" stroke-width="3"/><rect x="16" y="6" width="31" height="13" rx="4" fill="${c}" stroke="#10102a" stroke-width="3"/><rect x="20" y="9.5" width="10" height="7" rx="1.5" fill="#bfe9ff"/><rect x="33" y="9.5" width="10" height="7" rx="1.5" fill="#bfe9ff"/><rect x="8" y="20" width="48" height="3" rx="1.5" fill="#fff" opacity=".35"/><circle cx="17" cy="30" r="6" fill="#10102a"/><circle cx="47" cy="30" r="6" fill="#10102a"/><circle cx="17" cy="30" r="2.5" fill="#cfd3e6"/><circle cx="47" cy="30" r="2.5" fill="#cfd3e6"/></svg>`;
+        const carsM=$('carsModal'),modesM=$('modesModal');
+        let confirmed=sel;
+        const carsOpen=()=>carsM.style.display==='block',modesOpen=()=>modesM.style.display==='block';
 
-    /* ---- Troféus por carro, níveis Turbo e favoritos (máx. 3) ---- */
-    const LV=[[0,'Largada','#9aa3b2'],[3,'Aceleração','#4cd964'],[10,'Turbo','#38bdf8'],[25,'Nitro','#c084fc'],[50,'Supersônico','#ff9f1c'],[100,'Lendário','#ffd93d']];
-    const lvOf=t=>{let i=0;LV.forEach((l,k)=>{if(t>=l[0])i=k});return i};
-    const pid=()=>(prof&&prof.id)||'guest',ck=d=>d.id||d.n;
-    const rd=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
-    const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-    const trophies=d=>(rd('tbr_car_trophies_v1',{})[pid()]||{})[ck(d)]||0;
-    const favs=()=>rd('tbr_car_favs_v1',{})[pid()]||[];
-    function addTrophies(d,n){
-        const all=rd('tbr_car_trophies_v1',{}),m=all[pid()]=all[pid()]||{},before=m[ck(d)]||0;
-        m[ck(d)]=before+n;wr('tbr_car_trophies_v1',all);
-        if(lvOf(before+n)>lvOf(before))toast(`⚡ ${d.n} chegou ao nível ${LV[lvOf(before+n)][1]}!`);
-    }
-    function toggleFav(d){
-        const all=rd('tbr_car_favs_v1',{}),l=all[pid()]||[],k=ck(d),i=l.indexOf(k);
-        if(i>=0)l.splice(i,1);else{if(l.length>=3)return 'max';l.push(k)}
-        all[pid()]=l;wr('tbr_car_favs_v1',all);return i>=0?'off':'on';
-    }
-    /* favoritos primeiro (setas ◀ ▶ seguem a mesma ordem da fileira) */
-    const _gv=getVisibleCarIndices;
-    getVisibleCarIndices=function(){
-        const fv=favs();
-        return _gv().slice().sort((a,b)=>{const x=fv.includes(ck(CARS[a])),y=fv.includes(ck(CARS[b]));return x===y?0:(x?-1:1)});
-    };
-    /* conta troféus ganhos (qualquer modo) para o carro em uso */
-    let lastWins=wins,raceCar=CARS[sel];
-    setInterval(()=>{
-        if(state!=='menu')raceCar=CARS[sel]||raceCar;
-        if(wins===lastWins)return;
-        if(wins>lastWins&&state!=='menu'&&raceCar)addTrophies(raceCar,wins-lastWins);
-        lastWins=wins;
-    },300);
+        /* ---- Troféus por carro, níveis Turbo e favoritos (máx. 3) ---- */
+        const LV=[[0,'Largada','#9aa3b2'],[3,'Aceleração','#4cd964'],[10,'Turbo','#38bdf8'],[25,'Nitro','#c084fc'],[50,'Supersônico','#ff9f1c'],[100,'Lendário','#ffd93d']];
+        const lvOf=t=>{let i=0;LV.forEach((l,k)=>{if(t>=l[0])i=k});return i};
+        const pid=()=>(prof&&prof.id)||'guest',ck=d=>d.id||d.n;
+        const rd=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+        const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+        const trophies=d=>(rd('tbr_car_trophies_v1',{})[pid()]||{})[ck(d)]||0;
+        const favs=()=>rd('tbr_car_favs_v1',{})[pid()]||[];
+        function addTrophies(d,n){
+            const all=rd('tbr_car_trophies_v1',{}),m=all[pid()]=all[pid()]||{},before=m[ck(d)]||0;
+            m[ck(d)]=before+n;wr('tbr_car_trophies_v1',all);
+            if(lvOf(before+n)>lvOf(before))toast(`⚡ ${d.n} chegou ao nível ${LV[lvOf(before+n)][1]}!`);
+        }
+        function toggleFav(d){
+            const all=rd('tbr_car_favs_v1',{}),l=all[pid()]||[],k=ck(d),i=l.indexOf(k);
+            if(i>=0)l.splice(i,1);else{if(l.length>=3)return 'max';l.push(k)}
+            all[pid()]=l;wr('tbr_car_favs_v1',all);return i>=0?'off':'on';
+        }
+        /* favoritos primeiro (setas ◀ ▶ seguem a mesma ordem da fileira) */
+        const _gv=getVisibleCarIndices;
+        getVisibleCarIndices=function(){
+            const fv=favs();
+            return _gv().slice().sort((a,b)=>{const x=fv.includes(ck(CARS[a])),y=fv.includes(ck(CARS[b]));return x===y?0:(x?-1:1)});
+        };
+        /* conta troféus ganhos (qualquer modo) para o carro em uso */
+        let lastWins=wins,raceCar=CARS[sel];
+        setInterval(()=>{
+            if(state!=='menu')raceCar=CARS[sel]||raceCar;
+            if(wins===lastWins)return;
+            if(wins>lastWins&&state!=='menu'&&raceCar)addTrophies(raceCar,wins-lastWins);
+            lastWins=wins;
+        },300);
 
-    function buildThumbs(){
-        const fv=favs();
-        $('carThumbs').innerHTML=getVisibleCarIndices().map(i=>{
-            const d=CARS[i],lock=!canUseCar(d)&&!isKingChallengerCar(d);
-            return `<button type="button" class="cthumb${lock?' lock':''}" data-i="${i}" style="--cc:${carClass(d).c}"><div class="ct-top"><em>${fv.includes(ck(d))?'★':''}</em><b>🏆 ${trophies(d)}</b></div>${carSvg(hex(d.c))}<span>${lock?'🔒 ':''}${d.n}</span></button>`;
-        }).join('');
-    }
-    function sync(){
-        try{
-            const d=CARS[sel];if(!d)return;
-            $('carsIc').innerHTML=carSvg(hex(d.c));
-            $('cn2').textContent=$('cn').textContent;$('cn2').style.color=$('cn').style.color;
-            const k=$('ccls');if(k){$('ccls2').textContent=k.textContent;$('ccls2').style.color=k.style.color}
-            const t=trophies(d),li=lvOf(t),L=LV[li],N=LV[li+1],isF=favs().includes(ck(d));
-            $('cpTrophy').textContent='🏆 '+t;
-            $('cpLevel').textContent='⚡ Nv '+(li+1)+' · '+L[1];$('cpLevel').style.color=L[2];
-            $('cpBar').style.width=(N?Math.min(100,(t-L[0])/(N[0]-L[0])*100):100)+'%';$('cpBar').style.background=L[2];
-            $('cpNext').textContent=N?`Faltam ${N[0]-t} 🏆 pro nível ${N[1]}`:'Nível máximo!';
-            $('favBtn').textContent=isF?'★':'☆';$('favBtn').classList.toggle('on',isF);$('favBtn').setAttribute('aria-pressed',isF);
-            $('carLv').textContent=`🏆 ${t} · ⚡ ${L[1]}`;$('carLv').style.color=L[2];
-            const blocked=$('go').disabled;
-            $('carPick').disabled=blocked;$('carPick').textContent=blocked?'Bloqueado 🔒':'Selecionar';
-            document.querySelectorAll('.cthumb').forEach(b=>{
-                const on=+b.dataset.i===sel;b.classList.toggle('sel',on);
-                if(on&&carsOpen())b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
-            });
-        }catch(e){}
-    }
-    new MutationObserver(sync).observe($('cn'),{childList:true,characterData:true,subtree:true});
+        function buildThumbs(){
+            const fv=favs();
+            $('carThumbs').innerHTML=getVisibleCarIndices().map(i=>{
+                const d=CARS[i],lock=!canUseCar(d)&&!isKingChallengerCar(d);
+                return `<button type="button" class="cthumb${lock?' lock':''}" data-i="${i}" style="--cc:${carClass(d).c}"><div class="ct-top"><em>${fv.includes(ck(d))?'★':''}</em><b>🏆 ${trophies(d)}</b></div>${carSvg(hex(d.c))}<span>${lock?'🔒 ':''}${d.n}</span></button>`;
+            }).join('');
+        }
+        function sync(){
+            try{
+                const d=CARS[sel];if(!d)return;
+                $('carsIc').innerHTML=carSvg(hex(d.c));
+                $('cn2').textContent=$('cn').textContent;$('cn2').style.color=$('cn').style.color;
+                const k=$('ccls');if(k){$('ccls2').textContent=k.textContent;$('ccls2').style.color=k.style.color}
+                const t=trophies(d),li=lvOf(t),L=LV[li],N=LV[li+1],isF=favs().includes(ck(d));
+                $('cpTrophy').textContent='🏆 '+t;
+                $('cpLevel').textContent='⚡ Nv '+(li+1)+' · '+L[1];$('cpLevel').style.color=L[2];
+                $('cpBar').style.width=(N?Math.min(100,(t-L[0])/(N[0]-L[0])*100):100)+'%';$('cpBar').style.background=L[2];
+                $('cpNext').textContent=N?`Faltam ${N[0]-t} 🏆 pro nível ${N[1]}`:'Nível máximo!';
+                $('favBtn').textContent=isF?'★':'☆';$('favBtn').classList.toggle('on',isF);$('favBtn').setAttribute('aria-pressed',isF);
+                $('carLv').textContent=`🏆 ${t} · ⚡ ${L[1]}`;$('carLv').style.color=L[2];
+                const blocked=$('go').disabled;
+                $('carPick').disabled=blocked;$('carPick').textContent=blocked?'Bloqueado 🔒':'Selecionar';
+                document.querySelectorAll('.cthumb').forEach(b=>{
+                    const on=+b.dataset.i===sel;b.classList.toggle('sel',on);
+                    if(on&&carsOpen())b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+                });
+            }catch(e){}
+        }
+        new MutationObserver(sync).observe($('cn'),{childList:true,characterData:true,subtree:true});
 
-    function openCars(){confirmed=sel;buildThumbs();carsM.style.display='block';sync()}
-    function closeCars(restore){
-        carsM.style.display='none';
-        if(restore&&sel!==confirmed){sel=confirmed;showCar()}
-    }
-    $('carsBtn').onclick=openCars;
-    $('carsBack').onclick=()=>closeCars(true);
-    $('carPick').onclick=()=>{
-        if($('go').disabled)return;
-        confirmed=sel;closeCars(false);toast(CARS[sel].n+' selecionado!');
-    };
-    $('favBtn').onclick=()=>{
-        const r=toggleFav(CARS[sel]);
-        if(r==='max')toast('Você já tem 3 favoritos. Tire um pra escolher outro.');
-        buildThumbs();sync();
-    };
-    $('carThumbs').addEventListener('click',e=>{
-        const b=e.target.closest('.cthumb');if(!b)return;
-        sel=+b.dataset.i;showCar();
-    });
+        function openCars(){confirmed=sel;buildThumbs();carsM.style.display='block';sync()}
+        function closeCars(restore){
+            carsM.style.display='none';
+            if(restore&&sel!==confirmed){sel=confirmed;showCar()}
+        }
+        $('carsBtn').onclick=openCars;
+        $('carsBack').onclick=()=>closeCars(true);
+        $('carPick').onclick=()=>{
+            if($('go').disabled)return;
+            confirmed=sel;closeCars(false);toast(CARS[sel].n+' selecionado!');
+        };
+        $('favBtn').onclick=()=>{
+            const r=toggleFav(CARS[sel]);
+            if(r==='max')toast('Você já tem 3 favoritos. Tire um pra escolher outro.');
+            buildThumbs();sync();
+        };
+        $('carThumbs').addEventListener('click',e=>{
+            const b=e.target.closest('.cthumb');if(!b)return;
+            sel=+b.dataset.i;showCar();
+        });
 
-    /* Modos */
-    const MODES=[['normal','🏁','Corrida','Corrida clássica de 3 voltas'],['elim','💥','Eliminação','O último de cada volta sai'],['2lap','⏱️','Desafio 2V','Bata o tempo e ganhe grana'],['gem','💎','Pique-Gema','Pegue mais gemas'],['soccer','⚽','Futebol 3v3','Marque mais gols'],['volley','🏐','Vôlei 3v3','Rebata sobre a rede'],['flag','🚩','Pique-Bandeira','Roube a bandeira rival'],['hoop','🏀','Basquete 3v3','Cesta de carro'],['hide','🙈','Esconde-Esconde','Pegador x escondidos'],['combat','🚀','Corrida Combate','Corra e atire']];
-    $('modeGrid').innerHTML=MODES.map(m=>`<button type="button" class="mtile" data-k="${m[0]}"><i>${m[1]}</i>${m[2]}<small>${m[3]}</small></button>`).join('');
-    const modeKey=()=>hideMode?'hide':hoopMode?'hoop':flagMode?'flag':combatMode?'combat':volleyMode?'volley':soccerMode?'soccer':(gemHuntMode?'gem':(challenge2LapMode?'2lap':(eliminationMode?'elim':'normal')));
-    function setMode(nk){
-        eliminationMode=nk==='elim';challenge2LapMode=nk==='2lap';gemHuntMode=nk==='gem';soccerMode=nk==='soccer';volleyMode=nk==='volley';combatMode=nk==='combat';flagMode=nk==='flag';hoopMode=nk==='hoop';hideMode=nk==='hide';
-        try{localStorage.setItem('tbr_game_mode',nk);localStorage.setItem('tbr_elim_mode',eliminationMode?'1':'0');localStorage.setItem('tbr_2lap_mode',challenge2LapMode?'1':'0')}catch(e){}
-        setModeBtn();showCar();
-    }
-    $('modeGrid').addEventListener('click',e=>{const b=e.target.closest('.mtile');if(b)setMode(b.dataset.k)});
-    function syncMode(){
-        $('modeChip').textContent=$('md').textContent.replace(/^Modo:\s*/,'');
-        const k=modeKey();document.querySelectorAll('.mtile').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-    }
-    new MutationObserver(syncMode).observe($('md'),{childList:true,characterData:true,subtree:true});
-    const openModes=()=>{syncMode();modesM.style.display='block'},closeModes=()=>{modesM.style.display='none'};
-    $('modesBtn').onclick=openModes;$('modeChip').onclick=openModes;$('modesClose').onclick=closeModes;
-    modesM.addEventListener('click',e=>{if(e.target===modesM)closeModes()});
+        /* Modos */
+        const MODES=[['normal','🏁','Corrida','Corrida clássica de 3 voltas'],['elim','💥','Eliminação','O último de cada volta sai'],['2lap','⏱️','Desafio 2V','Bata o tempo e ganhe grana'],['gem','💎','Pique-Gema','Pegue mais gemas'],['soccer','⚽','Futebol 3v3','Marque mais gols'],['volley','🏐','Vôlei 3v3','Rebata sobre a rede'],['flag','🚩','Pique-Bandeira','Roube a bandeira rival'],['hoop','🏀','Basquete 3v3','Cesta de carro'],['hide','🙈','Esconde-Esconde','Pegador x escondidos'],['combat','🚀','Corrida Combate','Corra e atire']];
+        $('modeGrid').innerHTML=MODES.map(m=>`<button type="button" class="mtile" data-k="${m[0]}"><i>${m[1]}</i>${m[2]}<small>${m[3]}</small></button>`).join('');
+        const modeKey=()=>hideMode?'hide':hoopMode?'hoop':flagMode?'flag':combatMode?'combat':volleyMode?'volley':soccerMode?'soccer':(gemHuntMode?'gem':(challenge2LapMode?'2lap':(eliminationMode?'elim':'normal')));
+        function setMode(nk){
+            eliminationMode=nk==='elim';challenge2LapMode=nk==='2lap';gemHuntMode=nk==='gem';soccerMode=nk==='soccer';volleyMode=nk==='volley';combatMode=nk==='combat';flagMode=nk==='flag';hoopMode=nk==='hoop';hideMode=nk==='hide';
+            try{localStorage.setItem('tbr_game_mode',nk);localStorage.setItem('tbr_elim_mode',eliminationMode?'1':'0');localStorage.setItem('tbr_2lap_mode',challenge2LapMode?'1':'0')}catch(e){}
+            setModeBtn();showCar();
+        }
+        $('modeGrid').addEventListener('click',e=>{const b=e.target.closest('.mtile');if(b)setMode(b.dataset.k)});
+        function syncMode(){
+            $('modeChip').textContent=$('md').textContent.replace(/^Modo:\s*/,'');
+            const k=modeKey();document.querySelectorAll('.mtile').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+        }
+        new MutationObserver(syncMode).observe($('md'),{childList:true,characterData:true,subtree:true});
+        const openModes=()=>{syncMode();modesM.style.display='block'},closeModes=()=>{modesM.style.display='none'};
+        $('modesBtn').onclick=openModes;$('modeChip').onclick=openModes;$('modesClose').onclick=closeModes;
+        modesM.addEventListener('click',e=>{if(e.target===modesM)closeModes()});
 
-    /* Engrenagem (conta e convites) */
-    const gp=$('gearPop');
-    $('gearBtn').onclick=e=>{e.stopPropagation();const o=gp.classList.toggle('open');$('gearBtn').setAttribute('aria-expanded',o)};
-    document.addEventListener('click',e=>{if(!gp.contains(e.target)){gp.classList.remove('open');$('gearBtn').setAttribute('aria-expanded','false')}});
+        /* Engrenagem (conta e convites) */
+        const gp=$('gearPop');
+        $('gearBtn').onclick=e=>{e.stopPropagation();const o=gp.classList.toggle('open');$('gearBtn').setAttribute('aria-expanded',o)};
+        document.addEventListener('click',e=>{if(!gp.contains(e.target)){gp.classList.remove('open');$('gearBtn').setAttribute('aria-expanded','false')}});
 
-    /* Teclado: com folha aberta, Enter/Esc não disparam "Correr!" */
-    addEventListener('keydown',e=>{
-        const c=carsOpen(),m=modesOpen();
-        if(!c&&!m)return;
-        if(e.target&&e.target.tagName==='INPUT')return;
-        if(e.code==='Escape'){e.stopImmediatePropagation();c?closeCars(true):closeModes();return}
-        if(e.code==='Enter'){e.stopImmediatePropagation();if(c&&!(document.activeElement&&document.activeElement.tagName==='BUTTON'))$('carPick').click();return}
-        if(m&&(e.code==='ArrowLeft'||e.code==='ArrowRight'))e.stopImmediatePropagation();
-    },true);
+        /* Teclado: com folha aberta, Enter/Esc não disparam "Correr!" */
+        addEventListener('keydown',e=>{
+            const c=carsOpen(),m=modesOpen();
+            if(!c&&!m)return;
+            if(e.target&&e.target.tagName==='INPUT')return;
+            if(e.code==='Escape'){e.stopImmediatePropagation();c?closeCars(true):closeModes();return}
+            if(e.code==='Enter'){e.stopImmediatePropagation();if(c&&!(document.activeElement&&document.activeElement.tagName==='BUTTON'))$('carPick').click();return}
+            if(m&&(e.code==='ArrowLeft'||e.code==='ArrowRight'))e.stopImmediatePropagation();
+        },true);
 
-    sync();syncMode();
-})();
+        sync();syncMode();
+    })();
 
-/* ===== Fundo do menu: imagem PNG ===== */
-try{(function(){
-    const stage=new THREE.Group();stage.visible=false;
-    const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-    const tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
-    const basic=(map,extra)=>new THREE.MeshBasicMaterial({map,fog:false,transparent:true,depthWrite:false,...(extra||{})});
-    /* ===== IMAGEM DE FUNDO DO MENU (PNG) — troque só o nome/caminho abaixo ===== */
-    const MENU_BG_URL='fundoturbo.png';
-    /* ================================================================= */
-    const bgMat=new THREE.MeshBasicMaterial({color:0x8fd3ff,fog:false,depthTest:false,depthWrite:false,toneMapped:false});
-    const bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),bgMat);bg.renderOrder=-1000;bg.frustumCulled=false;stage.add(bg);
-    let bgAsp=0;
-    new THREE.TextureLoader().load(MENU_BG_URL,t=>{t.colorSpace=THREE.SRGBColorSpace;bgMat.map=t;bgMat.color.setHex(0xffffff);bgMat.needsUpdate=true;bgAsp=t.image.width/t.image.height},undefined,()=>console.warn('Imagem de fundo do menu não encontrada:',MENU_BG_URL));
-    const bgFwd=new THREE.Vector3();
-    /* a imagem fica colada na câmera e preenche a tela toda (sem esticar) */
-    function placeBg(){
-        const d=200;
-        bgFwd.set(0,0,-1).applyQuaternion(cam.quaternion).multiplyScalar(d);
-        bg.position.copy(cam.position).add(bgFwd);bg.quaternion.copy(cam.quaternion);
-        const h=2*d*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect;
-        let sw=w,sh=h;if(bgAsp){if(w/h>bgAsp)sh=w/bgAsp;else sw=h*bgAsp}
-        bg.scale.set(sw,sh,1);
-    }
-    /* chão: brilho suave, anel e sombra do carro */
-    {
-        const c=cv(256,256),g=c.getContext('2d'),gr=g.createRadialGradient(128,128,10,128,128,128);
-        gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.6,'rgba(190,225,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
-        g.fillStyle=gr;g.fillRect(0,0,256,256);
-        const glow=new THREE.Mesh(new THREE.CircleGeometry(8,48).rotateX(-Math.PI/2),basic(tx(c)));glow.position.y=.03;stage.add(glow);
-        const ring=new THREE.Mesh(new THREE.RingGeometry(4.5,4.8,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,fog:false,depthWrite:false}));
-        ring.position.y=.04;stage.add(ring);
-        const sh=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.32}));
-        sh.position.y=.02;sh.receiveShadow=true;stage.add(sh);
-    }
-    scene.add(stage);
-    /* troca a garagem por este fundo enquanto o menu está aberto */
-    const _gf=garageFrame;
-    garageFrame=function(){
-        _gf();
-        if(GAR.group)GAR.group.visible=false;
-        const want=state==='menu'&&!(PD&&PD.active);
-        stage.visible=want;
-        if(want)placeBg();
-        if(want&&GAR.hemi)GAR.hemi.groundColor.setHex(0x6c93e0);
-    };
-})()}catch(e){console.warn('Fundo do menu:',e)}
+    /* ===== Fundo do menu: imagem PNG ===== */
+    try{(function(){
+        const stage=new THREE.Group();stage.visible=false;
+        const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+        const tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+        const basic=(map,extra)=>new THREE.MeshBasicMaterial({map,fog:false,transparent:true,depthWrite:false,...(extra||{})});
+        /* ===== IMAGEM DE FUNDO DO MENU (PNG) — troque só o nome/caminho abaixo ===== */
+        const MENU_BG_URL='fundoturbo.png';
+        /* ================================================================= */
+        const bgMat=new THREE.MeshBasicMaterial({color:0x8fd3ff,fog:false,depthTest:false,depthWrite:false,toneMapped:false});
+        const bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),bgMat);bg.renderOrder=-1000;bg.frustumCulled=false;stage.add(bg);
+        let bgAsp=0;
+        new THREE.TextureLoader().load(MENU_BG_URL,t=>{t.colorSpace=THREE.SRGBColorSpace;bgMat.map=t;bgMat.color.setHex(0xffffff);bgMat.needsUpdate=true;bgAsp=t.image.width/t.image.height},undefined,()=>console.warn('Imagem de fundo do menu não encontrada:',MENU_BG_URL));
+        const bgFwd=new THREE.Vector3();
+        /* a imagem fica colada na câmera e preenche a tela toda (sem esticar) */
+        function placeBg(){
+            const d=200;
+            bgFwd.set(0,0,-1).applyQuaternion(cam.quaternion).multiplyScalar(d);
+            bg.position.copy(cam.position).add(bgFwd);bg.quaternion.copy(cam.quaternion);
+            const h=2*d*Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect;
+            let sw=w,sh=h;if(bgAsp){if(w/h>bgAsp)sh=w/bgAsp;else sw=h*bgAsp}
+            bg.scale.set(sw,sh,1);
+        }
+        /* chão: brilho suave, anel e sombra do carro */
+        {
+            const c=cv(256,256),g=c.getContext('2d'),gr=g.createRadialGradient(128,128,10,128,128,128);
+            gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.6,'rgba(190,225,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
+            g.fillStyle=gr;g.fillRect(0,0,256,256);
+            const glow=new THREE.Mesh(new THREE.CircleGeometry(8,48).rotateX(-Math.PI/2),basic(tx(c)));glow.position.y=.03;stage.add(glow);
+            const ring=new THREE.Mesh(new THREE.RingGeometry(4.5,4.8,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,fog:false,depthWrite:false}));
+            ring.position.y=.04;stage.add(ring);
+            const sh=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.32}));
+            sh.position.y=.02;sh.receiveShadow=true;stage.add(sh);
+        }
+        scene.add(stage);
+        /* troca a garagem por este fundo enquanto o menu está aberto */
+        const _gf=garageFrame;
+        garageFrame=function(){
+            _gf();
+            if(GAR.group)GAR.group.visible=false;
+            const want=state==='menu'&&!(PD&&PD.active);
+            stage.visible=want;
+            if(want)placeBg();
+            if(want&&GAR.hemi)GAR.hemi.groundColor.setHex(0x6c93e0);
+        };
+    })()}catch(e){console.warn('Fundo do menu:',e)}
 
     $('closeRoomModal').onclick=()=>$('roomModal').style.display='none';
     $('startRoomRace').onclick=startMultiRoomRace;
@@ -7066,7 +7068,7 @@ try{(function(){
         if(o.net){r.net=1;r.tx=0;r.tz=0;r.ta=0}
         racers.push(r);
         if(!o.hd){const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.font="bold 36px 'Fredoka',sans-serif";q.textAlign='center';q.lineWidth=8;q.strokeStyle='#1b1b2f';q.strokeText(r.name,128,44);q.fillStyle=o.team?'#9cc4ff':'#ff9aa2';q.fillText(r.name,128,44);
-        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));sp.scale.set(6,1.5,1);sp.position.y=3.4;sp.renderOrder=5;mesh.add(sp)}
+            const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));sp.scale.set(6,1.5,1);sp.position.y=3.4;sp.renderOrder=5;mesh.add(sp)}
         return r}
 
     function scPlace(r){
@@ -9714,157 +9716,388 @@ try{(function(){
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-#tbOn{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:center;justify-content:center;color:#fff;font-family:'Fredoka',system-ui,sans-serif;text-align:center}
-#tbOn .tb-box{width:min(560px,95vw);max-height:92vh;display:flex;flex-direction:column;background:#1b1b2f;border:4px solid #ffd93d;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 #0007}
-#tbOn .tb-hero{position:relative;padding:22px 16px 10px;background:linear-gradient(135deg,#ffd93d,#ff9f1c)}
-#tbOn .tb-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#1b1b2f 0 25%,#fff 0 50%) 0 0/10px 10px}
-#tbOn h2{margin:0;font-size:clamp(28px,7vw,42px);letter-spacing:2px;color:#fff;-webkit-text-stroke:5px #1b1b2f;paint-order:stroke fill;text-shadow:0 4px 0 #e63946}
-#tbOn .tb-body{overflow:auto;padding:14px}
-#tbOn input[type=text],#tbOn input[type=password]{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;font-size:16px;border-radius:12px;border:3px solid #ffd93d}
-#tbOn button{font:700 16px 'Fredoka',system-ui,sans-serif;margin:4px;padding:10px 16px;border:3px solid #fff;border-radius:12px;background:#3a3d6b;color:#fff;box-shadow:0 4px 0 #0008;cursor:pointer}
-#tbOn button.on{background:#ffd93d;color:#1b1b2f;border-color:#1b1b2f}
-#tbOn #tbX{position:absolute;right:8px;top:14px;padding:4px 11px;background:#e63946}
-#tbOn .eu-card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;background:#2b2b52;border-radius:16px;margin-bottom:8px}
-#tbOn .badge{min-width:70px;padding:8px;border:4px solid #fff;border-radius:16px;background:#10102a;color:#ffd93d;font-size:22px;font-weight:700;text-align:center}
-#tbOn .podio{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0 8px}
-#tbOn .deg{flex:1;min-width:0;animation:tbSobe .5s ease-out both}
-#tbOn .deg span{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tbOn .deg i{display:block;font-style:normal;font-size:34px}
-#tbOn .deg b{display:flex;align-items:center;justify-content:center;border-radius:14px 14px 0 0;border:3px solid #fff;border-bottom:0;color:#1b1b2f;font-size:20px}
-#tbOn .p1 b{height:110px;background:linear-gradient(#ffe36a,#ffb300)}#tbOn .p2 b{height:80px;background:linear-gradient(#fff,#aab4c8)}#tbOn .p3 b{height:60px;background:linear-gradient(#ffc08a,#c8702f)}
-#tbOn .lin{display:flex;gap:10px;padding:10px 12px;margin:6px 0;border-radius:12px;background:#2b2b52;font-weight:700;text-align:left}
-#tbOn .lin span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tbOn .eu{outline:3px solid #4cd964}
-@keyframes tbSobe{from{transform:translateY(30px);opacity:0}}
-@media(prefers-reduced-motion:reduce){#tbOn .deg{animation:none}}
+    #tbOn{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:center;justify-content:center;color:#fff;font-family:'Fredoka',system-ui,sans-serif;text-align:center}
+    #tbOn .tb-box{width:min(560px,95vw);max-height:92vh;display:flex;flex-direction:column;background:#1b1b2f;border:4px solid #ffd93d;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 #0007}
+    #tbOn .tb-hero{position:relative;padding:22px 16px 10px;background:linear-gradient(135deg,#ffd93d,#ff9f1c)}
+    #tbOn .tb-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#1b1b2f 0 25%,#fff 0 50%) 0 0/10px 10px}
+    #tbOn h2{margin:0;font-size:clamp(28px,7vw,42px);letter-spacing:2px;color:#fff;-webkit-text-stroke:5px #1b1b2f;paint-order:stroke fill;text-shadow:0 4px 0 #e63946}
+    #tbOn .tb-body{overflow:auto;padding:14px}
+    #tbOn input[type=text],#tbOn input[type=password]{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;font-size:16px;border-radius:12px;border:3px solid #ffd93d}
+    #tbOn button{font:700 16px 'Fredoka',system-ui,sans-serif;margin:4px;padding:10px 16px;border:3px solid #fff;border-radius:12px;background:#3a3d6b;color:#fff;box-shadow:0 4px 0 #0008;cursor:pointer}
+    #tbOn button.on{background:#ffd93d;color:#1b1b2f;border-color:#1b1b2f}
+    #tbOn #tbX{position:absolute;right:8px;top:14px;padding:4px 11px;background:#e63946}
+    #tbOn .eu-card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;background:#2b2b52;border-radius:16px;margin-bottom:8px}
+    #tbOn .badge{min-width:70px;padding:8px;border:4px solid #fff;border-radius:16px;background:#10102a;color:#ffd93d;font-size:22px;font-weight:700;text-align:center}
+    #tbOn .podio{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0 8px}
+    #tbOn .deg{flex:1;min-width:0;animation:tbSobe .5s ease-out both}
+    #tbOn .deg span{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #tbOn .deg i{display:block;font-style:normal;font-size:34px}
+    #tbOn .deg b{display:flex;align-items:center;justify-content:center;border-radius:14px 14px 0 0;border:3px solid #fff;border-bottom:0;color:#1b1b2f;font-size:20px}
+    #tbOn .p1 b{height:110px;background:linear-gradient(#ffe36a,#ffb300)}#tbOn .p2 b{height:80px;background:linear-gradient(#fff,#aab4c8)}#tbOn .p3 b{height:60px;background:linear-gradient(#ffc08a,#c8702f)}
+    #tbOn .lin{display:flex;gap:10px;padding:10px 12px;margin:6px 0;border-radius:12px;background:#2b2b52;font-weight:700;text-align:left}
+    #tbOn .lin span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #tbOn .eu{outline:3px solid #4cd964}
+    @keyframes tbSobe{from{transform:translateY(30px);opacity:0}}
+    @media(prefers-reduced-motion:reduce){#tbOn .deg{animation:none}}
 </style>
 <style>#passPop:not(.show){opacity:0!important;visibility:hidden;pointer-events:none}</style>
 <script>
-/* com a engrenagem aberta, os atalhos da direita descem pra baixo do menu */
-(()=>{const pop=document.getElementById('gearPop'),rail=document.getElementById('railR');if(!pop||!rail)return;
-const ajusta=()=>{rail.style.marginTop='0px';if(!pop.classList.contains('open'))return;
-  const falta=pop.getBoundingClientRect().bottom+10-rail.getBoundingClientRect().top;if(falta>0)rail.style.marginTop=falta+'px'};
-new MutationObserver(ajusta).observe(pop,{attributes:true,attributeFilter:['class']});addEventListener('resize',ajusta)})();
+    /* com a engrenagem aberta, os atalhos da direita descem pra baixo do menu */
+    (()=>{const pop=document.getElementById('gearPop'),rail=document.getElementById('railR');if(!pop||!rail)return;
+        const ajusta=()=>{rail.style.marginTop='0px';if(!pop.classList.contains('open'))return;
+            const falta=pop.getBoundingClientRect().bottom+10-rail.getBoundingClientRect().top;if(falta>0)rail.style.marginTop=falta+'px'};
+        new MutationObserver(ajusta).observe(pop,{attributes:true,attributeFilter:['class']});addEventListener('resize',ajusta)})();
 </script>
 <div id="tbOn"><div class="tb-box"><div class="tb-hero"><h2>RANKING</h2><button id="tbX" aria-label="Fechar">✕</button></div><div class="tb-body" id="tbBody"></div></div></div>
 <script>
+    (()=>{
+        /* COLE AQUI a configuração do seu projeto Firebase */
+        const CONFIG={apiKey:"AIzaSyAbpVc6vWFoFaSfASJA-luFizzC_S2EcPQ",authDomain:"turbo-blocks.firebaseapp.com",projectId:"turbo-blocks",appId:"1:576588699347:web:f40629216fe9611bf32626"};
+
+        const $=id=>document.getElementById(id), ok=CONFIG.apiKey&&window.firebase;
+        let auth,db,user=null,busy=false;
+        const ler=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+        const chaves=()=>Object.keys(localStorage).filter(k=>k.startsWith('tbr_')).sort();
+        const foto=()=>JSON.stringify(chaves().map(k=>[k,localStorage.getItem(k)]));
+        const trofeus=()=>Math.floor(+localStorage.getItem('tbr_wins')||0);
+        const noMenu=()=>$('fbtn')&&$('fbtn').offsetParent!==null;
+
+        async function sync(){
+            if(!user||busy)return; busy=true;
+            try{
+                const ref=db.collection('saves').doc(user.uid), r=(await ref.get()).data();
+                const m=ler('tbcloud',{}), atual=foto();
+                if(r&&(m.uid!==user.uid||m.rev!==r.rev)){           // a nuvem é mais nova: baixa
+                    if(!noMenu())return;
+                    chaves().forEach(k=>localStorage.removeItem(k));
+                    JSON.parse(r.data).forEach(([k,v])=>localStorage.setItem(k,v));
+                    localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev:r.rev,snap:foto()}));
+                    location.reload(); return;
+                }
+                const mudou=!r||m.snap!==atual;
+                if(mudou){                                          // este aparelho mudou: envia
+                    const rev=(r?r.rev:0)+1;
+                    await ref.set({data:atual,rev});
+                    localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev,snap:atual}));
+                }
+                if(!mudou&&ler('tbcloud',{}).pub===trofeus())return; // nada novo: não gasta gravação
+                const nome=user.email.split('@')[0], t=trofeus(), br=ler('tbpais','BR')==='BR';
+                const p={nome,pid:ler('tbr_prof',{}).id||'',trofeus:t};
+                if(br)p.trofeusBR=t;
+                await db.collection('players').doc(user.uid).set(p);
+                localStorage.setItem('tbcloud',JSON.stringify({...ler('tbcloud',{}),pub:t}));
+            }catch(e){console.warn('sync',e)}
+            finally{busy=false}
+        }
+
+        const el=(tag,classe,texto)=>{const e=document.createElement(tag);if(classe)e.className=classe;if(texto!=null)e.textContent=texto;return e};
+        async function ranking(campo){
+            const ol=$('tbLista'),br=campo==='trofeusBR'; ol.textContent='Carregando…';
+            $('tbM').className=br?'':'on';$('tbB').className=br?'on':'';
+            try{
+                const q=await db.collection('players').orderBy(campo,'desc').limit(100).get();
+                ol.textContent=q.empty?'Ninguém no ranking ainda. Seja o primeiro!':'';
+                const L=q.docs.map((d,i)=>({eu:d.id===user.uid,pos:i+1,nome:d.data().nome,t:d.data()[campo]}));
+                L.forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));
+                    d.append(el('b','',['🥇','🥈','🥉'][x.pos-1]||x.pos+'º'),el('span','',x.nome+(x.eu?' (você)':'')),el('b','','🏆 '+x.t));ol.append(d)});
+                const eu=L.find(x=>x.eu);
+                $('tbPos').textContent=eu?`${eu.pos}º lugar ${br?'no Brasil':'no mundo'}`:(br&&ler('tbpais','BR')!=='BR'?'Ranking só do Brasil':'Fora do top 100');
+            }catch(e){ol.textContent='Sem conexão. Tente de novo.'}
+        }
+
+        function tela(){
+            const c=$('tbBody');
+            if(!ok){c.textContent='Online ainda não configurado: falta colar o CONFIG do Firebase no arquivo.';return}
+            if(!user){
+                c.innerHTML='<p>Crie sua conta pra aparecer no ranking e não perder seu progresso.<br><b>É só um apelido e uma senha, uma vez.</b><br>Já tem conta? Aperte Entrar.</p><input type="text" id="tbU" placeholder="Apelido (letras e números)" maxlength="14"><input type="password" id="tbS" placeholder="Senha (mínimo 6)"><label><input type="checkbox" id="tbBR" checked> Sou do Brasil</label><br><button id="tbE">Entrar</button><button id="tbC">Criar conta</button><p id="tbMsg"></p>';
+                const ir=async novo=>{
+                    const u=$('tbU').value.trim().toLowerCase(),s=$('tbS').value;
+                    if(!/^[a-z0-9_]{3,14}$/.test(u)||s.length<6){$('tbMsg').textContent='Apelido de 3 a 14 letras/números e senha com 6 ou mais.';return}
+                    localStorage.setItem('tbpais',JSON.stringify($('tbBR').checked?'BR':'XX'));
+                    try{await auth[novo?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](u+'@turboblocks.app',s)}
+                    catch(e){$('tbMsg').textContent=novo?'Não deu pra criar. O apelido pode já existir.':'Apelido ou senha errados.'}
+                };
+                $('tbE').onclick=()=>ir(false);$('tbC').onclick=()=>ir(true);
+                return;
+            }
+            c.innerHTML='<div class="eu-card"><div class="badge" id="tbT"></div><div><b id="tbEu"></b><div id="tbPos"></div></div></div><button id="tbM">🌎 Mundial</button><button id="tbB">🇧🇷 Brasil</button><div id="tbLista"></div><button id="tbSair">Sair da conta</button>';
+            $('tbEu').textContent=user.email.split('@')[0];
+            $('tbT').textContent='🏆 '+trofeus();
+            $('tbM').onclick=()=>ranking('trofeus');$('tbB').onclick=()=>ranking('trofeusBR');
+            $('tbSair').onclick=async()=>{await sync();localStorage.removeItem('tbcloud');await auth.signOut()};
+            sync().then(()=>ranking('trofeus'));
+        }
+
+        const abrir=()=>{$('tbOn').style.display='flex';tela()};
+        $('tbX').onclick=()=>$('tbOn').style.display='none';
+        $('tbOn').addEventListener('keydown',e=>e.stopPropagation());
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='rbtn big';btn.innerHTML='<span class="ric">🏆</span><span>Ranking</span>';btn.onclick=abrir;
+        $('fbtn')&&$('fbtn').after(btn);
+
+        /* troféus de cada amigo na lista */
+        const cache={};
+        new MutationObserver(()=>{
+            if(!user)return;
+            document.querySelectorAll('#fl .fr').forEach(async el=>{
+                if(el.dataset.t)return; el.dataset.t=1;
+                const sm=el.querySelector('small'); if(!sm)return;
+                const id=sm.textContent.slice(0,6);
+                try{
+                    if(!cache[id]||Date.now()-cache[id].h>60000){
+                        const q=await db.collection('players').where('pid','==',id).limit(1).get();
+                        cache[id]={h:Date.now(),d:q.empty?null:q.docs[0].data()};
+                    }
+                    const d=cache[id].d, b=document.createElement('b');
+                    b.textContent=d?` 🏆 ${d.trofeus} (${d.nome})`:' 🏆 sem conta online';
+                    sm.after(b);
+                }catch(e){}
+            });
+        }).observe($('fl'),{childList:true});
+
+        if(ok){
+            firebase.initializeApp(CONFIG);auth=firebase.auth();db=firebase.firestore();
+            let convidou=false;
+            auth.onAuthStateChanged(u=>{user=u;
+                if(!u&&!convidou){convidou=true;const esp=setInterval(()=>{           // convida uma vez por visita
+                    if(user){clearInterval(esp);return}
+                    const perfil=$('profile');
+                    if(noMenu()&&ler('tbr_prof',null)&&(!perfil||getComputedStyle(perfil).display==='none')){clearInterval(esp);abrir()}
+                },1000)}
+                if($('tbOn').style.display==='flex')tela();else sync()});
+            setInterval(sync,20000);
+        }
+    })();
+</script>
+<!-- ===== CLUBES: criar, entrar, cargos (presidente, vice, veterano, membro) ===== -->
+<style>
+    #menu #clubBtn.rbtn.sml{height:56px;min-width:176px;font-size:20px;position:relative;overflow:hidden;background:linear-gradient(#7df3df,#14b8a6 50%,#1d4ed8);border-color:var(--ink);justify-content:center}
+    #clubBtn::after{content:'';position:absolute;top:0;bottom:0;width:28%;left:-40%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:cbShine 3.2s infinite;pointer-events:none}
+    @keyframes cbShine{to{left:135%}}
+    @media(prefers-reduced-motion:reduce){#clubBtn::after{animation:none}}
+    @media(max-height:480px){#menu #clubBtn.rbtn.sml{height:38px;min-width:130px;font-size:14px}}
+    #tbClub{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:center;justify-content:center;color:#fff;font-family:'Fredoka',system-ui,sans-serif;text-align:center}
+    #tbClub .cb-box{width:min(600px,95vw);max-height:92vh;display:flex;flex-direction:column;background:#1b1b2f;border:4px solid #2dd4bf;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 #0007}
+    #tbClub .cb-hero{position:relative;padding:22px 16px 10px;background:linear-gradient(135deg,#2dd4bf,#2563eb)}
+    #tbClub .cb-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-conic-gradient(#1b1b2f 0 25%,#fff 0 50%) 0 0/10px 10px}
+    #tbClub h2{margin:0;font-size:clamp(28px,7vw,42px);letter-spacing:2px;color:#fff;-webkit-text-stroke:5px #1b1b2f;paint-order:stroke fill;text-shadow:0 4px 0 #e63946}
+    #tbClub .cb-body{overflow:auto;padding:14px;text-align:left}
+    #tbClub input,#tbClub select{box-sizing:border-box;margin:5px 0;padding:10px;font-size:16px;border-radius:12px;border:3px solid #2dd4bf;font-family:inherit}
+    #tbClub input{width:100%}
+    #tbClub button{font:700 16px 'Fredoka',system-ui,sans-serif;margin:4px;padding:9px 14px;border:3px solid #fff;border-radius:12px;background:#3a3d6b;color:#fff;box-shadow:0 4px 0 #0008;cursor:pointer}
+    #tbClub button.on,#tbClub button.sel{background:#ffd93d;color:#1b1b2f;border-color:#1b1b2f}
+    #tbClub #cbX{position:absolute;right:8px;top:14px;padding:4px 11px;background:#e63946}
+    #tbClub .cb-tabs{text-align:center}
+    #tbClub .cb-row{display:flex;align-items:center;gap:10px;padding:10px;margin:6px 0;border-radius:12px;background:#2b2b52;font-weight:700}
+    #tbClub .cb-row.eu{outline:3px solid #4cd964}
+    #tbClub .cb-info{flex:1;min-width:0}
+    #tbClub .cb-info b,#tbClub .cb-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #tbClub .cb-info small{opacity:.8;font-weight:400}
+    #tbClub .cb-ic{width:46px;height:46px;border-radius:12px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+    #tbClub .cb-car{font-size:22px}
+    #tbClub .cb-grid{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+    #tbClub .cb-grid button{font-size:22px;padding:4px 8px}
+    #tbClub .cb-grid button.cb-cor{width:38px;height:34px}
+    #tbClub .cb-msg{color:#ffd93d;min-height:1.2em;text-align:center;margin:4px 0}
+    #tbClub .cb-lock{font-size:13px;opacity:.8}
+</style>
+<div id="tbClub"><div class="cb-box"><div class="cb-hero"><h2>CLUBES</h2><button id="cbX" aria-label="Fechar">✕</button></div><div class="cb-body" id="cbBody"></div></div></div>
+<script>
 (()=>{
-/* COLE AQUI a configuração do seu projeto Firebase */
-const CONFIG={apiKey:"AIzaSyAbpVc6vWFoFaSfASJA-luFizzC_S2EcPQ",authDomain:"turbo-blocks.firebaseapp.com",projectId:"turbo-blocks",appId:"1:576588699347:web:f40629216fe9611bf32626"};
+    const $=id=>document.getElementById(id);
+    const ICONES=['🏎️','🏁','👑','🔥','⚡','🦁','🐉','🦅','🐺','🚀','💎','🛡️','⚔️','🌟','🎯','🦈','🐯','🦊','🐻','❄️','☠️','🤖','🌪️','🏆'];
+    const CORES=['#e63946','#ff9f1c','#ffd93d','#4cd964','#14b8a6','#3b82f6','#8b5cf6','#ec4899'];
+    const CUSTO=2500,MAX=30;
+    const CARGOS={presidente:['👑','Presidente'],vice:['⭐','Vice-presidente'],veterano:['🎖️','Veterano'],membro:['🧱','Membro']};
+    const ORDEM={presidente:0,vice:1,veterano:2,membro:3};
+    let db,me=null,meu=null,clube=null,busy=false;
+    const trofeus=()=>Math.floor(+localStorage.getItem('tbr_wins')||0);
+    const nome=u=>u.email.split('@')[0];
+    const FV=()=>firebase.firestore.FieldValue;
+    const fm=n=>'$ '+Math.floor(n).toLocaleString('pt-BR');
+    const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+    const btn=(txt,fn,c)=>{const b=el('button',c||'',txt);b.type='button';b.onclick=fn;return b};
+    const inp=(type,ph,max)=>{const i=el('input');i.type=type;i.placeholder=ph;if(max)i.maxLength=max;return i};
+    const iconBox=c=>{const d=el('div','cb-ic',ICONES.includes(c.icone)?c.icone:'🛡️');d.style.background=CORES.includes(c.cor)?c.cor:CORES[5];return d};
+    const msgEl=()=>{const m=el('p','cb-msg');m.id='cbMsg';return m};
+    const erro=e=>{const m=$('cbMsg');if(!m)return;
+        m.textContent=e&&e.code==='permission-denied'?'O banco ainda não liberou os clubes (falta atualizar as regras do Firestore).':(e&&e.message&&!e.code?e.message:'Não deu. Confere a conexão e tenta de novo.')};
+    const run=async f=>{if(busy)return;busy=true;try{await f()}catch(e){console.warn('clube',e);erro(e)}finally{busy=false}};
+    const ok=()=>window.firebase&&firebase.apps&&firebase.apps.length;
 
-const $=id=>document.getElementById(id), ok=CONFIG.apiKey&&window.firebase;
-let auth,db,user=null,busy=false;
-const ler=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
-const chaves=()=>Object.keys(localStorage).filter(k=>k.startsWith('tbr_')).sort();
-const foto=()=>JSON.stringify(chaves().map(k=>[k,localStorage.getItem(k)]));
-const trofeus=()=>Math.floor(+localStorage.getItem('tbr_wins')||0);
-const noMenu=()=>$('fbtn')&&$('fbtn').offsetParent!==null;
-
-async function sync(){
-  if(!user||busy)return; busy=true;
-  try{
-    const ref=db.collection('saves').doc(user.uid), r=(await ref.get()).data();
-    const m=ler('tbcloud',{}), atual=foto();
-    if(r&&(m.uid!==user.uid||m.rev!==r.rev)){           // a nuvem é mais nova: baixa
-      if(!noMenu())return;
-      chaves().forEach(k=>localStorage.removeItem(k));
-      JSON.parse(r.data).forEach(([k,v])=>localStorage.setItem(k,v));
-      localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev:r.rev,snap:foto()}));
-      location.reload(); return;
+    async function carregar(){
+        const d=await db.collection('clubMembers').doc(me.uid).get();
+        meu=d.exists?d.data():null;clube=null;
+        if(meu){
+            const c=await db.collection('clubs').doc(meu.clubId).get();
+            if(c.exists)clube={id:c.id,...c.data()};
+            else{meu=null;db.collection('clubMembers').doc(me.uid).delete().catch(()=>{})}
+        }
+        if(meu&&meu.trofeus!==trofeus()){meu.trofeus=trofeus();db.collection('clubMembers').doc(me.uid).update({trofeus:meu.trofeus,nome:nome(me)}).catch(()=>{})}
     }
-    const mudou=!r||m.snap!==atual;
-    if(mudou){                                          // este aparelho mudou: envia
-      const rev=(r?r.rev:0)+1;
-      await ref.set({data:atual,rev});
-      localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev,snap:atual}));
+
+    async function tela(){
+        const b=$('cbBody');b.textContent='Carregando…';
+        if(!ok()){b.textContent='Online ainda não está configurado.';return}
+        if(!me){
+            b.textContent='';
+            b.append(el('p','','Pra usar clubes você precisa de uma conta online (é só apelido e senha, uma vez).'),
+                btn('🏆 Ir pro Ranking e criar conta',()=>{$('tbClub').style.display='none';const r=$('fbtn')&&$('fbtn').nextElementSibling;if(r)r.click()}));
+            return;
+        }
+        try{await carregar()}catch(e){b.textContent='';b.append(msgEl());erro(e);return}
+        clube?meuClube():semClube('buscar');
     }
-    if(!mudou&&ler('tbcloud',{}).pub===trofeus())return; // nada novo: não gasta gravação
-    const nome=user.email.split('@')[0], t=trofeus(), br=ler('tbpais','BR')==='BR';
-    const p={nome,pid:ler('tbr_prof',{}).id||'',trofeus:t};
-    if(br)p.trofeusBR=t;
-    await db.collection('players').doc(user.uid).set(p);
-    localStorage.setItem('tbcloud',JSON.stringify({...ler('tbcloud',{}),pub:t}));
-  }catch(e){console.warn('sync',e)}
-  finally{busy=false}
-}
 
-const el=(tag,classe,texto)=>{const e=document.createElement(tag);if(classe)e.className=classe;if(texto!=null)e.textContent=texto;return e};
-async function ranking(campo){
-  const ol=$('tbLista'),br=campo==='trofeusBR'; ol.textContent='Carregando…';
-  $('tbM').className=br?'':'on';$('tbB').className=br?'on':'';
-  try{
-    const q=await db.collection('players').orderBy(campo,'desc').limit(100).get();
-    ol.textContent=q.empty?'Ninguém no ranking ainda. Seja o primeiro!':'';
-    const L=q.docs.map((d,i)=>({eu:d.id===user.uid,pos:i+1,nome:d.data().nome,t:d.data()[campo]}));
-    L.forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));
-      d.append(el('b','',['🥇','🥈','🥉'][x.pos-1]||x.pos+'º'),el('span','',x.nome+(x.eu?' (você)':'')),el('b','','🏆 '+x.t));ol.append(d)});
-    const eu=L.find(x=>x.eu);
-    $('tbPos').textContent=eu?`${eu.pos}º lugar ${br?'no Brasil':'no mundo'}`:(br&&ler('tbpais','BR')!=='BR'?'Ranking só do Brasil':'Fora do top 100');
-  }catch(e){ol.textContent='Sem conexão. Tente de novo.'}
-}
+    function semClube(aba){
+        const b=$('cbBody');b.textContent='';
+        const t=el('div','cb-tabs');
+        [['buscar','🔎 Procurar clube'],['criar','➕ Criar clube']].forEach(([k,n])=>t.append(btn(n,()=>semClube(k),aba===k?'on':'')));
+        b.append(t,msgEl());
+        aba==='criar'?formCriar(b):lista(b);
+    }
 
-function tela(){
-  const c=$('tbBody');
-  if(!ok){c.textContent='Online ainda não configurado: falta colar o CONFIG do Firebase no arquivo.';return}
-  if(!user){
-    c.innerHTML='<p>Crie sua conta pra aparecer no ranking e não perder seu progresso.<br><b>É só um apelido e uma senha, uma vez.</b><br>Já tem conta? Aperte Entrar.</p><input type="text" id="tbU" placeholder="Apelido (letras e números)" maxlength="14"><input type="password" id="tbS" placeholder="Senha (mínimo 6)"><label><input type="checkbox" id="tbBR" checked> Sou do Brasil</label><br><button id="tbE">Entrar</button><button id="tbC">Criar conta</button><p id="tbMsg"></p>';
-    const ir=async novo=>{
-      const u=$('tbU').value.trim().toLowerCase(),s=$('tbS').value;
-      if(!/^[a-z0-9_]{3,14}$/.test(u)||s.length<6){$('tbMsg').textContent='Apelido de 3 a 14 letras/números e senha com 6 ou mais.';return}
-      localStorage.setItem('tbpais',JSON.stringify($('tbBR').checked?'BR':'XX'));
-      try{await auth[novo?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](u+'@turboblocks.app',s)}
-      catch(e){$('tbMsg').textContent=novo?'Não deu pra criar. O apelido pode já existir.':'Apelido ou senha errados.'}
-    };
-    $('tbE').onclick=()=>ir(false);$('tbC').onclick=()=>ir(true);
-    return;
-  }
-  c.innerHTML='<div class="eu-card"><div class="badge" id="tbT"></div><div><b id="tbEu"></b><div id="tbPos"></div></div></div><button id="tbM">🌎 Mundial</button><button id="tbB">🇧🇷 Brasil</button><div id="tbLista"></div><button id="tbSair">Sair da conta</button>';
-  $('tbEu').textContent=user.email.split('@')[0];
-  $('tbT').textContent='🏆 '+trofeus();
-  $('tbM').onclick=()=>ranking('trofeus');$('tbB').onclick=()=>ranking('trofeusBR');
-  $('tbSair').onclick=async()=>{await sync();localStorage.removeItem('tbcloud');await auth.signOut()};
-  sync().then(()=>ranking('trofeus'));
-}
+    async function lista(b){
+        const s=inp('text','Buscar pelo nome…',16),box=el('div');b.append(s,box);box.textContent='Carregando…';
+        let L=[];
+        try{L=(await db.collection('clubs').orderBy('membros','desc').limit(50).get()).docs.map(d=>({id:d.id,...d.data()}))}
+        catch(e){box.textContent='';erro(e);return}
+        const mostra=()=>{
+            box.textContent='';const f=s.value.trim().toLowerCase(),R=L.filter(c=>!f||(c.nomeKey||'').includes(f));
+            if(!R.length){box.textContent=L.length?'Nenhum clube com esse nome.':'Ainda não tem clube. Crie o primeiro!';return}
+            R.forEach(c=>{
+                const r=el('div','cb-row'),i=el('div','cb-info');
+                i.append(el('b','',c.nome),el('small','',`👥 ${c.membros}/${MAX} · 🏆 mín. ${c.minTrofeus}`+(c.desc?' · '+c.desc:'')));
+                const falta=c.membros>=MAX?'Lotado':trofeus()<c.minTrofeus?'🔒 '+c.minTrofeus+' 🏆':'';
+                r.append(iconBox(c),i,falta?el('span','cb-lock',falta):btn('Entrar',()=>run(()=>entrar(c))));
+                box.append(r);
+            });
+        };
+        s.oninput=mostra;mostra();
+    }
 
-const abrir=()=>{$('tbOn').style.display='flex';tela()};
-$('tbX').onclick=()=>$('tbOn').style.display='none';
-$('tbOn').addEventListener('keydown',e=>e.stopPropagation());
-const btn=document.createElement('button');
-btn.type='button';btn.className='rbtn big';btn.innerHTML='<span class="ric">🏆</span><span>Ranking</span>';btn.onclick=abrir;
-$('fbtn')&&$('fbtn').after(btn);
+    function formCriar(b){
+        let ic=ICONES[0],cor=CORES[5];
+        const w=window.tbrWallet;
+        b.append(el('p','',`Criar um clube custa ${fm(CUSTO)}. Você tem ${fm(w?w.cash():0)}.`));
+        const n=inp('text','Nome do clube (3 a 16)',16),d=inp('text','Descrição (opcional)',40),m=inp('number','Troféus mínimos pra entrar (0 = livre)');
+        m.min=0;m.value=0;
+        const pv=iconBox({icone:ic,cor}),g=el('div','cb-grid'),g2=el('div','cb-grid');
+        const pinta=()=>{pv.textContent=ic;pv.style.background=cor;
+            [...g.children].forEach(x=>x.classList.toggle('sel',x.textContent===ic));
+            [...g2.children].forEach(x=>x.classList.toggle('sel',x.dataset.c===cor))};
+        ICONES.forEach(i=>g.append(btn(i,()=>{ic=i;pinta()})));
+        CORES.forEach(c=>{const x=btn('',()=>{cor=c;pinta()},'cb-cor');x.dataset.c=c;x.style.background=c;g2.append(x)});
+        const topo=el('div','cb-tabs');topo.append(pv);pv.style.margin='0 auto 6px';
+        b.append(n,d,el('small','','Troféus mínimos pra entrar:'),m,el('p','','Ícone e cor do clube:'),topo,g,g2,
+            btn('Criar clube — '+fm(CUSTO),()=>run(()=>criar(n.value,d.value,m.value,ic,cor))));
+        pinta();
+    }
 
-/* troféus de cada amigo na lista */
-const cache={};
-new MutationObserver(()=>{
-  if(!user)return;
-  document.querySelectorAll('#fl .fr').forEach(async el=>{
-    if(el.dataset.t)return; el.dataset.t=1;
-    const sm=el.querySelector('small'); if(!sm)return;
-    const id=sm.textContent.slice(0,6);
-    try{
-      if(!cache[id]||Date.now()-cache[id].h>60000){
-        const q=await db.collection('players').where('pid','==',id).limit(1).get();
-        cache[id]={h:Date.now(),d:q.empty?null:q.docs[0].data()};
-      }
-      const d=cache[id].d, b=document.createElement('b');
-      b.textContent=d?` 🏆 ${d.trofeus} (${d.nome})`:' 🏆 sem conta online';
-      sm.after(b);
-    }catch(e){}
-  });
-}).observe($('fl'),{childList:true});
+    async function criar(n,d,m,ic,cor){
+        n=n.trim();
+        if(!/^[\p{L}\p{N} _-]{3,16}$/u.test(n))return erro({message:'Nome de 3 a 16 letras, números ou espaço.'});
+        const w=window.tbrWallet;
+        if(!w||w.cash()<CUSTO)return erro({message:'Faltam moedas: precisa de '+fm(CUSTO)+'.'});
+        const key=n.toLowerCase();
+        if(!(await db.collection('clubs').where('nomeKey','==',key).limit(1).get()).empty)return erro({message:'Já existe um clube com esse nome.'});
+        if(!w.spend(CUSTO))return erro({message:'Faltam moedas.'});
+        const ref=db.collection('clubs').doc(),ts=FV().serverTimestamp(),B=db.batch();
+        B.set(ref,{nome:n,nomeKey:key,icone:ic,cor,desc:d.trim().slice(0,40),minTrofeus:Math.max(0,Math.min(999999,Math.floor(+m)||0)),membros:1,presidenteUid:me.uid,criadoEm:ts});
+        B.set(db.collection('clubMembers').doc(me.uid),{clubId:ref.id,uid:me.uid,nome:nome(me),cargo:'presidente',trofeus:trofeus(),entrou:ts});
+        try{await B.commit()}catch(e){w.add(CUSTO);throw e}
+        await tela();
+    }
 
-if(ok){
-  firebase.initializeApp(CONFIG);auth=firebase.auth();db=firebase.firestore();
-  let convidou=false;
-  auth.onAuthStateChanged(u=>{user=u;
-    if(!u&&!convidou){convidou=true;const esp=setInterval(()=>{           // convida uma vez por visita
-      if(user){clearInterval(esp);return}
-      const perfil=$('profile');
-      if(noMenu()&&ler('tbr_prof',null)&&(!perfil||getComputedStyle(perfil).display==='none')){clearInterval(esp);abrir()}
-    },1000)}
-if($('tbOn').style.display==='flex')tela();else sync()});
-  setInterval(sync,20000);
-}
+    async function entrar(c){
+        await db.runTransaction(async t=>{
+            const cr=db.collection('clubs').doc(c.id),s=await t.get(cr);
+            if(!s.exists)throw new Error('Esse clube não existe mais.');
+            const d=s.data();
+            if(d.membros>=MAX)throw new Error('Clube lotado.');
+            if(trofeus()<d.minTrofeus)throw new Error('Você precisa de '+d.minTrofeus+' troféus.');
+            t.update(cr,{membros:FV().increment(1)});
+            t.set(db.collection('clubMembers').doc(me.uid),{clubId:c.id,uid:me.uid,nome:nome(me),cargo:'membro',trofeus:trofeus(),entrou:FV().serverTimestamp()});
+        });
+        await tela();
+    }
+
+    async function sair(){
+        await db.runTransaction(async t=>{
+            const cr=db.collection('clubs').doc(clube.id),s=await t.get(cr);
+            if(s.exists){
+                const n=s.data().membros;
+                if(meu.cargo==='presidente'&&n>1)throw new Error('Passe a presidência pra alguém antes de sair.');
+                if(n<=1)t.delete(cr);else t.update(cr,{membros:FV().increment(-1)});
+            }
+            t.delete(db.collection('clubMembers').doc(me.uid));
+        });
+        await tela();
+    }
+
+    async function expulsar(x){
+        await db.runTransaction(async t=>{
+            const cr=db.collection('clubs').doc(clube.id),s=await t.get(cr);
+            if(s.exists)t.update(cr,{membros:FV().increment(-1)});
+            t.delete(db.collection('clubMembers').doc(x.uid));
+        });
+        await meuClube();
+    }
+
+    async function passar(x){
+        const B=db.batch();
+        B.update(db.collection('clubMembers').doc(x.uid),{cargo:'presidente'});
+        B.update(db.collection('clubMembers').doc(me.uid),{cargo:'vice'});
+        B.update(db.collection('clubs').doc(clube.id),{presidenteUid:x.uid});
+        await B.commit();await tela();
+    }
+
+    async function meuClube(){
+        const b=$('cbBody');b.textContent='';
+        const h=el('div','cb-row'),i=el('div','cb-info');
+        i.append(el('b','',clube.nome),el('small','',clube.desc||'Sem descrição'),el('small','',`🏆 mín. ${clube.minTrofeus} · você é ${CARGOS[meu.cargo][1]}`));
+        h.append(iconBox(clube),i);
+        const lst=el('div','','Carregando…');
+        b.append(h,msgEl(),lst);
+        let M;
+        try{M=(await db.collection('clubMembers').where('clubId','==',clube.id).get()).docs.map(d=>d.data())}
+        catch(e){lst.textContent='';erro(e);return}
+        M.sort((a,c)=>(ORDEM[a.cargo]??3)-(ORDEM[c.cargo]??3)||(c.trofeus||0)-(a.trofeus||0));
+        i.append(el('small','',`👥 ${M.length}/${MAX} · 🏆 total do clube: ${M.reduce((s,x)=>s+(x.trofeus||0),0)}`));
+        lst.textContent='';
+        const sou=meu.cargo;
+        M.forEach(x=>{
+            const cg=CARGOS[x.cargo]||CARGOS.membro,eu=x.uid===me.uid,r=el('div','cb-row'+(eu?' eu':'')),inf=el('div','cb-info');
+            inf.append(el('b','',x.nome+(eu?' (você)':'')),el('small','',cg[1]));
+            r.append(el('span','cb-car',cg[0]),inf,el('b','','🏆 '+(x.trofeus||0)));
+            if(!eu&&sou==='presidente'){
+                const s=el('select');
+                [['vice','Vice'],['veterano','Veterano'],['membro','Membro']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;s.append(o)});
+                s.value=x.cargo==='presidente'?'membro':x.cargo;
+                s.onchange=()=>run(async()=>{await db.collection('clubMembers').doc(x.uid).update({cargo:s.value});await meuClube()});
+                r.append(s,btn('👑',()=>confirm('Passar a presidência pra '+x.nome+'? Você vira vice.')&&run(()=>passar(x))),
+                    btn('🚫',()=>confirm('Expulsar '+x.nome+'?')&&run(()=>expulsar(x))));
+            }else if(!eu&&sou==='vice'&&(x.cargo==='membro'||x.cargo==='veterano')){
+                r.append(btn('🚫',()=>confirm('Expulsar '+x.nome+'?')&&run(()=>expulsar(x))));
+            }
+            lst.append(r);
+        });
+        const solo=M.length<=1&&sou==='presidente';
+        b.append(btn(solo?'Sair e apagar o clube':'Sair do clube',()=>confirm(solo?'Você é o único membro: o clube será apagado. Sair?':'Sair do clube?')&&run(sair)));
+    }
+
+    const abrir=()=>{$('tbClub').style.display='flex';tela()};
+    $('cbX').onclick=()=>$('tbClub').style.display='none';
+    ['keydown','keyup'].forEach(k=>$('tbClub').addEventListener(k,e=>e.stopPropagation()));
+    const cb=el('button','rbtn sml','🛡️ Clubes');cb.id='clubBtn';cb.type='button';cb.onclick=abrir;
+    $('railR')&&$('railR').append(cb);
+
+    if(ok()){
+        db=firebase.firestore();
+        firebase.auth().onAuthStateChanged(u=>{me=u;meu=null;clube=null;
+            if($('tbClub').style.display==='flex')tela();else if(u)carregar().catch(()=>{})});
+        setInterval(()=>{if(me&&meu&&meu.trofeus!==trofeus())carregar().catch(()=>{})},60000);
+    }
 })();
 </script>
 </body>
