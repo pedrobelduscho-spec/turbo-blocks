@@ -650,6 +650,132 @@
         @media (prefers-reduced-motion:reduce){.box.pz,#modesModal>.box,#cupSetupModal>.box{animation:none}}
         .box.pz .room-car-row button.sm,.box.pz .king-picker-row button.sm,.box.pz .track-top button.sm{background:linear-gradient(#ffe66d,#ffb400);color:var(--ink);min-width:42px}
     </style>
+
+<!-- Google Analytics 4: medição somente após consentimento -->
+<style id="tb-ga4-consent-style">
+  #tb-ga4-consent {
+    position: fixed; z-index: 2147483000; left: 16px; right: 16px; bottom: 16px;
+    max-width: 620px; margin: 0 auto; padding: 16px;
+    border: 1px solid rgba(255,255,255,.18); border-radius: 12px;
+    background: #171923; color: #fff; box-shadow: 0 8px 32px rgba(0,0,0,.38);
+    font: 14px/1.45 Arial, sans-serif;
+  }
+  #tb-ga4-consent p { margin: 0 0 12px; }
+  #tb-ga4-consent .tb-ga4-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #tb-ga4-consent button {
+    border: 0; border-radius: 7px; padding: 9px 14px;
+    font: 600 13px Arial, sans-serif; cursor: pointer;
+  }
+  #tb-ga4-accept { background: #ffd43b; color: #171923; }
+  #tb-ga4-reject { background: #343846; color: #fff; }
+</style>
+<script id="tb-ga4-integration">
+(function () {
+  "use strict";
+  var measurementId = "G-KE60WZHKTK";
+  var consentKey = "tb_ga4_analytics_consent";
+  var analyticsLoaded = false;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+
+  window.gtag("consent", "default", {
+    analytics_storage: "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied"
+  });
+
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    window.gtag("js", new Date());
+    window.gtag("config", measurementId);
+
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" +
+      encodeURIComponent(measurementId);
+    document.head.appendChild(script);
+  }
+
+  function saveChoice(accepted) {
+    try {
+      window.localStorage.setItem(consentKey, accepted ? "accepted" : "rejected");
+    } catch (error) {
+      // A escolha permanece válida nesta sessão se o armazenamento estiver indisponível.
+    }
+    window.gtag("consent", "update", {
+      analytics_storage: accepted ? "granted" : "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied"
+    });
+    if (accepted) loadAnalytics();
+    var banner = document.getElementById("tb-ga4-consent");
+    if (banner) banner.remove();
+  }
+
+  function showConsentBanner() {
+    if (document.getElementById("tb-ga4-consent")) return;
+    var banner = document.createElement("section");
+    banner.id = "tb-ga4-consent";
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-label", "Preferência de análise");
+    banner.setAttribute("aria-live", "polite");
+
+    var message = document.createElement("p");
+    message.textContent =
+      "Este jogo usa o Google Analytics para entender, de forma agregada, como ele é utilizado. " +
+      "A medição só será ativada se você aceitar.";
+
+    var actions = document.createElement("div");
+    actions.className = "tb-ga4-actions";
+
+    var accept = document.createElement("button");
+    accept.type = "button";
+    accept.id = "tb-ga4-accept";
+    accept.textContent = "Aceitar análise";
+    accept.addEventListener("click", function () { saveChoice(true); });
+
+    var reject = document.createElement("button");
+    reject.type = "button";
+    reject.id = "tb-ga4-reject";
+    reject.textContent = "Recusar";
+    reject.addEventListener("click", function () { saveChoice(false); });
+
+    actions.appendChild(accept);
+    actions.appendChild(reject);
+    banner.appendChild(message);
+    banner.appendChild(actions);
+    document.body.appendChild(banner);
+  }
+
+  function initialize() {
+    var choice = null;
+    try { choice = window.localStorage.getItem(consentKey); } catch (error) {}
+    if (choice === "accepted") {
+      window.gtag("consent", "update", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied"
+      });
+      loadAnalytics();
+    } else if (choice !== "rejected") {
+      showConsentBanner();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialize, { once: true });
+  } else {
+    initialize();
+  }
+})();
+</script>
+<!-- Fim da integração Google Analytics 4 -->
+
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
