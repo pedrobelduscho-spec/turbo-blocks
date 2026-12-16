@@ -9161,7 +9161,7 @@ try{(function(){
             const alterna=()=>{if(GP.paused)setPause(false);else if(podePausar())setPause(true)};
             btnP.onclick=()=>{btnP.blur();alterna()};
             addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat&&e.target.tagName!=='INPUT')alterna()});
-            setInterval(()=>{btnP.style.display=!GP.paused&&podePausar()?'block':'none';if(GP.paused&&!inRaceNow())setPause(false)},300);
+            setInterval(()=>{btnP.style.display=!GP.paused&&podePausar()?'block':'none';if(GP.paused&&!hudOn())setPause(false)},300);
 
             /* ---------- dica na tela ---------- */
             function updateHint(){
