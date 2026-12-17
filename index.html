@@ -1280,6 +1280,34 @@
             b:{w:2.4,h:.35,l:5.35,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0xff2a1a,redF1:true}
         },
         {
+            id:'shop_formula_turbo',
+            n:'Fórmula Turbo',
+            tier:'Cartoon · $ 14.500',
+            price:14500,
+            cartoon:true,
+            c:0xe10600,
+            v:140,
+            acc:78,
+            h:3.55,
+            nit:2.7,
+            shopUnlock:true,
+            b:{w:2.2,h:.38,l:5.0,cw:1.25,ch:.42,cl:1.55,cz:-.2,neon:0xffd43b,formula1Model:true}
+        },
+        {
+            id:'shop_cartoon_classic',
+            n:'Cartoon Clássico',
+            tier:'Cartoon · $ 11.500',
+            price:11500,
+            cartoon:true,
+            c:0xffd400,
+            v:124,
+            acc:70,
+            h:3.3,
+            nit:2.4,
+            shopUnlock:true,
+            b:{w:2.2,h:.5,l:4.8,cw:1.5,ch:.55,cl:1.8,cz:-.1,cartoonClassic:true}
+        },
+        {
             id:'shop_gtracer',
             n:'GT Racer',
             tier:'Lendário · $ 11.000',
@@ -1376,10 +1404,11 @@
         {id:'pass_aurora',n:'Aurora Imperial',c:0xb14bff,v:122,acc:66,h:3.2,nit:2.1,passUnlock:85,b:{w:2.4,h:.34,l:5.4,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1,hyper:1}},
         {id:'pass_imperador',n:'Imperador Dourado',c:0xffc400,v:128,acc:72,h:3.4,nit:2.4,passUnlock:100,b:{w:2.35,h:.38,l:5.1,cw:1.45,ch:.42,cl:1.75,cz:-.15,sp:1,big:1,stripe:1,wingH:.38,neon:0xffd43b,hyper:1}},
         {id:'fenix_sombria',n:'Fênix Sombria',boxOnly:true,c:0x2a0a3d,v:140,acc:79,h:3.58,nit:2.75,b:{w:2.3,h:.4,l:5.1,cw:1.45,ch:.44,cl:1.8,cz:-.15,sp:1,big:1,stripe:1,neon:0xff5a00,hyper:1}},
-        {id:'tubarao_azul',n:'Tubarão Azul',c:0x1565ff,v:88,acc:46,h:2.6,nit:1.35,b:{w:2.2,h:.5,l:4.7,cw:1.5,ch:.48,cl:1.7,cz:-.2,sp:1,stripe:1,neon:0x00e5ff,shark:1}}
+        {id:'tubarao_azul',n:'Tubarão Azul',c:0x1565ff,v:88,acc:46,h:2.6,nit:1.35,b:{w:2.2,h:.5,l:4.7,cw:1.5,ch:.48,cl:1.7,cz:-.2,sp:1,stripe:1,neon:0x00e5ff,shark:1}},
+        {id:'toon_speed',n:'Toon Speed',cartoon:true,c:0xe5222a,v:130,acc:73,h:3.42,nit:2.5,unlock:12000,b:{w:1.9,h:.55,l:4.8,cw:1.5,ch:.45,cl:1.7,cz:-.05,toonSpeed:1}}
     ];
-    const CLASS_DEF=[{n:'Comum',c:'#9ca3af'},{n:'Raro',c:'#3b82f6'},{n:'Épico',c:'#a855f7'},{n:'Lendário',c:'#facc15'},{n:'Insano',c:'#ff4fd8'}];
-    function carClass(d){const v=(d&&d.v)||0;return CLASS_DEF[v>=130?4:v>=107?3:v>=86?2:v>=67?1:0]}
+    const CLASS_DEF=[{n:'Comum',c:'#9ca3af'},{n:'Raro',c:'#3b82f6'},{n:'Épico',c:'#a855f7'},{n:'Lendário',c:'#facc15'},{n:'Cartoon',c:'#ef3038'},{n:'Insano',c:'#ff4fd8'}];
+    function carClass(d){const v=(d&&d.v)||0;return d&&d.cartoon?CLASS_DEF[4]:CLASS_DEF[v>=130?5:v>=107?3:v>=86?2:v>=67?1:0]}
     const PLAYER_RANKS=[{n:'Comum',min:0},{n:'Raro',min:100},{n:'Épico',min:400},{n:'Lendário',min:5000},{n:'Insano',min:10000}];
     function rankOf(w){let i=0;PLAYER_RANKS.forEach((r,k)=>{if(w>=r.min)i=k});const cur=PLAYER_RANKS[i],nx=PLAYER_RANKS[i+1];return{i,cur,nx,pct:nx?Math.max(0,Math.min(1,(w-cur.min)/(nx.min-cur.min))):1}}
     const lastRank={};
@@ -2175,7 +2204,179 @@
         car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
         return car;
     }
+    function buildToonSpeedCar(color=0xe5222a){
+        const g=new THREE.Group();
+        g.userData.spin=[];g.userData.front=[];g.userData.f40=true;
+        const model=new THREE.Group();
+        const body=new THREE.MeshStandardMaterial({color,roughness:.62,metalness:.12,flatShading:true});
+        const dark=new THREE.MeshStandardMaterial({color:0x222228,roughness:.78,flatShading:true});
+        const glass=new THREE.MeshStandardMaterial({color:0x1b2330,roughness:.28,metalness:.18,flatShading:true});
+        const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,flatShading:true});
+        const red=new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0x8a0808,emissiveIntensity:.55,flatShading:true});
+        const tire=new THREE.MeshStandardMaterial({color:0x15151a,roughness:.95});
+        const rim=new THREE.MeshStandardMaterial({color:0xdfe3ea,roughness:.28,metalness:.72,flatShading:true});
+        const edge=new THREE.LineBasicMaterial({color:0x222222});
+        const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+        function add(geo,mat,x,y,z,outline=true){
+            const mesh=new THREE.Mesh(geo,mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;model.add(mesh);
+            if(outline){const lines=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge);lines.position.copy(mesh.position);lines.rotation.copy(mesh.rotation);model.add(lines)}
+            return mesh;
+        }
+        function profile(points,depth,mat,outline=true){
+            const shape=new THREE.Shape();
+            points.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));
+            const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false});
+            geo.translate(0,0,-depth/2);
+            return add(geo,mat,0,0,0,outline);
+        }
+        // Cunha baixa e larga, com cabine escura e contornos pretos, seguindo o modelo enviado.
+        profile([[-2.3,.3],[-2.3,.9],[-1.0,1.0],[-.3,1.22],[.4,1.22],[1.3,.8],[2.4,.55],[2.4,.3]],1.9,body);
+        profile([[-.4,.88],[-.4,1.16],[.35,1.16],[.95,.86]],1.94,glass,false);
+        const windshield=add(B(1.05,.04,1.55),glass,.85,1.0,0,false);
+        windshield.rotation.z=-Math.atan2(.42,.9);windshield.translateY(.03);
+        [.96,-.96].forEach(z=>add(B(.55,.2,.04),dark,-.95,.6,z,false));
+        [-1.9,-1.6,-1.3].forEach(x=>add(B(.12,.03,1.1),dark,x,.945+(x+1.9)*.06,0,false));
+        // Splitter dianteiro, para-choque e faróis.
+        add(B(.4,.05,2.0),dark,2.4,.28,0);
+        add(B(.3,.15,1.7),dark,-2.3,.35,0,false);
+        [.6,-.6].forEach(z=>add(B(.06,.08,.5),white,2.38,.47,z));
+        add(B(.06,.1,1.7),red,-2.3,.8,0);
+        // Asa traseira elevada.
+        [.7,-.7].forEach(z=>add(B(.1,.35,.08),dark,-2.15,1.05,z,false));
+        add(B(.6,.06,2.0),dark,-2.15,1.25,0);
+        [1.0,-1.0].forEach(z=>add(B(.7,.25,.05),body,-2.15,1.25,z));
+        // Retrovisores.
+        [1.0,-1.0].forEach(z=>add(B(.2,.12,.14),body,.7,.95,z));
+        // Rodas e aros facetados. O eixo de rotação é preservado para a animação do jogo.
+        [[1.35,.4],[-1.4,.45]].forEach(([x,y])=>[1,-1].forEach(side=>{
+            const wheelGroup=new THREE.Group();wheelGroup.position.set(x,y,side*.98);model.add(wheelGroup);
+            const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.5,12),tire);
+            wheel.rotation.x=Math.PI/2;wheel.castShadow=true;wheel.userData.r=.4;wheelGroup.add(wheel);
+            const hub=new THREE.Mesh(new THREE.CylinderGeometry(.248,.248,.53,6),rim);
+            hub.rotation.x=Math.PI/2;wheelGroup.add(hub);
+            const center=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.55,8),dark);
+            center.rotation.x=Math.PI/2;wheelGroup.add(center);
+            g.userData.spin.push(wheel);
+            if(x>0)g.userData.front.push(wheelGroup);
+        }));
+        // O modelo original aponta para +X; o jogo usa a frente em +Z.
+        model.rotation.y=-Math.PI/2;
+        g.add(model);
+        g.userData.tail=red;
+        return g;
+    }
+
+
+    /* ===== MODELO EXCLUSIVO FÓRMULA TURBO — baseado no carro F1 enviado ===== */
+    function buildFormulaTurboCar(color=0xe10600){
+        const g=new THREE.Group();
+        g.userData.spin=[];g.userData.front=[];g.userData.f40=true;g.userData.formulaTurbo=true;
+        const model=new THREE.Group();
+        const mat=(c,rough=.58,metal=.12)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal,flatShading:true,side:THREE.DoubleSide});
+        const body=mat(color,.48,.22),dark=mat(0x202127,.78),white=mat(0xf4f5f7,.45,.12);
+        const tire=mat(0x111216,.96),rim=mat(0xdfe3ea,.3,.65),glass=mat(0x111923,.22,.3);
+        const edge=new THREE.LineBasicMaterial({color:0x17171b});
+        const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+        function add(geo,m,x,y,z,outline=true){
+            const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;model.add(mesh);
+            if(outline){const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge);e.position.copy(mesh.position);model.add(e);}
+            return mesh;
+        }
+        function profile(points,depth,m){
+            const sh=new THREE.Shape();points.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+            const geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false});geo.translate(0,0,-depth/2);
+            return add(geo,m,0,0,0,true);
+        }
+        // Monocoque central e nariz comprido e baixo.
+        profile([[-2.0,.25],[-2.0,.65],[-1.0,.8],[-.75,1.18],[-.45,1.18],[-.3,.84],[.4,.78],[1.3,.55],[2.4,.42],[2.4,.28],[1.5,.25]],.5,body);
+        // Sidepods e assoalho.
+        [.5,-.5].forEach(z=>profile([[-1.3,.25],[-1.3,.62],[.1,.72],[.6,.55],[.6,.25]],.5,body).position.z=z);
+        add(B(3.6,.06,1.4),dark,0,.2,0,false);
+        // Asa dianteira em camadas.
+        add(B(.5,.05,2.0),dark,2.5,.18,0);
+        add(B(.35,.05,1.9),body,2.35,.3,0);
+        [1,-1].forEach(z=>add(B(.7,.26,.05),body,2.45,.3,z));
+        // Asa traseira alta com placas laterais.
+        add(B(.1,.6,.1),dark,-1.95,.75,0,false);
+        add(B(.5,.06,1.35),dark,-2.1,1.05,0);
+        add(B(.4,.05,1.35),white,-2.18,1.28,0);
+        [.68,-.68].forEach(z=>add(B(.75,.7,.05),body,-2.1,1.02,z));
+        // Cockpit, piloto e halo de proteção.
+        add(new THREE.SphereGeometry(.2,10,8),white,-.05,.98,0,false);
+        add(B(.1,.09,.3),glass,.12,1.0,0,false);
+        [.22,-.22].forEach(z=>add(B(.9,.04,.04),dark,.1,1.18,z,false));
+        const pil=add(B(.04,.35,.04),dark,.55,1.0,0,false);pil.rotation.z=-.6;
+        // Pneus largos expostos, aros facetados e suspensão.
+        [[1.5,.34,.95],[-1.5,.45,.95]].forEach(([x,r,zz])=>{
+            [1,-1].forEach(side=>{
+                const z=zz*side,w=x>0?.5:.62;
+                const wheelGroup=new THREE.Group();wheelGroup.position.set(x,r+.1,z);model.add(wheelGroup);
+                const t=new THREE.Mesh(new THREE.CylinderGeometry(r+.1,r+.1,w,12),tire);
+                t.rotation.x=Math.PI/2;t.castShadow=true;t.userData.r=r+.1;wheelGroup.add(t);
+                const rm=new THREE.Mesh(new THREE.CylinderGeometry(r*.6,r*.6,w+.03,6),rim);
+                rm.rotation.x=Math.PI/2;wheelGroup.add(rm);
+                const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.16,r*.16,w+.05,8),dark);
+                hub.rotation.x=Math.PI/2;wheelGroup.add(hub);
+                add(B(.06,.06,.45),dark,x,.38,side*.46,false);
+                g.userData.spin.push(t);if(x>0)g.userData.front.push(wheelGroup);
+            });
+        });
+        // O modelo de referência aponta para +X; o jogo usa a frente em +Z.
+        model.rotation.y=-Math.PI/2;
+        g.add(model);g.userData.tail=body;
+        g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+        return g;
+    }
+
+    /* ===== CARRO CARTOON CLÁSSICO — modelo low-poly enviado pelo usuário ===== */
+    function buildCartoonClassicCar(color=0xffd400){
+        const g=new THREE.Group();
+        g.userData.spin=[];g.userData.front=[];g.userData.f40=true;g.userData.cartoonClassic=true;
+        const model=new THREE.Group();
+        const mat=(c,rough=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.05,flatShading:true,side:THREE.DoubleSide});
+        const body=mat(color),dark=mat(0x222228,.82),glass=mat(0x1b2330,.28),white=mat(0xffffff,.5),red=mat(0xff2a2a,.5),tire=mat(0x15151a,.95),rim=mat(0xaab4c8,.35);
+        const edge=new THREE.LineBasicMaterial({color:0x222222});
+        const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+        function add(geo,m,x,y,z,outline=true){
+            const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;model.add(mesh);
+            if(outline){const lines=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edge);lines.position.copy(mesh.position);model.add(lines);}
+            return mesh;
+        }
+        function profile(points,depth,m,outline=true){
+            const shape=new THREE.Shape();points.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));
+            const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false});geo.translate(0,0,-depth/2);
+            return add(geo,m,0,0,0,outline);
+        }
+        // Carroceria baixa e facetada, mantendo a silhueta do modelo enviado.
+        profile([[-2.2,.3],[-2.2,1.0],[-1.5,1.05],[-.9,1.6],[.4,1.6],[1.0,1.05],[2.2,.9],[2.2,.3]],1.8,body);
+        // Janelas laterais e para-brisa/traseiro.
+        profile([[-1.3,1.1],[-.88,1.5],[-.05,1.5],[-.05,1.1]],1.84,glass,false);
+        profile([[.05,1.1],[.05,1.5],[.38,1.5],[.8,1.1]],1.84,glass,false);
+        function slab(x1,y1,x2,y2,w){const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);const m=add(B(L,.04,w),glass,(x1+x2)/2,(y1+y2)/2,0,false);m.rotation.z=a;}
+        slab(.4,1.6,1.0,1.05,1.5);slab(-.9,1.6,-1.5,1.05,1.5);
+        // Faróis, lanternas, grade e para-choques.
+        [.6,-.6].forEach(z=>{add(B(.06,.17,.42),white,2.2,.75,z);add(B(.06,.17,.5),red,-2.2,.85,z);});
+        add(B(.06,.25,.9),dark,2.21,.55,0,false);add(B(.1,.18,1.84),dark,2.2,.38,0,false);add(B(.1,.18,1.84),dark,-2.2,.38,0,false);
+        // Aerofólio discreto e retrovisores.
+        [.6,-.6].forEach(z=>add(B(.1,.25,.08),dark,-2.0,1.15,z,false));add(B(.55,.07,1.9),body,-2.05,1.3,0);
+        [.98,-.98].forEach(z=>add(B(.2,.14,.16),body,.75,1.12,z));
+        // Rodas e aros com eixos preservados para a animação do jogo.
+        [[1.4,.45],[-1.35,.45]].forEach(([x,y])=>[1,-1].forEach(side=>{
+            const wg=new THREE.Group();wg.position.set(x,y,side*.95);model.add(wg);
+            const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.36,10),tire);wheel.rotation.x=Math.PI/2;wheel.castShadow=true;wheel.userData.r=.45;wg.add(wheel);
+            const hub=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.38,5),rim);hub.rotation.x=Math.PI/2;wg.add(hub);
+            g.userData.spin.push(wheel);if(x>0)g.userData.front.push(wg);
+        }));
+        // O modelo de referência aponta para +X; no jogo a frente aponta para +Z.
+        model.rotation.y=-Math.PI/2;g.add(model);g.userData.tail=red;
+        g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+        return g;
+    }
+
     function makeCar(d,color=d.c,opt=null){
+        if(d&&d.b&&d.b.toonSpeed)return buildToonSpeedCar(color);
+        if(d&&d.b&&d.b.cartoonClassic)return buildCartoonClassicCar(color);
+        if(d&&d.b&&d.b.formula1Model)return buildFormulaTurboCar(color);
         if(d&&d.id==='shop_f40')return buildTBRF40();
         const g=new THREE.Group(),b=d.b;
         const M=(c,r=.5,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -4114,7 +4315,7 @@
         if($('mwins'))$('mwins').textContent=`🏆 ${wins}`;
         if($('mcash'))$('mcash').textContent=fmtMoney(cash);
         if($('mid'))$('mid').textContent=prof?'ID: '+prof.id:'';
-        const rk=rankOf(wins),col=CLASS_DEF[rk.i].c;
+        const rk=rankOf(wins),col=(CLASS_DEF.find(x=>x.n===rk.cur.n)||CLASS_DEF[0]).c;
         if($('mrank')){$('mrank').style.color=col;$('mrank').textContent=`Classe ${rk.cur.n} · XP ${wins}${rk.nx?' / '+rk.nx.min:' (nível máximo)'}`}
         if($('mxp')){$('mxp').style.width=(rk.pct*100)+'%';$('mxp').style.background=col}
         if(prof){if(lastRank[prof.id]!==undefined&&rk.i>lastRank[prof.id])toast(`⬆ Você subiu para a classe ${rk.cur.n}!`);lastRank[prof.id]=rk.i}
