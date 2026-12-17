@@ -701,12 +701,30 @@
     </style>
     <style id="oficina-style">
         #oficina{display:flex;flex-direction:column;gap:6px;margin-top:10px;color:#fff;flex:none}
-        #oficina button,#cxModal button,#cxShop{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#34346a;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer}
+        #oficina button,#cxShop{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#34346a;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer}
         #oficina button small{display:block}#oficina button:disabled{opacity:.6}
         #carsModal #carPick{position:static}
-        #cxModal{display:none;position:fixed;inset:0;z-index:30;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#14142cf5;color:#fff;font-weight:700;text-align:center;padding:16px}
-        #cxModal #cxBox{width:min(190px,32vh);aspect-ratio:1;font-size:30px;border-radius:28px;color:#14142c}
-        #cxModal div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+        #goRow{display:flex;align-items:center;gap:12px}
+        #cxBtn{position:relative}
+        #cxN{position:absolute;top:-8px;right:-8px;min-width:24px;border-radius:99px;background:#e63946;font-style:normal;-webkit-text-stroke:0;font-size:14px;line-height:24px}
+        #cxN:empty{display:none}
+        #cxModal{--r:#38bdf8;display:none;position:fixed;inset:0;z-index:30;flex-direction:column;align-items:center;justify-content:safe center;gap:min(12px,1.6vh);overflow:auto;background:radial-gradient(circle at 50% 45%,#6d5cff,#2b2a8f 55%,#191852);color:#fff;font-weight:700;text-align:center;padding:12px}
+        #cxModal h2{margin:0;font-size:clamp(24px,6vh,44px);color:#ffd93d;text-shadow:0 4px 0 #1b1b2f}
+        #cxBarra{display:flex;gap:4px}#cxBarra i{width:34px;height:12px;border-radius:6px;background:#0006}#cxBarra i.on{background:#7af08f}
+        #cxModal #cxBox{position:relative;flex:none;width:min(200px,28vh);aspect-ratio:1;background:none;border:0;padding:0;cursor:pointer}
+        #cxBox span{position:absolute;box-sizing:border-box}
+        #cxBox .corpo,#cxBox .tampa{left:12%;right:12%;top:46%;bottom:8%;border:5px solid #1b1b2f;border-radius:8px 8px 20px 20px;background:linear-gradient(90deg,transparent 40%,#ffd93d 40% 60%,transparent 60%),var(--r);box-shadow:inset 0 -14px 0 #0003}
+        #cxBox .tampa{left:5%;right:5%;top:27%;bottom:50%;border-radius:14px;box-shadow:inset 0 7px 0 #fff6;transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
+        #cxBox.aberta .tampa{transform:translateY(-75%) rotate(-18deg)}
+        #cxBox .raios{inset:-25%;border-radius:50%;background:repeating-conic-gradient(#ffffff38 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(#000 30%,transparent 70%);mask:radial-gradient(#000 30%,transparent 70%);animation:cxGira 9s linear infinite}
+        #cxBox.vazia{filter:grayscale(1);opacity:.6}
+        #cxBox u{position:absolute;left:50%;top:45%;width:9px;height:14px;pointer-events:none}
+        @keyframes cxGira{to{transform:rotate(1turn)}}
+        @media (prefers-reduced-motion:reduce){#cxBox .raios{animation:none}}
+        #cxPremio{font-size:clamp(20px,4.5vh,32px);text-shadow:0 3px 0 #1b1b2f}
+        #cxModal .loja{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+        #cxModal .loja button b{display:block;color:#7af08f;font-size:17px}
+        #cxModal button[data-cx],#cxClose,#oficina button,#cxShop{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#1b1b4f;border:3px solid #1b1b2f;border-radius:12px;padding:8px 12px;cursor:pointer}
         #cxShop{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:#c2410c}
     </style>
 </head>
@@ -755,7 +773,6 @@
     </div>
     <div id="mst" hidden></div>
     <nav id="railL" aria-label="Menu principal">
-        <button type="button" class="rbtn big" id="cxBtn"><span class="ric">🎁</span><span>Caixas</span></button>
         <button type="button" class="rbtn big" id="carsBtn"><span class="ric" id="carsIc"></span><span>Carros</span></button>
         <button type="button" class="rbtn big" id="modesBtn"><span class="ric">🕹️</span><span>Modos</span></button>
         <button type="button" class="rbtn big" id="fbtn"><span class="ric">👥</span><span>Amigos</span></button>
@@ -769,7 +786,7 @@
     <div id="carTag"><div id="cn"></div><div id="carLv"></div></div>
     <div id="dock">
         <button type="button" id="modeChip"></button>
-        <button id="go">Correr!</button>
+        <div id="goRow"><button type="button" class="rbtn big" id="cxBtn"><span class="ric">🎁</span><span>Caixas</span><em id="cxN"></em></button><button id="go">Correr!</button></div>
     </div>
     <div id="carsModal" class="modal sheet" style="z-index:21">
         <button type="button" class="back" id="carsBack">◀ Voltar</button>
@@ -1003,11 +1020,13 @@
 
 <div id="invite" class="modal"><div class="box pz"><h2 id="invt" style="font-size:24px"></h2><div class="row"><button id="iy">Aceitar</button><button id="in">Recusar</button></div></div></div>
 <div id="cxModal">
+    <h2>Caixa Turbo</h2>
     <div id="cxInfo"></div>
-    <button type="button" id="cxBox" aria-label="Abrir caixa">🎁</button>
-    <small>Toque 3 vezes pra abrir</small>
-    <div><button type="button" data-cx="1">1 caixa · $ 1.000</button><button type="button" data-cx="2">2 caixas · $ 1.800</button><button type="button" data-cx="5">5 caixas · $ 4.000</button></div>
-    <button type="button" id="cxClose">Voltar</button>
+    <div id="cxBarra"><i></i><i></i><i></i><i></i></div>
+    <button type="button" id="cxBox" aria-label="Abrir caixa"><span class="raios"></span><span class="corpo"></span><span class="tampa"></span></button>
+    <div id="cxPremio" aria-live="polite"></div>
+    <div class="loja"><button type="button" data-cx="1">📦 1 caixa<b>$ 1.000</b></button><button type="button" data-cx="2">📦 2 caixas<b>$ 1.800</b></button><button type="button" data-cx="5">📦 5 caixas<b>$ 4.000</b></button></div>
+    <button type="button" id="cxClose">◀ Voltar</button>
 </div>
 <div id="end"><div id="endt"></div><div id="endBoard"></div><button id="again">Voltar ao menu</button></div>
 
@@ -6932,9 +6951,20 @@
         let cliques=0,premio='';
         const RAR=['#38bdf8','#c084fc','#ffd93d'];
         function caixas(){
-            $('cxInfo').textContent=`Caixas: ${OF.caixas} · Próxima: ${OF.barra}/4${OF.fenix?'':` · Fênix garantida em ${Math.max(1,50-OF.abertas)}`}`;
-            $('cxBox').textContent=premio||'🎁';$('cxBox').disabled=!premio&&!OF.caixas;
-            $('cxBox').style.background=RAR[Math.max(0,cliques-1)];
+            $('cxInfo').textContent=`Você tem ${OF.caixas} caixa(s) · $ ${cash}${OF.fenix?'':` · Fênix garantida em ${Math.max(1,50-OF.abertas)}`}`;
+            document.querySelectorAll('#cxBarra i').forEach((e,i)=>e.classList.toggle('on',i<OF.barra));
+            $('cxModal').style.setProperty('--r',RAR[Math.max(0,cliques-1)]);
+            $('cxBox').classList.toggle('aberta',!!premio);$('cxBox').classList.toggle('vazia',!premio&&!OF.caixas);
+            $('cxPremio').textContent=premio||(OF.caixas?`Toque na caixa! Faltam ${3-cliques}`:'Corra ou compre pra ganhar mais');
+        }
+        function festa(){
+            const box=$('cxBox');
+            for(let i=0;i<36;i++){
+                const c=document.createElement('u'),a=Math.random()*6.283,d=90+Math.random()*150;
+                c.style.background=['#ffd93d','#ff5d8f','#5efaff','#7af08f','#fff'][i%5];box.appendChild(c);
+                c.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+60}px) rotate(${d*4}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.1,.7,.4,1)'}).onfinish=()=>c.remove();
+            }
+            $('cxPremio').animate([{transform:'scale(.2)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],450);
         }
         function premiar(){
             OF.caixas--;OF.abertas++;
@@ -6947,10 +6977,16 @@
             if(premio){premio='';cliques=0;caixas();return}
             if(!OF.caixas)return;
             cliques++;
-            $('cxBox').animate([{transform:'rotate(-8deg) scale(1.1)'},{transform:'rotate(8deg)'},{transform:'none'}],250);
-            if(cliques>=3){premio=premiar();salvar()}
+            const g=6+cliques*6;
+            $('cxBox').animate([{transform:'scale(1.15,.82)'},{transform:`translateY(-${g*2}px) rotate(-${g}deg)`},{transform:`rotate(${g}deg) scale(.95,1.08)`},{transform:`rotate(-${g/2}deg)`},{transform:'none'}],420);
+            if(cliques>=3){premio=premiar();salvar();caixas();festa();return}
             caixas();
         };
+        addEventListener('keydown',e=>{
+            if($('cxModal').style.display!=='flex'||(e.code!=='Enter'&&e.code!=='Escape'))return;
+            e.stopImmediatePropagation();if(e.code==='Escape')$('cxClose').click();
+        },true);
+        setInterval(()=>{const t=OF.caixas||'';if($('cxN').textContent!==String(t))$('cxN').textContent=t},400);
         document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{
             const q=+b.dataset.cx,preco={1:1000,2:1800,5:4000}[q];
             if(cash<preco){toast('Grana insuficiente.');return}
