@@ -680,6 +680,25 @@
 </script>
 <!-- Fim da integração Google Analytics 4 -->
 
+    <style id="garagem-style">
+        #carsModal{background:radial-gradient(120% 80% at 50% 0,#2b3f86,#14142c 70%)!important}
+        #carsModal .cs-strip{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:calc(min(340px,40vw) + 26px);padding:0;display:block}
+        #carsModal #pv,#carsModal #nx{display:none!important}
+        #carsModal #carThumbs{height:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));align-content:start;gap:12px;overflow-x:hidden;overflow-y:auto;padding:8px;scroll-snap-type:none}
+        #carsModal .cthumb{width:auto!important;min-width:0}
+        #carsModal .cthumb img{width:100%;aspect-ratio:1.6;border-radius:9px;background:#34346a;display:block}
+        #carsModal .cthumb span{max-width:100%;font-size:13px}
+        #carsModal .cthumb.lock img{filter:grayscale(1) brightness(.5)}
+        #carsModal .cthumb.sel{transform:none}
+        #carsModal .cs-card{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(340px,40vw);max-height:none;left:auto;right:12px}
+        #carShot{width:100%;aspect-ratio:1.6;flex:none;border-radius:14px;margin-bottom:8px;background:#34346a}
+        #carsModal #carPick{position:sticky;bottom:0;flex:none}
+        @media (max-width:700px) and (orientation:portrait){
+            #carsModal .cs-card{left:12px;width:auto;bottom:auto;height:48%}
+            #carShot{max-height:40%;object-fit:cover}
+            #carsModal .cs-strip{top:calc(48% + 80px);right:12px}
+        }
+    </style>
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
@@ -745,6 +764,7 @@
         <button type="button" class="back" id="carsBack">◀ Voltar</button>
         <div class="sheet-title">Carros</div>
         <aside class="cs-card">
+            <img id="carShot" alt="Foto do carro">
             <div class="cs-top"><button type="button" id="favBtn" aria-label="Favoritar carro" aria-pressed="false">☆</button><div id="cn2"></div></div>
             <div id="ccls2"></div>
             <div id="carProg"><div class="cp-row"><b id="cpTrophy">🏆 0</b><span id="cpLevel"></span></div><div class="cp-bar"><i id="cpBar"></i></div><small id="cpNext"></small></div>
@@ -1316,7 +1336,8 @@
         {id:'pass_cometa',n:'Cometa Negro',c:0x15151c,v:105,acc:55,h:2.9,nit:1.7,passUnlock:55,b:{w:2.25,h:.42,l:4.9,cw:1.5,ch:.44,cl:1.75,cz:-.15,sp:1,big:1,stripe:1,neon:0xff2fd0,hyper:1}},
         {id:'pass_dragao',n:'Dragão de Blocos',c:0x39d353,v:115,acc:60,h:3.0,nit:1.9,passUnlock:70,b:{w:2.38,h:.35,l:5.35,cw:1.18,ch:.38,cl:1.45,cz:-.25,neon:0x7ee830,f1:1}},
         {id:'pass_aurora',n:'Aurora Imperial',c:0xb14bff,v:122,acc:66,h:3.2,nit:2.1,passUnlock:85,b:{w:2.4,h:.34,l:5.4,cw:1.15,ch:.36,cl:1.45,cz:-.25,neon:0x00ffe1,f1:1,hyper:1}},
-        {id:'pass_imperador',n:'Imperador Dourado',c:0xffc400,v:128,acc:72,h:3.4,nit:2.4,passUnlock:100,b:{w:2.35,h:.38,l:5.1,cw:1.45,ch:.42,cl:1.75,cz:-.15,sp:1,big:1,stripe:1,wingH:.38,neon:0xffd43b,hyper:1}}
+        {id:'pass_imperador',n:'Imperador Dourado',c:0xffc400,v:128,acc:72,h:3.4,nit:2.4,passUnlock:100,b:{w:2.35,h:.38,l:5.1,cw:1.45,ch:.42,cl:1.75,cz:-.15,sp:1,big:1,stripe:1,wingH:.38,neon:0xffd43b,hyper:1}},
+        {id:'tubarao_azul',n:'Tubarão Azul',c:0x1565ff,v:88,acc:46,h:2.6,nit:1.35,b:{w:2.2,h:.5,l:4.7,cw:1.5,ch:.48,cl:1.7,cz:-.2,sp:1,stripe:1,neon:0x00e5ff,shark:1}}
     ];
     const CLASS_DEF=[{n:'Comum',c:'#9ca3af'},{n:'Raro',c:'#3b82f6'},{n:'Épico',c:'#a855f7'},{n:'Lendário',c:'#facc15'},{n:'Insano',c:'#ff4fd8'}];
     function carClass(d){const v=(d&&d.v)||0;return CLASS_DEF[v>=130?4:v>=107?3:v>=86?2:v>=67?1:0]}
@@ -2145,6 +2166,12 @@
         const add=(geo,mat,x,y,z,sh=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=sh;g.add(m);return m};
         const bx=(w,h,l,x,y,z,mat)=>add(new THREE.BoxGeometry(w,h,l),mat,x,y,z);
         const y0=.5+b.h/2+liftY,top=y0+b.h/2,hy=.5+b.h*.65+liftY,tfC=b.ch*.8,tbC=b.ch*.55;
+        if(b.shark){
+            const f=new THREE.Shape();f.moveTo(-1.1,0);f.lineTo(.7,0);f.quadraticCurveTo(-.3,.3,-.9,1.05);f.lineTo(-1.1,0);
+            add(new THREE.ExtrudeGeometry(f,{depth:.12,bevelEnabled:false}).translate(0,0,-.06).rotateY(-Math.PI/2),body,0,top+b.ch-.04,b.cz-.1);
+            const dente=M(0xffffff,.3,0);
+            for(let n=-3;n<=3;n++)add(new THREE.ConeGeometry(.09,.22,4).rotateX(Math.PI),dente,n*.24,y0+.02,b.l/2+.06);
+        }
         {const sh=new THREE.Mesh(new THREE.PlaneGeometry(b.w*1.75,b.l*1.25).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:isIce?0x38bdf8:(b.pinkAceF1GT?0xff4fa3:(b.eclipseSovereign?0x00f5ff:(cn?0x00f5ff:0x000000))),map:SHT,transparent:true,opacity:(isIce||b.pinkAceF1GT||b.eclipseSovereign)?.74:(cn?.75:.55),depthWrite:false}));sh.position.y=.11;g.add(sh)}
 
 
@@ -6770,17 +6797,55 @@
             lastWins=wins;
         },300);
 
+        const shots={},fila=[];let tirando=false,cenaFoto=null,camFoto=null;
+        function tirarFoto(i){
+            if(shots[i])return shots[i];
+            const d=CARS[i];
+            if(!cenaFoto){
+                cenaFoto=new THREE.Scene();cenaFoto.background=new THREE.Color(0x34346a);
+                cenaFoto.add(new THREE.HemisphereLight(0xffffff,0x303050,1.1));
+                const sol=new THREE.DirectionalLight(0xffffff,.9);sol.position.set(5,8,6);cenaFoto.add(sol);
+                camFoto=new THREE.PerspectiveCamera(32,1.6,.1,100);
+            }
+            try{
+                const w=Math.min(320,innerWidth),h=Math.round(w/1.6),pr=R.getPixelRatio();
+                const car=makeCar(d,d.c);car.position.set(0,0,0);cenaFoto.add(car);
+                const k=Math.max(4.3,(d.b&&d.b.l)||4.5);
+                camFoto.position.set(k*1.05,k*.62,k*1.2);camFoto.lookAt(0,.7,0);
+                R.setViewport(0,0,w,h);R.setScissor(0,0,w,h);R.setScissorTest(true);
+                R.render(cenaFoto,camFoto);
+                const cv=document.createElement('canvas');cv.width=320;cv.height=200;
+                cv.getContext('2d').drawImage(R.domElement,0,R.domElement.height-h*pr,w*pr,h*pr,0,0,320,200);
+                shots[i]=cv.toDataURL('image/jpeg',.85);
+                cenaFoto.remove(car);
+            }catch(e){console.warn('foto do carro',e)}
+            R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);
+            return shots[i]||'';
+        }
+        function revelar(){
+            if(tirando)return;tirando=true;
+            const passo=()=>{
+                const i=fila.shift();
+                if(i===undefined||!carsOpen()){tirando=false;return}
+                const src=tirarFoto(i),el=$('carThumbs').querySelector('[data-i="'+i+'"] img');
+                if(el&&src)el.src=src;
+                setTimeout(passo,30);
+            };
+            setTimeout(passo,30);
+        }
+
         function buildThumbs(){
             const fv=favs();
             $('carThumbs').innerHTML=getVisibleCarIndices().map(i=>{
                 const d=CARS[i],lock=!canUseCar(d)&&!isKingChallengerCar(d);
-                return `<button type="button" class="cthumb${lock?' lock':''}" data-i="${i}" style="--cc:${carClass(d).c}"><div class="ct-top"><em>${fv.includes(ck(d))?'★':''}</em><b>🏆 ${trophies(d)}</b></div>${carSvg(hex(d.c))}<span>${lock?'🔒 ':''}${d.n}</span></button>`;
+                return `<button type="button" class="cthumb${lock?' lock':''}" data-i="${i}" style="--cc:${carClass(d).c}"><div class="ct-top"><em>${fv.includes(ck(d))?'★':''}</em><b>🏆 ${trophies(d)}</b></div><img alt=""${shots[i]?` src="${shots[i]}"`:''}><span>${lock?'🔒 ':''}${d.n}</span></button>`;
             }).join('');
         }
         function sync(){
             try{
                 const d=CARS[sel];if(!d)return;
                 $('carsIc').innerHTML=carSvg(hex(d.c));
+                if(carsOpen())$('carShot').src=tirarFoto(sel);
                 $('cn2').textContent=$('cn').textContent;$('cn2').style.color=$('cn').style.color;
                 const k=$('ccls');if(k){$('ccls2').textContent=k.textContent;$('ccls2').style.color=k.style.color}
                 const t=trophies(d),li=lvOf(t),L=LV[li],N=LV[li+1],isF=favs().includes(ck(d));
@@ -6800,7 +6865,7 @@
         }
         new MutationObserver(sync).observe($('cn'),{childList:true,characterData:true,subtree:true});
 
-        function openCars(){confirmed=sel;buildThumbs();carsM.style.display='block';sync()}
+        function openCars(){confirmed=sel;buildThumbs();carsM.style.display='block';sync();fila.length=0;fila.push(...getVisibleCarIndices());revelar()}
         function closeCars(restore){
             carsM.style.display='none';
             if(restore&&sel!==confirmed){sel=confirmed;showCar()}
@@ -6814,7 +6879,7 @@
         $('favBtn').onclick=()=>{
             const r=toggleFav(CARS[sel]);
             if(r==='max')toast('Você já tem 3 favoritos. Tire um pra escolher outro.');
-            buildThumbs();sync();
+            buildThumbs();sync();fila.length=0;fila.push(...getVisibleCarIndices());revelar();
         };
         $('carThumbs').addEventListener('click',e=>{
             const b=e.target.closest('.cthumb');if(!b)return;
