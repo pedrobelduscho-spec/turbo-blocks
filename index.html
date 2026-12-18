@@ -5417,13 +5417,13 @@
         let e=document.getElementById('driftHud');
         if(!e){e=document.createElement('div');e.id='driftHud';e.innerHTML='<b></b><i><u></u></i>';document.body.appendChild(e)}
         const c=r.dch||0,b=r.boostT>0;
-        const k=b?'b':c>0?(c>=1.9?'2':c>=.9?'1':'0')+Math.round(c*10):'';
+        const k=b?'b':c>0?(c>=1.5?'2':c>=.7?'1':'0')+Math.round(c*10):'';
         if(k===_dhK)return;_dhK=k;
         if(!k){e.style.display='none';return}
         e.style.display='block';
-        e.querySelector('b').textContent=b?'🔥 TURBO!':c>=1.9?'DRIFT MÁXIMO!':c>=.9?'DRIFT ⚡ solta o C!':'DRIFT';
-        const u=e.querySelector('u');u.style.width=(b?100:Math.min(100,c/1.9*100))+'%';
-        u.style.background=b?'#ff7a00':c>=1.9?'#ff9f1c':c>=.9?'#38bdf8':'#cbd5e1';
+        e.querySelector('b').textContent=b?'🔥 TURBO!':c>=1.5?'DRIFT MÁXIMO!':c>=.7?'DRIFT ⚡ solta o C!':'DRIFT';
+        const u=e.querySelector('u');u.style.width=(b?100:Math.min(100,c/1.5*100))+'%';
+        u.style.background=b?'#ff7a00':c>=1.5?'#ff9f1c':c>=.7?'#38bdf8':'#cbd5e1';
     }
     function drive(r,thr,str,dt){
         if(r.elim){r.s=0;r.nb=false;return}
@@ -5431,13 +5431,14 @@
         const d=r.def,onGrass=r.lat>W/2+CURB_W;
         let drifting=false;
         if(r===player){
-            const holdC=!!keys.KeyC&&!r.fin&&!onGrass&&r.spinT<=0&&r.s>d.v*.4&&!(typeof SC!=='undefined'&&SC.active);
+            const holdC=!!keys.KeyC&&!r.fin&&!onGrass&&!(r.spinT>0)&&r.s>d.v*.4&&!(typeof SC!=='undefined'&&SC.active);
             drifting=holdC&&Math.abs(str)>.2;
             if(drifting)r.dch=(r.dch||0)+dt;
             else if(!holdC&&(r.dch||0)>0){
-                if(r.dch>=.9&&r.spinT<=0&&!r.fin){const lv=r.dch>=1.9?2:1;r.boostT=lv===2?1.1:.7;if(window.tbrOnDrift)window.tbrOnDrift(lv)}
+                if(r.dch>=.7&&!(r.spinT>0)&&!r.fin){const lv=r.dch>=1.5?2:1;r.boostT=lv===2?1.1:.7;if(window.tbrOnDrift)window.tbrOnDrift(lv)}
                 r.dch=0;
             }
+            if(keys.KeyC&&!window._tipC){window._tipC=1;toast('Segure o C enquanto faz a curva pra derrapar!')}
             driftHud(r);
         }
         if(r.lock&&r.nitro>=.25)r.lock=false;
