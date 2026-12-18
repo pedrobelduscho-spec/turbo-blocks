@@ -727,6 +727,37 @@
         #cxModal button[data-cx],#cxClose,#oficina button,#cxShop{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#1b1b4f;border:3px solid #1b1b2f;border-radius:12px;padding:8px 12px;cursor:pointer}
         #cxShop{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:#c2410c}
     </style>
+    <style id="pagina-style">
+        #carsModal .cs-card{display:none!important}
+        #carsModal .cs-strip{right:12px!important;left:12px!important}
+        #carsModal #carThumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+        @media (max-width:700px) and (orientation:portrait){#carsModal .cs-strip{top:calc(70px + env(safe-area-inset-top,0px))!important}}
+        #menu.carpage #topbar,#menu.carpage #railL,#menu.carpage #railR,#menu.carpage #carTag,#menu.carpage #dock{visibility:hidden}
+        #carPage{--rc:#9ca3af;z-index:22;font-weight:700;color:#fff;background:radial-gradient(ellipse at 50% 42%,transparent 25%,color-mix(in srgb,var(--rc) 45%,transparent) 100%),linear-gradient(0deg,#0a0a1cf0 0,#0a0a1c00 48%)}
+        #cpBgName{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:clamp(60px,17vw,190px);line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:var(--rc);opacity:.3;letter-spacing:4px;pointer-events:none}
+        #cpHead{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:60vw}
+        #cpName{font-size:clamp(24px,5vh,42px);-webkit-text-stroke:6px #1b1b2f;paint-order:stroke fill;text-shadow:0 4px 0 var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #cpCls{background:var(--rc);color:#1b1b2f;border:3px solid #1b1b2f;border-radius:99px;padding:3px 12px;font-size:14px;flex:none}
+        #cpFav{font-size:26px;background:none;border:0;color:#fff;cursor:pointer;flex:none}#cpFav.on{color:#ffd93d}
+        .cpArr{position:absolute;top:36%;font-size:48px;line-height:1;width:54px;height:76px;background:#0007;color:#fff;border:3px solid #1b1b2f;border-radius:16px;cursor:pointer}
+        #cpPrev{left:10px}#cpNext{right:10px}
+        #cpPanel{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100vw - 150px));display:flex;flex-direction:column;gap:6px;padding:10px 14px;background:#14142ce6;border:3px solid #1b1b2f;border-radius:20px;box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 70%,transparent)}
+        #cpRes{display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}
+        .cpRow{display:grid;grid-template-columns:clamp(92px,16vw,120px) 1fr 86px;align-items:center;gap:8px;font-size:14px}
+        .cpLb em{display:block;font-style:normal;font-size:11px;color:#ffd93d}
+        .cpBar{display:flex;height:16px;background:#0008;border-radius:9px;overflow:hidden}
+        .cpBar i{display:block;background:linear-gradient(#ffe66d,#ffb400)}.cpBar i.bn{background:linear-gradient(#7af08f,#2ea84b)}
+        .cpUp{font-family:inherit;font-weight:700;font-size:20px;line-height:1;color:#fff;background:#4b5563;border:3px solid #1b1b2f;border-radius:12px;padding:3px 4px;cursor:pointer}
+        .cpUp small{display:block;font-size:10px;white-space:nowrap}
+        .cpUp.ok{background:linear-gradient(#7af08f,#2ea84b);animation:cpPulse 1.2s ease-in-out infinite}
+        .cpMax{text-align:center;color:#ffd93d;font-size:14px}
+        @keyframes cpPulse{50%{transform:scale(1.1)}}
+        #cpPick{font-family:inherit;font-weight:700;font-size:clamp(20px,4vh,28px);color:#fff;-webkit-text-stroke:4px #1b1b2f;paint-order:stroke fill;padding:8px;background:linear-gradient(#ffe66d,#ffb400);border:4px solid #1b1b2f;border-radius:16px;box-shadow:0 5px 0 #1b1b2f;cursor:pointer}
+        #cpPick:disabled{filter:grayscale(1);opacity:.7}
+        @media (prefers-reduced-motion:reduce){.cpUp.ok{animation:none}}
+        @media (max-height:430px){#cpPanel{padding:6px 12px;gap:3px;width:min(520px,calc(100vw - 140px))}.cpRow{font-size:12px}.cpBar{height:11px}.cpLb em{display:inline;margin-left:4px}#cpRes{font-size:12px}#cpBgName{top:12%}}
+        @media (max-width:700px) and (orientation:portrait){#cpPanel{width:calc(100vw - 20px)}.cpArr{top:30%}}
+    </style>
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
@@ -806,7 +837,15 @@
             <button type="button" id="nx" aria-label="Próximo carro">▶</button>
         </div>
     </div>
-    <div id="modesModal" class="modal" style="z-index:21">
+    <div id="carPage" class="modal">
+
+<button type="button" class="back" id="cpBack">◀ Carros</button>
+<div id="cpHead"><div id="cpName"></div><span id="cpCls"></span><button type="button" id="cpFav" aria-label="Favoritar carro">☆</button></div>
+<button type="button" class="cpArr" id="cpPrev" aria-label="Carro anterior">‹</button>
+<button type="button" class="cpArr" id="cpNext" aria-label="Próximo carro">›</button>
+<div id="cpPanel"><div id="cpRes"></div><div id="cpStats"></div><button type="button" id="cpPick">Selecionar</button></div>
+</div>
+<div id="modesModal" class="modal" style="z-index:21">
         <div class="box pz mo-box">
             <h2 style="margin:0 0 4px">Modos de jogo</h2>
             <div id="modeGrid"></div>
@@ -7124,7 +7163,7 @@
         };
         $('carThumbs').addEventListener('click',e=>{
             const b=e.target.closest('.cthumb');if(!b)return;
-            sel=+b.dataset.i;showCar();
+            sel=+b.dataset.i;showCar();abrirPagina();
         });
 
         /* ---- Oficina e Caixas (salvo neste aparelho) ---- */
@@ -7229,7 +7268,59 @@
         $('gearBtn').onclick=e=>{e.stopPropagation();const o=gp.classList.toggle('open');$('gearBtn').setAttribute('aria-expanded',o)};
         document.addEventListener('click',e=>{if(!gp.contains(e.target)){gp.classList.remove('open');$('gearBtn').setAttribute('aria-expanded','false')}});
 
-        /* Teclado: com folha aberta, Enter/Esc não disparam "Correr!" */
+        /* ---- Página do carro (estilo Brawl Stars) ---- */
+const pgAberta=()=>$('carPage').style.display==='block';
+function abrirPagina(){
+    $('carPage').style.display='block';window.tbrPage=true;$('menu').classList.add('carpage');
+    $('carsModal').style.visibility='hidden';
+    $('carPage').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+    pagina();
+}
+function fecharPagina(){
+    $('carPage').style.display='none';window.tbrPage=false;$('menu').classList.remove('carpage');
+    $('carsModal').style.visibility='';
+}
+function pagina(){
+    if(!pgAberta())return;
+    const d=CARS[sel];if(!d)return;
+    const cl=carClass(d),u=upDe(d),tem=canUseCar(d),big=d.stat90?90:(d.stat85?85:0);
+    const P=$('carPage');P.style.setProperty('--rc',cl.c);
+    $('cpName').textContent=d.n;
+    $('cpCls').textContent=cl.n;
+    const f=favs().includes(ck(d));$('cpFav').textContent=f?'★':'☆';$('cpFav').classList.toggle('on',f);
+    $('cpRes').innerHTML=`<span>🔩 ${OF.pecas}</span><span>💵 $ ${cash}</span><span>${$('carLv').textContent}</span>`;
+    const L=[['Velocidade',big||d.v,big?100:138,0],['Aceleração',big||d.acc,big?100:78,1],['Curvas',big||d.h,big?100:3.55,-1],['Nitro',d.stat90?90:(d.nit||1),big?100:2.7,2]];
+    $('cpStats').innerHTML=L.map(([n,v,mx,k])=>{
+        const lv=k>=0?u[k]:0,b=Math.min(100,v/mx*100),bn=Math.min(100-b,v*.03*lv/mx*100);
+        let btn='';
+        if(k>=0){
+            const l=lv+1,ok=tem&&OF.pecas>=10*l&&cash>=200*l;
+            btn=lv>=5?'<span class="cpMax">MÁX</span>':`<button type="button" class="cpUp${ok?' ok':''}" data-k="${k}"${tem?'':' disabled'}>＋<small>🔩${10*l} · $${200*l}</small></button>`;
+        }
+        return `<div class="cpRow"><span class="cpLb">${n}${k>=0?` <em>Nv ${lv}/5</em>`:''}</span><div class="cpBar"><i style="width:${b}%"></i><i class="bn" style="width:${bn}%"></i></div>${btn||'<span></span>'}</div>`;
+    }).join('');
+    const bl=$('go').disabled;$('cpPick').disabled=bl;$('cpPick').textContent=bl?'Bloqueado 🔒':'Selecionar';
+}
+$('cpStats').onclick=e=>{
+    const b=e.target.closest('.cpUp');if(!b)return;
+    const d=CARS[sel],u=upDe(d).slice(),k=+b.dataset.k,l=u[k]+1;
+    if(OF.pecas<10*l||cash<200*l){toast(`Precisa de ${10*l} 🔩 e $ ${200*l}. Abra caixas pra ganhar peças!`);return}
+    OF.pecas-=10*l;cash-=200*l;u[k]=l;OF.up[ck(d)]=u;salvar();pagina();
+    b.animate([{transform:'scale(1.3)'},{transform:'none'}],250);
+};
+$('cpBack').onclick=fecharPagina;
+$('cpPrev').onclick=()=>$('pv').click();$('cpNext').onclick=()=>$('nx').click();
+$('cpFav').onclick=()=>{$('favBtn').click();pagina()};
+$('cpPick').onclick=()=>{if($('go').disabled)return;$('carPick').click();fecharPagina()};
+new MutationObserver(()=>pagina()).observe($('cn'),{childList:true,characterData:true,subtree:true});
+addEventListener('keydown',e=>{
+    if(!pgAberta()||e.target&&e.target.tagName==='INPUT')return;
+    if(e.code==='Escape'){e.stopImmediatePropagation();fecharPagina()}
+    else if(e.code==='Enter'){e.stopImmediatePropagation();$('cpPick').click()}
+},true);
+const _fechar=closeCars;closeCars=function(r){fecharPagina();_fechar(r)};
+
+/* Teclado: com folha aberta, Enter/Esc não disparam "Correr!" */
         addEventListener('keydown',e=>{
             const c=carsOpen(),m=modesOpen();
             if(!c&&!m)return;
@@ -9194,7 +9285,7 @@
         passTick(dt);
         podTick(dt);
         if(PD&&PD.active){podiumFrame(dt)}
-        else if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;if(cam.fov!==65||cam.zoom!==1){cam.fov=65;cam.zoom=1;cam.updateProjectionMatrix()}cam.up.set(0,1,0);cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0);sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
+        else if(state==='menu'&&prev){ang+=dt*.5;prev.rotation.y=ang;if(cam.fov!==65||cam.zoom!==1){cam.fov=65;cam.zoom=1;cam.updateProjectionMatrix()}cam.up.set(0,1,0);if(window.tbrPage){cam.position.set(0,2.3,6.6);cam.lookAt(0,.25,0)}else{cam.position.set(2.4,3.1,9.2);cam.lookAt(1.8,1.15,0)}sun.position.set(40,80,30);sun.target.position.set(0,0,0)}
         else if((soccerMode||volleyMode||flagMode||hoopMode||hideMode)&&SC.active&&state!=='menu'&&player){SC.kind==='hide'?hdFrame(dt):SC.kind==='hoop'?bkFrame(dt):SC.kind==='volley'?vbFrame(dt):SC.kind==='flag'?fgFrame(dt):scFrame(dt)}
         else if(state!=='menu'&&player){
             if(state==='count'){countT-=dt;const c=Math.ceil(countT-.4);$('big').textContent=c>0?c:'VAI!';if(countT<=0){state='race';$('big').textContent=''}}
