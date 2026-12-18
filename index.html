@@ -758,6 +758,26 @@
         @media (max-height:430px){#cpPanel{padding:6px 12px;gap:3px;width:min(520px,calc(100vw - 140px))}.cpRow{font-size:12px}.cpBar{height:11px}.cpLb em{display:inline;margin-left:4px}#cpRes{font-size:12px}#cpBgName{top:12%}}
         @media (max-width:700px) and (orientation:portrait){#cpPanel{width:calc(100vw - 20px)}.cpArr{top:30%}}
     </style>
+    <style id="drift-style">
+        #driftHud{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;display:none;text-align:center;color:#fff;font-weight:700;font-size:22px;-webkit-text-stroke:5px #1b1b2f;paint-order:stroke fill;pointer-events:none}
+        #driftHud i{display:block;width:180px;height:12px;margin:4px auto 0;background:#0008;border:3px solid #1b1b2f;border-radius:8px;overflow:hidden}
+        #driftHud u{display:block;height:100%;width:0}
+        #touchUI .t-drift{width:calc(var(--s)*1.1);height:calc(var(--s)*1.1);right:calc(46px + var(--s)*2.4 + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:calc(var(--s)*.45);background:rgba(168,85,247,.55);border-color:#d8b4fe}
+        #touchUI .t-drift small{font-size:calc(var(--s)*.18);margin-top:2px}
+        #dlBtn{position:relative}
+        #dlN{position:absolute;top:-8px;right:-8px;min-width:22px;border-radius:99px;background:#e63946;font-style:normal;-webkit-text-stroke:0;font-size:13px;line-height:22px;text-align:center}
+        #dlN:empty{display:none}
+        #dlModal{display:none;position:fixed;inset:0;z-index:30;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;overflow:auto;background:radial-gradient(circle at 50% 30%,#3b8bff,#2b2a8f 55%,#191852);color:#fff;font-weight:700;text-align:center;padding:12px}
+        #dlModal h2{margin:0;font-size:clamp(24px,6vh,42px);color:#ffd93d;text-shadow:0 4px 0 #1b1b2f}
+        #dlLista{display:flex;flex-direction:column;gap:10px;width:min(520px,100%)}
+        .dlCard{background:#14142ce6;border:3px solid #1b1b2f;border-radius:16px;padding:10px 14px;text-align:left}
+        .dlCard.pego{opacity:.55}
+        .dlT{font-size:17px}
+        .dlB{height:12px;margin:8px 0;background:#0008;border-radius:8px;overflow:hidden}.dlB i{display:block;height:100%;background:linear-gradient(#7af08f,#2ea84b)}
+        .dlF{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:15px}.dlF b{color:#ffd93d;flex:1;text-align:center}
+        .dlF button,#dlClose{font-family:inherit;font-weight:700;font-size:15px;color:#fff;background:#2ea84b;border:3px solid #1b1b2f;border-radius:12px;padding:6px 12px;cursor:pointer}
+        .dlF button:disabled{background:#4b5563}#dlClose{background:#1b1b4f}
+    </style>
 </head>
 <body class="ix-on">
 <div id="introScreen" role="button" aria-label="Turbo Blocks Racing. Pressione espaço para começar">
@@ -810,6 +830,7 @@
     </nav>
     <nav id="railR" aria-label="Atalhos">
         <button type="button" class="rbtn sml" id="shopBtn">🛒 Loja</button>
+        <button type="button" class="rbtn sml" id="dlBtn">📅 Desafios<em id="dlN"></em></button>
         <button type="button" class="rbtn sml" id="passBtn">🏁 Passe</button>
         <button type="button" class="rbtn sml" id="cupBtn">🏆 Copa</button>
         <button type="button" class="rbtn sml" id="achBtn">🏅 Conquistas</button>
@@ -1058,6 +1079,12 @@
 </div>
 
 <div id="invite" class="modal"><div class="box pz"><h2 id="invt" style="font-size:24px"></h2><div class="row"><button id="iy">Aceitar</button><button id="in">Recusar</button></div></div></div>
+<div id="dlModal">
+    <h2>📅 Desafios do dia</h2>
+    <div id="dlInfo"></div>
+    <div id="dlLista"></div>
+    <button type="button" id="dlClose">◀ Voltar</button>
+</div>
 <div id="cxModal">
     <h2>Caixa Turbo</h2>
     <div id="cxInfo"></div>
@@ -5385,18 +5412,43 @@
         startRace({me:sl[0],track:trackIdx,opp:[],bots:Array.from({length:nb},(_,k)=>({ci:botCarIdx(),col:k,slot:sl[k+1],skill:botSkill(),off:(Math.random()-.5)*9}))})};
 
     /* ---------- Física ---------- */
+    let _dhK='';
+    function driftHud(r){
+        let e=document.getElementById('driftHud');
+        if(!e){e=document.createElement('div');e.id='driftHud';e.innerHTML='<b></b><i><u></u></i>';document.body.appendChild(e)}
+        const c=r.dch||0,b=r.boostT>0;
+        const k=b?'b':c>0?(c>=1.9?'2':c>=.9?'1':'0')+Math.round(c*10):'';
+        if(k===_dhK)return;_dhK=k;
+        if(!k){e.style.display='none';return}
+        e.style.display='block';
+        e.querySelector('b').textContent=b?'🔥 TURBO!':c>=1.9?'DRIFT MÁXIMO!':c>=.9?'DRIFT ⚡ solta o C!':'DRIFT';
+        const u=e.querySelector('u');u.style.width=(b?100:Math.min(100,c/1.9*100))+'%';
+        u.style.background=b?'#ff7a00':c>=1.9?'#ff9f1c':c>=.9?'#38bdf8':'#cbd5e1';
+    }
     function drive(r,thr,str,dt){
         if(r.elim){r.s=0;r.nb=false;return}
         if(r.spinT>0){r.spinT-=dt;r.nOn=false;thr=0;str=0;r.s*=Math.exp(-3*dt)}
         const d=r.def,onGrass=r.lat>W/2+CURB_W;
+        let drifting=false;
+        if(r===player){
+            const holdC=!!keys.KeyC&&!r.fin&&!onGrass&&r.spinT<=0&&r.s>d.v*.4&&!(typeof SC!=='undefined'&&SC.active);
+            drifting=holdC&&Math.abs(str)>.2;
+            if(drifting)r.dch=(r.dch||0)+dt;
+            else if(!holdC&&(r.dch||0)>0){
+                if(r.dch>=.9&&r.spinT<=0&&!r.fin){const lv=r.dch>=1.9?2:1;r.boostT=lv===2?1.1:.7;if(window.tbrOnDrift)window.tbrOnDrift(lv)}
+                r.dch=0;
+            }
+            driftHud(r);
+        }
         if(r.lock&&r.nitro>=.25)r.lock=false;
         const nb=r.nOn&&r.nitro>0&&!r.lock;r.nb=nb;
         if(nb){r.nitro=Math.max(0,r.nitro-dt*.35/(d.nit||1));if(r.nitro<=0)r.lock=true;if(thr<=0)thr=1}
         else r.nitro=Math.min(1,r.nitro+dt*(.03+.05*Math.min(1,Math.abs(r.s)/d.v))*(d.nit||1));
 
         const grassCap=onGrass?.42:1;
-        const mx=d.v*grassCap*(nb?1.35:1);
-        const accelMul=(onGrass?.48:1)*(nb?2.4:1);
+        const bo=r.boostT>0;if(bo){r.boostT-=dt;if(thr<=0)thr=1}
+        const mx=d.v*grassCap*(nb?1.35:1)*(bo?1.28:1);
+        const accelMul=(onGrass?.48:1)*(nb?2.4:1)*(bo?2.2:1);
         if(thr>0)r.s+=d.acc*accelMul*thr*dt*Math.max(0,1-r.s/Math.max(1,mx));
         else if(thr<0)r.s=Math.max(-14,r.s-(r.s>0?48:16)*-thr*dt);
 
@@ -5406,18 +5458,19 @@
 
         const sp=Math.min(1,Math.abs(r.s)/12);
         const grip=onGrass?.78:1;
-        r.a+=str*d.h*grip*dt*sp*Math.sign(r.s||1)*(1-.32*Math.min(1,Math.abs(r.s)/d.v));
+        r.a+=str*d.h*grip*dt*sp*Math.sign(r.s||1)*(1-.32*Math.min(1,Math.abs(r.s)/d.v))*(drifting?1.4:1);
 
         const fwdX=Math.sin(r.a),fwdZ=Math.cos(r.a);
+        if(drifting){const sl=2*dt*r.s;r.vx=(r.vx||0)-str*Math.cos(r.a)*sl;r.vz=(r.vz||0)+str*Math.sin(r.a)*sl}
         const damp=Math.exp(-8*dt);
         r.vx=(r.vx||0)*damp;
         r.vz=(r.vz||0)*damp;
         r.x+=(fwdX*r.s+(r.vx||0))*dt;
         r.z+=(fwdZ*r.s+(r.vz||0))*dt;
 
-        const m=r.mesh;m.position.set(r.x,0,r.z);m.rotation.y=r.a;m.rotation.z=-str*Math.min(1,r.s/d.v)*.04;if(r.spinT>0)m.rotation.y=r.a+(1-Math.max(0,r.spinT)/1.6)*Math.PI*4;
+        const m=r.mesh;m.position.set(r.x,0,r.z);r.dvis=THREE.MathUtils.lerp(r.dvis||0,drifting?str*.5:0,1-Math.exp(-10*dt));m.rotation.y=r.a+r.dvis;m.rotation.z=-str*Math.min(1,r.s/d.v)*.04;if(r.spinT>0)m.rotation.y=r.a+(1-Math.max(0,r.spinT)/1.6)*Math.PI*4;
         m.userData.tail.emissiveIntensity=thr<0&&r.s>1?3.5:.9;
-        (m.userData.flames||[]).forEach(f=>{f.visible=nb;if(nb)f.scale.set(1,1,.8+Math.random()*.6)});
+        (m.userData.flames||[]).forEach(f=>{f.visible=nb||bo;if(nb||bo)f.scale.set(1,1,.8+Math.random()*.6)});
         m.userData.spin.forEach(t=>t.rotation[m.userData.f40?'z':'x']+=r.s*dt/(t.userData.r||.46));
         m.userData.front.forEach(w=>w.rotation.y=THREE.MathUtils.lerp(w.rotation.y,str*.45,.25))}
 
@@ -7395,11 +7448,60 @@
         $('cxBtn').onclick=abrirCx;$('cxShop').onclick=abrirCx;
         $('cxClose').onclick=()=>{$('cxModal').style.display='none'};
         function encher(n){OF.barra+=n;while(OF.barra>=4){OF.barra-=4;OF.caixas++;toast('🎁 Você ganhou uma caixa!')}salvar()}
+        const DH=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+        function rng(seed){let a=0;for(const ch of seed)a=(a*31+ch.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+        function gerarDia(dia){
+            const r=rng('tbr'+dia),pick=a=>a[Math.floor(r()*a.length)];
+            const livres=CARS.filter(d=>d.id&&canUseCar(d));
+            const c0=(r()<.5||!livres.length)?{t:'win',q:pick([1,2,3])}:{t:'carwin',q:1,c:ck(pick(livres))};
+            const c1={t:'fin',q:pick([2,3,5])},c2={t:'drift',q:pick([3,5,8])};
+            return {d:dia,ch:[c0,c1,c2],p:[0,0,0],g:[0,0,0],w:[{k:'caixa',v:1},{k:'cash',v:200+c1.q*60},{k:'peca',v:c2.q*3+6}]};
+        }
+        let _ds=null;
+        function DS(){
+            const h=DH();
+            if(!_ds||_ds.d!==h){_ds=rd('tbr_diario_v1',null);if(!_ds||_ds.d!==h){_ds=gerarDia(h);wr('tbr_diario_v1',_ds)}}
+            return _ds;
+        }
+        const nomeCh=c=>c.t==='win'?`Vença ${c.q} corrida${c.q>1?'s':''}`:c.t==='fin'?`Termine ${c.q} corridas`:c.t==='drift'?`Faça ${c.q} turbos de drift (segure C na curva)`:`Vença usando ${(CARS.find(d=>ck(d)===c.c)||{}).n||'o carro do dia'}`;
+        const premioTxt=w=>w.k==='caixa'?`🎁 ${w.v} caixa`:w.k==='cash'?`💵 $ ${w.v}`:`🔩 ${w.v} peças`;
+        function diarioEv(t){
+            const st=DS();let mud=false;
+            st.ch.forEach((c,i)=>{
+                const ok=c.t===t||(c.t==='carwin'&&t==='win'&&ck(CARS[sel])===c.c);
+                if(ok&&st.p[i]<c.q){st.p[i]++;mud=true;if(st.p[i]>=c.q)toast('📅 Desafio completo! Pegue o prêmio.')}
+            });
+            if(mud)wr('tbr_diario_v1',st);
+        }
+        window.tbrOnDrift=lv=>{diarioEv('drift');toast(lv===2?'🔥 Turbo máximo!':'⚡ Turbo de drift!')};
+        function diarioUI(){
+            const st=DS(),n=new Date(),fimDia=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,hh=Math.floor(fimDia/36e5),mm=Math.floor(fimDia%36e5/6e4);
+            $('dlInfo').textContent=`Novos desafios em ${hh}h ${mm}min`;
+            $('dlLista').innerHTML=st.ch.map((c,i)=>{
+                const feito=st.p[i]>=c.q,pego=st.g[i];
+                return `<div class="dlCard${pego?' pego':''}"><div class="dlT">${nomeCh(c)}</div><div class="dlB"><i style="width:${Math.min(100,st.p[i]/c.q*100)}%"></i></div><div class="dlF"><span>${st.p[i]}/${c.q}</span><b>${premioTxt(st.w[i])}</b><button type="button" data-i="${i}"${feito&&!pego?'':' disabled'}>${pego?'✔ Pego':feito?'Pegar!':'Em andamento'}</button></div></div>`;
+            }).join('');
+        }
+        $('dlLista').onclick=e=>{
+            const b=e.target.closest('button');if(!b||b.disabled)return;
+            const st=DS(),i=+b.dataset.i,w=st.w[i];
+            if(st.g[i]||st.p[i]<st.ch[i].q)return;
+            if(w.k==='caixa')OF.caixas+=w.v;else if(w.k==='cash')cash+=w.v;else OF.pecas+=w.v;
+            st.g[i]=1;wr('tbr_diario_v1',st);salvar();toast('Prêmio: '+premioTxt(w));diarioUI();
+        };
+        $('dlBtn').onclick=()=>{diarioUI();$('dlModal').style.display='flex'};
+        $('dlClose').onclick=()=>{$('dlModal').style.display='none'};
+        addEventListener('keydown',e=>{
+            if($('dlModal').style.display!=='flex'||(e.code!=='Enter'&&e.code!=='Escape'))return;
+            e.stopImmediatePropagation();if(e.code==='Escape')$('dlClose').click();
+        },true);
+        setInterval(()=>{const st=DS(),n=st.ch.filter((c,i)=>st.p[i]>=c.q&&!st.g[i]).length||'';if($('dlN').textContent!==String(n))$('dlN').textContent=n},500);
         let fim=false,vit=wins;
         setInterval(()=>{
             const agora=$('end').style.display==='flex';
-            if(agora&&!fim)encher(1);
-            if(wins>vit&&state!=='menu')encher(1);
+            if(agora&&!fim){encher(1);diarioEv('fin')}
+            if(wins>vit&&state!=='menu'){encher(1);diarioEv('win')}
+            if(state==='menu'){const h=$('driftHud');if(h)h.style.display='none'}
             fim=agora;vit=wins;
         },400);
 
@@ -10211,6 +10313,7 @@ const _fechar=closeCars;closeCars=function(r){fecharPagina();_fechar(r)};
 <div class="tbtn t-brake" data-k="ArrowDown">▼</div>
 <div class="tbtn t-gas" data-k="ArrowUp">▲</div>
 <div class="tbtn t-nit" data-k="KeyT,ArrowUp">⚡<small>NITRO</small></div>
+<div class="tbtn t-drift" data-k="KeyC">🌀<small>DRIFT</small></div>
 <div class="tbtn t-act" id="tAct"></div>
 <div id="tRot">📱 Gire o celular para jogar deitado</div>`;
             B.appendChild(root);
