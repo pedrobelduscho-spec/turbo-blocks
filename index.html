@@ -220,6 +220,38 @@
             .ix-race{font-size:clamp(22px,8vw,64px)}
             #ixTitle{top:9vh}
         }
+
+        /* ===== SEQUÊNCIA (streak) ===== */
+        .stk{--c1:#ffd93d;--c2:#ff7a00;--c3:#e63946;display:inline-flex;align-items:center;gap:0;font-family:'Fredoka',sans-serif;font-weight:700;vertical-align:middle;line-height:1}
+        .stk svg{width:34px;height:40px;margin-right:-8px;position:relative;z-index:2;filter:drop-shadow(0 0 6px var(--c2)) drop-shadow(0 2px 0 #0008);transform-origin:50% 90%;animation:stkFlame 1s ease-in-out infinite}
+        .stk b{position:relative;z-index:1;min-width:34px;text-align:center;padding:3px 12px 3px 14px;font-size:20px;color:#fff;background:#1b1b2f;border:3px solid var(--c2);border-radius:999px;box-shadow:0 3px 0 #0007,inset 0 0 10px #ff7a0044;-webkit-text-stroke:0;text-shadow:0 2px 0 #000a}
+        .stk.t2{--c1:#fff3a0;--c2:#ff9f1c;--c3:#ff4d2e}
+        .stk.t3{--c1:#ffe36a;--c2:#ff4d2e;--c3:#c1121f}
+        .stk.t4{--c1:#d6fbff;--c2:#00e5ff;--c3:#3b6cff}
+        .stk.t4 b{box-shadow:0 3px 0 #0007,inset 0 0 12px #00e5ff55,0 0 14px #00e5ff77}
+        .stk.s{transform:scale(.8);transform-origin:right top}
+        @keyframes stkFlame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.1,1.16) rotate(3deg)}}
+        #mstk{display:none;margin-left:8px}
+        #stkHud{position:fixed;top:78px;right:20px;z-index:6;display:none;pointer-events:none}
+        #stkHud.on{display:block;animation:pop .6s ease-out both}
+        .stkCard{margin:12px auto 2px;width:min(430px,92vw);padding:12px 14px 12px;border:4px solid #1b1b2f;border-radius:20px;background:linear-gradient(160deg,#3a1a0c,#1b1b2f 62%);box-shadow:0 0 0 3px #ff7a0066,0 6px 0 #0007;text-shadow:none;position:relative;overflow:hidden;animation:pop .7s .25s ease-out both}
+        .stkCard::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0,#ff7a0055,transparent 65%);pointer-events:none}
+        .stkCard.lost{background:linear-gradient(160deg,#2a2a3a,#1b1b2f);box-shadow:0 0 0 3px #ffffff22,0 6px 0 #0007}
+        .stkCard .sc-top{position:relative;display:flex;align-items:center;justify-content:center;gap:12px}
+        .stkCard .stk svg{width:50px;height:58px;margin-right:-12px}
+        .stkCard .stk b{font-size:34px;padding:4px 18px 4px 20px}
+        .stkCard .sc-t{text-align:left;line-height:1.1}
+        .stkCard .sc-t span{display:block;font-size:13px;letter-spacing:2px;color:#ffb36b}
+        .stkCard .sc-t em{display:block;font-style:normal;font-size:24px;color:#ffd93d}
+        .stkCard.lost .sc-t em{color:#ff8a8a;font-size:19px}
+        .stkCard .sc-pips{position:relative;display:flex;justify-content:center;gap:6px;margin-top:10px}
+        .stkCard .pip{flex:1;max-width:62px;padding:4px 0 3px;border-radius:11px;background:#ffffff14;border:2px solid #ffffff22;color:#ffffff66;font-size:15px;line-height:1.1}
+        .stkCard .pip small{display:block;font-size:10px;opacity:.8}
+        .stkCard .pip.on{background:linear-gradient(#ff9f1c,#e63946);border-color:#ffd93d;color:#fff;box-shadow:0 0 10px #ff7a0099}
+        .stkCard .pip.cur{transform:translateY(-3px) scale(1.12);background:linear-gradient(#ffe36a,#ff7a00);color:#1b1b2f;animation:stkPip .9s ease-in-out infinite}
+        @keyframes stkPip{0%,100%{box-shadow:0 0 8px #ffd93d99}50%{box-shadow:0 0 18px #ffd93d}}
+        .stkCard.lost svg{filter:grayscale(1) brightness(.7);animation:none}
+        .stkCard.lost .stk b{border-color:#777}
     </style>
     <style id="gp-style">
         /* ===== Suporte a controle: destaque de foco, dica e pausa (apenas adições) ===== */
@@ -809,6 +841,7 @@
                 <div class="xpbar"><b id="mxp"></b></div>
             </div>
             <span class="win-pill" id="mwins">🏆 0</span>
+            <span id="mstk" title="Sequência de pódios"></span>
         </div>
         <h1>TURBO BLOCKS</h1>
         <div id="wallet">
@@ -891,6 +924,7 @@
 <div id="hud">
     <div id="liveBoard"><div class="lb-title">CLASSIFICAÇÃO</div><div id="liveRows"></div></div>
     <div id="pos" class="txt"></div>
+    <div id="stkHud"></div>
     <div id="ttHud" class="txt"></div>
     <div id="spd" class="txt"></div>
     <canvas id="mm" width="160" height="160"></canvas>
@@ -4396,6 +4430,46 @@
         kingUnlocked=localStorage.getItem('tbr_king_unlocked')==='1';
     }catch(e){}
     const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
+
+    /* ================= SEQUÊNCIA DE PÓDIOS ================= */
+    const STREAK_BONUS=[0,1,2,4,5,7,10];
+    const streakBonus=n=>n<=0?0:STREAK_BONUS[Math.min(n,6)];
+    const streakKey=()=>'tbr_streak_'+((prof&&prof.id)||'guest');
+    function getStreak(){try{return Math.max(0,+localStorage.getItem(streakKey())||0)}catch(e){return 0}}
+    function setStreak(n){try{localStorage.setItem(streakKey(),String(n))}catch(e){}}
+    const streakTier=n=>n>=6?'t4':n>=4?'t3':n>=2?'t2':'t1';
+    function flameSVG(){
+        return '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2C22 12 34 17 34 31c0 9-6.5 15-14 15S6 40 6 31c0-6 3-9 5-12 1 4 3 6 5 6-2-9 0-17 4-23z" fill="var(--c3)" stroke="#1b1b2f" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 17c1 6 8 9 8 17 0 5-3.8 8.5-8 8.5S12 39 12 34c0-3.5 1.8-5.5 3.2-7.5.6 2.2 1.6 3.4 3 3.6C17 25 18 21 20 17z" fill="var(--c2)"/><path d="M20 29c.6 3.4 4.4 5 4.4 8.6 0 2.6-2 4.4-4.4 4.4s-4.4-1.8-4.4-4.4c0-2 1-3.2 1.8-4.4.4 1.2.9 1.8 1.6 2 .1-2.4.7-4.6 1-5.8z" fill="var(--c1)"/></svg>';
+    }
+    function streakBadge(n,small){return `<span class="stk ${streakTier(n)}${small?' s':''}">${flameSVG()}<b>${n}</b></span>`}
+    function renderStreakUI(){
+        const n=getStreak(),m=$('mstk'),h=$('stkHud');
+        if(m){m.style.display=n>0?'inline-flex':'none';m.innerHTML=n>0?streakBadge(n,false):'';m.title='Sequência de pódios: '+n+(n>0?' (bônus +'+streakBonus(n)+' 🏆)':'')}
+        if(h){h.innerHTML=n>0?streakBadge(n,false):'';h.classList.toggle('on',n>0)}
+    }
+    /* Chamado no fim de uma corrida valendo. pos = colocação do jogador. Retorna {bonus,streak,card} */
+    function streakResolve(pos){
+        const old=getStreak();
+        if(pos>=1&&pos<=3){
+            const n=old+1,b=streakBonus(n);
+            setStreak(n);
+            if(b>0){wins+=b;try{localStorage.setItem('tbr_wins',wins)}catch(e){}}
+            return {bonus:b,streak:n,card:streakCardHTML(n,b,false,old)};
+        }
+        setStreak(0);
+        return {bonus:0,streak:0,card:old>0?streakCardHTML(0,0,true,old):''};
+    }
+    function streakUnlocks(b){
+        let h='';if(b>0)CARS.forEach(c=>{if(c.unlock&&(wins-b)<c.unlock&&wins>=c.unlock)h+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
+        return h;
+    }
+    function streakCardHTML(n,b,lost,old){
+        if(lost){
+            return `<div class="stkCard lost"><div class="sc-top">${streakBadge(old,false)}<div class="sc-t"><span>SEQUÊNCIA PERDIDA</span><em>Fique no pódio (1º ao 3º) pra recomeçar!</em></div></div></div>`;
+        }
+        const pips=[1,2,3,4,5,6].map(k=>{const on=n>=k,cur=Math.min(n,6)===k;return `<div class="pip${on?' on':''}${cur?' cur':''}">+${STREAK_BONUS[k]}<small>${k===6?'6+':k}</small></div>`}).join('');
+        return `<div class="stkCard"><div class="sc-top">${streakBadge(n,false)}<div class="sc-t"><span>SEQUÊNCIA DE PÓDIOS</span><em>+${b} 🏆 de bônus!</em></div></div><div class="sc-pips">${pips}</div></div>`;
+    }
     const fmtMoney=v=>`$ ${Math.max(0,Math.floor(+v||0)).toLocaleString('pt-BR')}`;
     const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
     const cleanId=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -4539,6 +4613,7 @@
         if($('men'))$('men').textContent=prof?prof.name+(isAdmUser()?' ★ ADM':''):'';
         if($('mwins'))$('mwins').textContent=`🏆 ${wins}`;
         if($('mcash'))$('mcash').textContent=fmtMoney(cash);
+        try{renderStreakUI()}catch(e){}
         if($('mid'))$('mid').textContent=prof?'ID: '+prof.id:'';
         const rk=rankOf(wins),col=(CLASS_DEF.find(x=>x.n===rk.cur.n)||CLASS_DEF[0]).c;
         if($('mrank')){$('mrank').style.color=col;$('mrank').textContent=`Classe ${rk.cur.n} · XP ${wins}${rk.nx?' / '+rk.nx.min:' (nível máximo)'}`}
@@ -5244,8 +5319,10 @@
         player.finTime=raceT;
         state='done';
         const elimLapDisp=player.elimLap||1;
+        const stkE=cupActive?null:streakResolve(99);
         $('endt').innerHTML=`<div class="vit">ELIMINADO!</div>
-      <div style="font-size:22px;margin-top:4px;color:#ff8a8a">Você ficou em último na Volta ${elimLapDisp} e saiu da disputa.</div>`;
+      <div style="font-size:22px;margin-top:4px;color:#ff8a8a">Você ficou em último na Volta ${elimLapDisp} e saiu da disputa.</div>`+(stkE?stkE.card:'');
+        renderStreakUI();
         renderEndStandings(getSortedRacers());
         $('end').style.display='flex';
     }
@@ -5325,6 +5402,7 @@
         }else if(winner){
             ex+=`<div style="font-size:19px;opacity:.9;margin-top:4px">Campeão de gemas: <b>${winner.name}</b> (💎 ${winner.gems||0})</div>`;
         }
+        if(!cupActive){const stkG=streakResolve(myGems>0?myRank:99);ex+=stkG.card+streakUnlocks(stkG.bonus);syncWalletStorage();renderProfileHeader()}
         if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
         won=win;
         $('endt').innerHTML=(win?'<div class="vit">REI DAS GEMAS!</div>':'<div class="vit">FIM DO PIQUE-GEMA!</div>')+ex;
@@ -7072,6 +7150,11 @@
                 }
             }
             CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})
+        }
+        if(ranked&&!cupActive&&!timeTrial){
+            const stkR=streakResolve(pos);
+            ex+=stkR.card+streakUnlocks(stkR.bonus);
+            syncWalletStorage();renderProfileHeader();
         }
         if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
         won=win||rec;$('endt').innerHTML=(win?'<div class="vit">VITÓRIA!</div>':rec?'<div class="vit">NOVO RECORDE!</div>':timeTrial?`<div class="vit">${activeLaps} VOLTAS COMPLETAS!</div>`:`Você terminou em ${pos}º lugar!`)+ex;
