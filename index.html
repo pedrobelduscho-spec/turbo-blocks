@@ -10493,7 +10493,27 @@
             D.seasons.unshift({s:D.season,l,pts:D.pts,cash:cash_,title:l>=5});addCash(cash_);
             D.season=season();D.pts=Math.floor(D.pts*.6);D.peak=lg(D.pts);toast(`Temporada encerrada! Recompensa ${LG[l][0]}: ${fmtMoney(cash_)}`);save()}
         return D}
-    const save=()=>{try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}};
+    const save=()=>{D.t=Date.now();store();push()};
+    const store=()=>{try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}};
+    /* ---------- nuvem: ranked/{uid} ---------- */
+    let synced=null,busy=false,warned=false;
+    const fb=()=>{try{const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;return u?{uid:u.uid,col:firebase.firestore().collection('ranked')}:null}catch(e){return null}};
+    const fail=()=>{if(!warned){warned=true;toast('Ranqueada salva só neste aparelho (nuvem indisponível).')}};
+    function push(){const f=fb();if(!f||synced!==f.uid+DK)return;D.uid=f.uid;store();
+        f.col.doc(f.uid).set({nome:String(prof?prof.name:'Jogador').slice(0,16),pts:D.pts,icon:D.icon,season:D.season,t:D.t||0,data:JSON.stringify({...D,pend:null})}).catch(fail)}
+    async function cloudSync(){const f=fb();if(!f||busy||active)return;load();const tag=f.uid+DK;if(synced===tag)return;busy=true;
+        try{const c=(await f.col.doc(f.uid).get()).data(),other=D.uid&&D.uid!==f.uid;
+            if(tag===f.uid+key()&&!active){
+                if(c&&(other||c.t>(D.t||0))){D=Object.assign(D,JSON.parse(c.data),{uid:f.uid,pend:null});store()}
+                else if(other){Object.assign(D,{pts:0,best:0,peak:0,icon:0,hist:[],seasons:[],pend:null,t:0})}
+                synced=tag;push()}
+        }catch(e){fail()}busy=false}
+    async function top(){const f=fb(),box=()=>ui.querySelector('#rkTop');
+        if(!f){box().textContent='Entre na sua conta para ver o ranking.';return}
+        try{const q=await f.col.orderBy('pts','desc').limit(100).get();if(!box())return;
+            box().innerHTML=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.season===season()).slice(0,20).map((x,i)=>`<div class="row"><span>${i+1}º</span>${art(IC,Math.max(0,Math.min(7,x.icon|0)),28)}<b>${escH(x.nome)}${x.id===f.uid?' (você)':''}</b><span>${x.pts|0} pts</span></div>`).join('')||'Ninguém pontuou nesta temporada ainda.'}
+        catch(e){if(box())box().textContent='Não foi possível carregar o ranking. Confira as regras do Firebase.'}}
+    try{if(window.firebase&&firebase.apps.length)firebase.auth().onAuthStateChanged(()=>{synced=null;setTimeout(cloudSync,0)})}catch(e){}
     function apply(pend,pos,note,bonus=0){
         const L=lg(D.pts),base=[32,20,10,-4,-12,-18][pos-1]??-18;
         const diff=Math.max(-5,Math.min(6,Math.round((pend.avg-D.pts)/50)));
@@ -10534,13 +10554,14 @@
         ui.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v))};
     const bar=()=>{const l=lg(D.pts),n=LG[l+1];return`<div class="bar"><i style="width:${n?(D.pts-LG[l][1])/(n[1]-LG[l][1])*100:100}%"></i></div><div>${D.pts} pontos${n?`. Faltam ${n[1]-D.pts} para ${n[0]}`:'. Liga máxima'}</div>`};
     function menu(tab='arena'){
-        load();const l=lg(D.pts);let h=`<nav>${[['arena','Arena'],['icons','Ligas e ícones'],['hist','Histórico'],['season','Temporada']].map(t=>`<button data-a="tab" data-v="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}</button>`).join('')}<button data-a="close">Fechar</button></nav>`;
+        load();cloudSync();const l=lg(D.pts);let h=`<nav>${[['arena','Arena'],['icons','Ligas e ícones'],['hist','Histórico'],['top','Ranking'],['season','Temporada']].map(t=>`<button data-a="tab" data-v="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}</button>`).join('')}<button data-a="close">Fechar</button></nav>`;
         if(tab==='arena')h+=`<div class="emb">${art(EM,l,200)}</div><h2>Liga ${LG[l][0]}</h2>${bar()}<button class="go" data-a="find">Procurar partida</button><div>${art(IC,D.icon,56)}<br>${escH(prof?prof.name:'Você')}. Melhor liga: ${LG[D.best][0]}</div>`;
         if(tab==='icons')h+=`<div class="g">${LG.map((g,i)=>{const no=i>D.best;return`<div class="c">${art(EM,i,82,no)}${art(IC,i,66,no)}<br><b>${g[0]}</b><br><small>${g[1]} pontos</small><br>${no?'🔒 Bloqueado':`<button data-a="eq" data-v="${i}" aria-pressed="${D.icon===i}">${D.icon===i?'Equipado':'Equipar'}</button>`}</div>`}).join('')}</div>`;
         if(tab==='hist')h+=D.hist.length?D.hist.map(x=>`<div class="row"><span>${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${x.note||x.pos+'º lugar'} (${x.on?'online':'bots'})</span><b style="color:${x.d<0?'#ff8a8a':'#7dffb0'}">${x.d>0?'+':''}${x.d}</b></div>`).join(''):'<p>Nenhuma partida ainda. Procure a primeira na Arena.</p>';
         if(tab==='season'){const n=new Date(),ms=new Date(n.getFullYear(),n.getMonth()+1,1)-n;
             h+=`<h2>Temporada ${D.season}</h2><p>Termina em ${Math.floor(ms/864e5)}d ${Math.floor(ms/36e5)%24}h ${Math.floor(ms/6e4)%60}min</p>${LG.map((g,i)=>`<div class="row"><span style="color:${g[2]}">${g[0]}${i===D.peak?' (seu auge)':''}</span><span>${fmtMoney(REW[i]*WIN_CASH_REWARD)}${i>=5?' + título exclusivo':''}</span></div>`).join('')}<h2>Temporadas anteriores</h2>${D.seasons.map(s=>`<div class="row"><span>${s.s}</span><span>${s.title?'🏆 Título ':''}${LG[s.l][0]}</span><b>${s.pts} pts</b></div>`).join('')||'<p>Esta é sua primeira temporada.</p>'}`}
-        show(h,l)}
+        if(tab==='top')h+='<h2>Ranking da temporada</h2><div id="rkTop">Carregando…</div>';
+        show(h,l);if(tab==='top')top()}
 
     /* ---------- matchmaking online (PeerJS), bots completam ---------- */
     let S=null,active=false,starting=false;
