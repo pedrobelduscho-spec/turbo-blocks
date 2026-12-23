@@ -10698,6 +10698,13 @@ const KEY='tbr_x_v1',Q=i=>document.getElementById(i),esc=s=>String(s).replace(/[
 const EM={joia:['👍','Joinha'],riso:['😂','Risada'],uau:['😮','Surpresa'],carro:['🏎️','Acelerando'],choro:['😭','Choro'],raiva:['😡','Raiva'],fogo:['🔥','Foguinho'],conf:['😎','Confiante'],derr:['💀','Derrota'],vit:['✌️','Vitória'],trof:['🏆','Troféu'],coroa:['👑','Coroa']};
 const ROAD=[[1,'c',100],[3,'e','choro'],[5,'t','Piloto Novato'],[10,'e','raiva'],[15,'c',300],[25,'e','fogo'],[40,'e','conf'],[60,'e','derr'],[80,'t','Ás do Asfalto'],[100,'e','vit'],[150,'e','trof'],[200,'e','coroa'],[300,'t','Lenda Turbo']];
 const ML=[0,100,250,500,900,1400];
+const TT={400:'Corredor Épico',2000:'Rei da Estrada',5000:'Lendário das Pistas',10000:'Insano Absoluto'};
+const RANK={100:'Raro',400:'Épico',5000:'Lendário',10000:'Insano'};
+[400,...Array.from({length:39},(_,i)=>500+i*250)].forEach(n=>ROAD.push([n,TT[n]?'t':'c',TT[n]||n*10]));
+[5000,10000].forEach(n=>ROAD.push([n,'c',n*10,'b']));
+ROAD.sort((a,b)=>a[0]-b[0]);
+const road=()=>{const r=[...ROAD];for(let n=10500;n<=wins+1500;n+=500)r.push([n,'c',2000]);return r};
+let solo=false;
 const all=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const pid=()=>(prof&&prof.id)||'guest';
 const load=()=>Object.assign({claim:[],em:['joia','riso','uau','carro'],eq:['joia','riso','uau','carro'],titles:[],title:'',cars:{}},all()[pid()]);
@@ -10730,9 +10737,9 @@ let tab='road',car=0;
 function sync(){
  if(!prof||!prof.id)return;
  const d=load(),got=[];let cash_=0;
- ROAD.forEach(([n,t,v])=>{if(wins<n||d.claim.includes(n))return;d.claim.push(n);got.push(rew(t,v));
+ road().forEach(([n,t,v,b])=>{const id=b?n+'b':n;if(wins<n||d.claim.includes(id))return;d.claim.push(id);if(t!=='c')got.push(rew(t,v));
   if(t==='c')cash_+=v;else if(t==='e'){if(!d.em.includes(v))d.em.push(v)}else if(!d.titles.includes(v))d.titles.push(v)});
- if(got.length){save(d);if(cash_)addCash(cash_);celebrate(got)}
+ if(got.length){save(d);if(cash_){addCash(cash_);got.unshift(rew('c',cash_.toLocaleString('pt-BR')))}celebrate(got)}
 }
 function celebrate(list){pop.innerHTML='<div class="txc"><h2>Recompensa!</h2>'+list.map(r=>`<div class="txi">${r[0]}</div><b>${esc(r[1])}</b>`).join('')+'<br><button>Coletar</button></div>';pop.style.display='block';pop.querySelector('button').onclick=()=>pop.style.display='none'}
 
@@ -10740,18 +10747,18 @@ function mastery(c,d){const m=d.cars[ck(c)]||{p:0,r:0},l=lv(m.p),a=ML[l-1],b=ML[
  return `<div class="txc" style="border-color:${col(c)};box-shadow:0 0 18px ${col(c)}88"><b style="font-size:19px">🏎️ ${esc(c.n)}</b><div>Maestria ${l} de ${ML.length}, ${m.r} corridas</div><div class="txbar"><i style="width:${b?(m.p-a)/(b-a)*100:100}%;background:${col(c)}"></i></div><small>${b?`${m.p}/${b} pontos. Próxima: ${esc(mrew(c)[l-1][1])}`:'Maestria máxima! 👑'}</small></div>`}
 
 function render(){
- const d=load(),i=ROAD.findIndex(r=>r[0]>wins),nx=ROAD[i],pv=i<0?300:i?ROAD[i-1][0]:0;
- let h=`<button data-x>✕ Fechar</button><h2>${tab==='road'?'Estrada dos Troféus':'Perfil de '+esc(prof?prof.name:'piloto')}</h2>`+[['road','🏆 Estrada'],['prof','👤 Perfil'],['em','😎 Emotes'],['tit','🎖️ Títulos'],['mas','🏎️ Maestria']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
- if(tab==='road')h+=`<div class="txc"><div class="txi">🏆 ${wins}</div><div class="txbar"><i style="width:${nx?(wins-pv)/(nx[0]-pv)*100:100}%"></i></div>${nx?`Faltam ${nx[0]-wins} para o próximo marco`:'Estrada completa!'}</div><div class="txroad">`+ROAD.slice().reverse().map(([n,t,v])=>{const r=rew(t,v),ok=wins>=n;return `<div class="txc txn ${ok?'ok':''}"><div class="txi">${r[0]}</div><b>🏆 ${n}</b><br><small>${esc(r[1])}<br>${ok?'✅ Conquistado':'🔒 Bloqueado'}</small></div>`}).join('')+'</div>';
+ const d=load(),R=road(),i=R.findIndex(r=>r[0]>wins),nx=R[i],pv=i?R[i-1][0]:0;
+ let h=solo?`<button data-x>✕ Voltar ao carro</button><h2>Maestria do carro</h2>`:`<button data-x>✕ Fechar</button><h2>${tab==='road'?'Estrada dos Troféus':'Perfil de '+esc(prof?prof.name:'piloto')}</h2>`+[['road','🏆 Estrada'],['prof','👤 Perfil'],['em','😎 Emotes'],['tit','🎖️ Títulos'],['mas','🏎️ Maestria']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+ if(tab==='road')h+=`<div class="txc"><div class="txi">🏆 ${wins}</div><div class="txbar"><i style="width:${nx?(wins-pv)/(nx[0]-pv)*100:100}%"></i></div>${nx?`Faltam ${nx[0]-wins} para o próximo marco`:'Estrada completa!'}</div><div class="txroad">`+R.map(([n,t,v,b])=>{const r=rew(t,t==='c'?v.toLocaleString('pt-BR'):v),ok=wins>=n;return (RANK[n]&&!b?`<h2 style="position:relative;background:#171a4a;border-radius:12px;padding:6px">${RANK[n]}</h2>`:'')+`<div class="txc txn ${ok?'ok':''}"><div class="txi">${r[0]}</div><b>🏆 ${n}</b><br><small>${esc(r[1])}<br>${ok?'✅ Conquistado':'🔒 Bloqueado'}</small></div>`}).join('')+'</div>';
  if(tab==='prof'){const glow=CARS.find(c=>lv((d.cars[ck(c)]||{}).p||0)>=4);
   h+=`<div class="txc" ${glow?`style="box-shadow:0 0 30px ${col(glow)}"`:''}><div class="txi">🏁</div><h2>${esc(prof?prof.name:'')}</h2><b style="color:#ffd43b">${esc(d.title||'Sem título equipado')}</b><p>🏆 ${wins}, ${d.titles.length} títulos</p><div class="txi">${d.eq.map(k=>EM[k][0]).join(' ')}</div></div>`+CARS.filter(c=>d.cars[ck(c)]).map(c=>mastery(c,d)).join('')}
  if(tab==='em')h+=`<p>Equipados ${d.eq.length}/4. Toque para equipar ou remover.</p><div class="txg">`+Object.entries(EM).map(([k,v])=>`<button data-em="${k}" class="${d.eq.includes(k)?'on':''}" ${d.em.includes(k)?'':'disabled style="opacity:.4"'}><div class="txi">${v[0]}</div>${v[1]}${d.em.includes(k)?'':' 🔒'}</button>`).join('')+'</div>';
  if(tab==='tit'){const list=[...ROAD.filter(r=>r[1]==='t').map(r=>[r[2],'#ffc93c','Estrada: '+r[0]+' troféus']),...CARS.flatMap(c=>[['Aprendiz '+c.n,col(c),'Maestria 2 do '+c.n],[carTitle(c),col(c),'Maestria máxima do '+c.n]])];
   h+='<div class="txg">'+list.map(([n,k,how])=>{const ok=d.titles.includes(n);return `<button data-t="${esc(n)}" ${ok?'':'disabled'} style="background:linear-gradient(150deg,${k},#171a4a 75%);opacity:${ok?1:.45}"><div class="txi">${ok?'🎖️':'🔒'}</div>${esc(n)}<br><small>${d.title===n?'✅ Equipado':esc(how)}</small></button>`}).join('')+'</div>'}
- if(tab==='mas'){const c=CARS[car];h+=`<button data-c="-1">◀</button><button data-c="1">▶</button>${mastery(c,d)}`+mrew(c).map((r,k)=>`<div class="txc"><span class="txi">${r[0]}</span><br><b>Nível ${k+2}: ${esc(r[1])}</b><br>${lv((d.cars[ck(c)]||{}).p||0)>=k+2?'✅ Desbloqueado':'🔒 '+ML[k+1]+' pontos'}</div>`).join('')}
+ if(tab==='mas'){const c=CARS[car];h+=`<button data-c="-1">◀</button><button data-c="1">▶</button>${mastery(c,d)}`+mrew(c).map((r,k)=>{const ok=lv((d.cars[ck(c)]||{}).p||0)>=k+2,tn=r[1].startsWith('Título ')?r[1].slice(7):'';return `<div class="txc"><span class="txi">${r[0]}</span><br><b>Nível ${k+2}: ${esc(r[1])}</b><br>${lv((d.cars[ck(c)]||{}).p||0)>=k+2?'✅ Desbloqueado':'🔒 '+ML[k+1]+' pontos'}${ok&&tn?`<br><button data-t="${esc(tn)}">${d.title===tn?'✅ Equipado':'Equipar título'}</button>`:''}</div>`}).join('')}
  page.innerHTML='<div>'+h+'</div>';
 }
-function open(t){tab=t;sync();render();page.style.display='block';page.scrollTop=0}
+function open(t,one){solo=!!one;tab=t;sync();render();page.style.display='block';page.scrollTop=0;const c=page.querySelector('.txn:not(.ok)');if(c&&t==='road')c.scrollIntoView({block:'center'})}
 page.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset,d=load();
  if('x'in s){page.style.display='none';return}
  if(s.tab)tab=s.tab;if(s.c)car=(car+ +s.c+CARS.length)%CARS.length;
@@ -10778,9 +10785,12 @@ setInterval(()=>{
  const racing=Q('hud').style.display==='block'&&state!=='menu';
  if(racing!==was){was=racing;tray.style.display=racing?'flex':'none';if(racing){const d=load();tray.innerHTML=d.eq.map(k=>`<button data-k="${k}" aria-label="${EM[k][1]}">${EM[k][0]}</button>`).join('');if(d.title&&prof)broadcastPeers({t:'tx_id',who:prof.name,title:d.title})}}
  if(state==='menu'&&pop.style.display!=='block')sync();
- let box=Q('txm');if(!box){box=document.createElement('div');box.id='txm';Q('carProg').after(box);box.onclick=()=>{car=sel;open('mas')}}
- const h=mastery(CARS[sel],load());if(h!==shown){shown=h;box.innerHTML=h}
+ let box=Q('txm');if(!box){box=document.createElement('div');box.id='txm';Q('carProg').after(box);box.onclick=()=>{car=sel;open('mas',1)}}
+ const h=mastery(CARS[sel],load());if(h!==shown){shown=h;box.innerHTML=h+'<button type="button" style="width:100%;padding:10px;border:0;border-radius:12px;font-weight:700;background:linear-gradient(#ffb52e,#f0660a);color:#fff;cursor:pointer">⭐ Ver maestria deste carro</button>'}
 },700);
+const pb=document.createElement('button');pb.type='button';pb.textContent='⭐ Maestria';
+pb.style.cssText='position:absolute;right:10px;top:30%;z-index:60;padding:12px 14px;border:2px solid #fff8;border-radius:14px;font-weight:700;color:#fff;background:linear-gradient(#ffb52e,#f0660a);cursor:pointer';
+pb.onclick=e=>{e.stopPropagation();car=sel;open('mas',1)};Q('carPage').appendChild(pb);
 return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
 })();
 </script>
