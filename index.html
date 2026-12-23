@@ -10981,7 +10981,7 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
         const CONFIG={apiKey:"AIzaSyAbpVc6vWFoFaSfASJA-luFizzC_S2EcPQ",authDomain:"turbo-blocks.firebaseapp.com",projectId:"turbo-blocks",appId:"1:576588699347:web:f40629216fe9611bf32626"};
 
         const $=id=>document.getElementById(id), ok=CONFIG.apiKey&&window.firebase;
-        let auth,db,user=null,busy=false;
+        let auth,db,user=null;
         const ler=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
         const chaves=()=>Object.keys(localStorage).filter(k=>k.startsWith('tbr_')).sort();
         const foto=()=>JSON.stringify(chaves().map(k=>[k,localStorage.getItem(k)]));
@@ -10990,32 +10990,42 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
         let logando=false;
         const noMenu=()=>$('fbtn')&&$('fbtn').offsetParent!==null;
 
-        async function sync(){
-            if(!user||busy)return; busy=true;
+        let emCurso=null,erroPub='';
+        const sync=()=>emCurso||(emCurso=rodaSync().finally(()=>emCurso=null));
+        async function publica(t){
             try{
-                const ref=db.collection('saves').doc(user.uid), r=(await ref.get()).data();
-                const m=ler('tbcloud',{}), atual=foto();
-                if(r&&(m.uid!==user.uid||m.rev!==r.rev)){           // a nuvem é mais nova: baixa
+                const nome=nomeDe(user), chave=user.uid+'|'+t+'|'+nome;
+                if(ler('tbpub','')===chave){erroPub='';return}
+                const p={nome,pid:ler('tbr_prof',{}).id||'',trofeus:t};
+                if(ler('tbpais','BR')==='BR')p.trofeusBR=t;
+                await db.collection('players').doc(user.uid).set(p,{merge:true});
+                localStorage.setItem('tbpub',JSON.stringify(chave));erroPub='';
+            }catch(e){erroPub=e.code||e.message;console.warn('ranking',e)}
+        }
+        async function rodaSync(){
+            if(!user)return;
+            let r,m;
+            try{r=(await db.collection('saves').doc(user.uid).get()).data();m=ler('tbcloud',{})}
+            catch(e){console.warn('save',e);await publica(trofeus());return}
+            const atrasado=r&&(m.uid!==user.uid||m.rev!==r.rev);
+            let t=trofeus();
+            if(atrasado){try{t=Math.floor(+(new Map(JSON.parse(r.data)).get('tbr_wins'))||0)}catch(e){}}
+            await publica(t);   /* o ranking vai primeiro: não depende do save dar certo */
+            try{
+                if(atrasado){                                        // a nuvem é mais nova: baixa
                     if(!noMenu())return;
                     chaves().forEach(k=>localStorage.removeItem(k));
                     JSON.parse(r.data).forEach(([k,v])=>localStorage.setItem(k,v));
                     localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev:r.rev,snap:foto()}));
                     location.reload(); return;
                 }
-                const mudou=!r||m.snap!==atual;
-                if(mudou){                                          // este aparelho mudou: envia
+                const atual=foto();
+                if(!r||m.snap!==atual){                              // este aparelho mudou: envia
                     const rev=(r?r.rev:0)+1;
-                    await ref.set({data:atual,rev});
+                    await db.collection('saves').doc(user.uid).set({data:atual,rev});
                     localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev,snap:atual}));
                 }
-                if(!mudou&&ler('tbcloud',{}).pub===trofeus()+'|'+nomeDe(user))return; // nada novo: não gasta gravação
-                const nome=nomeDe(user), t=trofeus(), br=ler('tbpais','BR')==='BR';
-                const p={nome,pid:ler('tbr_prof',{}).id||'',trofeus:t};
-                if(br)p.trofeusBR=t;
-                await db.collection('players').doc(user.uid).set(p,{merge:true});
-                localStorage.setItem('tbcloud',JSON.stringify({...ler('tbcloud',{}),pub:t+'|'+nome}));
-            }catch(e){console.warn('sync',e)}
-            finally{busy=false}
+            }catch(e){console.warn('save',e)}
         }
 
         const el=(tag,classe,texto)=>{const e=document.createElement(tag);if(classe)e.className=classe;if(texto!=null)e.textContent=texto;return e};
@@ -11029,7 +11039,7 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
                 L.forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));
                     d.append(el('b','',['🥇','🥈','🥉'][x.pos-1]||x.pos+'º'),el('span','',x.nome+(x.eu?' (você)':'')),el('b','','🏆 '+x.t));ol.append(d)});
                 const eu=L.find(x=>x.eu);
-                $('tbPos').textContent=eu?`${eu.pos}º lugar ${br?'no Brasil':'no mundo'}`:(br&&ler('tbpais','BR')!=='BR'?'Ranking só do Brasil':'Fora do top 100');
+                $('tbPos').textContent=erroPub?'⚠️ Seus troféus não foram enviados ('+erroPub+')':eu?`${eu.pos}º lugar ${br?'no Brasil':'no mundo'}`:(br&&ler('tbpais','BR')!=='BR'?'Ranking só do Brasil':'Fora do top 100');
             }catch(e){ol.textContent='Sem conexão. Tente de novo.'}
         }
 
@@ -11107,6 +11117,7 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
                 if(!u&&!localStorage.getItem('tbsaiu'))auth.signInAnonymously().catch(e=>console.warn('anon',e));
                 if($('tbOn').style.display==='flex')tela();else sync()});
             setInterval(sync,20000);
+            document.addEventListener('visibilitychange',()=>sync());
         }
     })();
 </script>
