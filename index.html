@@ -4448,7 +4448,7 @@ return root;
     function streakBadge(n,small){return `<span class="stk ${streakTier(n)}${small?' s':''}">${flameSVG()}<b>${n}</b></span>`}
     function renderStreakUI(){
         const n=getStreak(),m=$('mstk'),h=$('stkHud');
-        if(m){m.style.display=n>0?'inline-flex':'none';m.innerHTML=n>0?streakBadge(n,false):'';m.title='Sequência de pódios: '+n+(n>0?' (bônus +'+streakBonus(n)+' 🏆)':'')}
+        if(m){m.style.display=n>0?'inline-flex':'none';m.innerHTML=n>0?streakBadge(n,false):'';m.title='Sequência de vitórias: '+n+(n>0?' (bônus +'+streakBonus(n)+' 🏆)':'')}
         if(h){h.innerHTML=n>0?streakBadge(n,false):'';h.classList.toggle('on',n>0)}
     }
     /* Chamado no fim de uma corrida valendo. pos = colocação do jogador. Retorna {bonus,streak,card} */
@@ -4463,16 +4463,22 @@ return root;
         setStreak(0);
         return {bonus:0,streak:0,card:old>0?streakCardHTML(0,0,true,old):''};
     }
+    function streakModo(venceu){
+        const r=streakResolve(venceu?1:99);
+        syncWalletStorage();renderProfileHeader();renderStreakUI();
+        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+        return r.card+streakUnlocks(r.bonus);
+    }
     function streakUnlocks(b){
         let h='';if(b>0)CARS.forEach(c=>{if(c.unlock&&(wins-b)<c.unlock&&wins>=c.unlock)h+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
         return h;
     }
     function streakCardHTML(n,b,lost,old){
         if(lost){
-            return `<div class="stkCard lost"><div class="sc-top">${streakBadge(old,false)}<div class="sc-t"><span>SEQUÊNCIA PERDIDA</span><em>Fique no pódio (1º ao 3º) pra recomeçar!</em></div></div></div>`;
+            return `<div class="stkCard lost"><div class="sc-top">${streakBadge(old,false)}<div class="sc-t"><span>SEQUÊNCIA PERDIDA</span><em>Vença (ou faça pódio na corrida) pra recomeçar!</em></div></div></div>`;
         }
         const pips=[1,2,3,4,5,6].map(k=>{const on=n>=k,cur=Math.min(n,6)===k;return `<div class="pip${on?' on':''}${cur?' cur':''}">+${STREAK_BONUS[k]}<small>${k===6?'6+':k}</small></div>`}).join('');
-        return `<div class="stkCard"><div class="sc-top">${streakBadge(n,false)}<div class="sc-t"><span>SEQUÊNCIA DE PÓDIOS</span><em>+${b} 🏆 de bônus!</em></div></div><div class="sc-pips">${pips}</div></div>`;
+        return `<div class="stkCard"><div class="sc-top">${streakBadge(n,false)}<div class="sc-t"><span>SEQUÊNCIA DE VITÓRIAS</span><em>+${b} 🏆 de bônus!</em></div></div><div class="sc-pips">${pips}</div></div>`;
     }
     const fmtMoney=v=>`$ ${Math.max(0,Math.floor(+v||0)).toLocaleString('pt-BR')}`;
     const gen=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
@@ -5323,7 +5329,7 @@ return root;
         player.finTime=raceT;
         state='done';
         const elimLapDisp=player.elimLap||1;
-        const stkE=cupActive?null:streakResolve(99);
+        const stkE=streakResolve(99);
         $('endt').innerHTML=`<div class="vit">ELIMINADO!</div>
       <div style="font-size:22px;margin-top:4px;color:#ff8a8a">Você ficou em último na Volta ${elimLapDisp} e saiu da disputa.</div>`+(stkE?stkE.card:'');
         renderStreakUI();
@@ -5406,7 +5412,7 @@ return root;
         }else if(winner){
             ex+=`<div style="font-size:19px;opacity:.9;margin-top:4px">Campeão de gemas: <b>${winner.name}</b> (💎 ${winner.gems||0})</div>`;
         }
-        if(!cupActive){const stkG=streakResolve(myGems>0?myRank:99);ex+=stkG.card+streakUnlocks(stkG.bonus);syncWalletStorage();renderProfileHeader()}
+        {const stkG=streakResolve(myGems>0?myRank:99);ex+=stkG.card+streakUnlocks(stkG.bonus);syncWalletStorage();renderProfileHeader()}
         if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
         won=win;
         $('endt').innerHTML=(win?'<div class="vit">REI DAS GEMAS!</div>':'<div class="vit">FIM DO PIQUE-GEMA!</div>')+ex;
@@ -7092,7 +7098,7 @@ return root;
                 ex+=`<div style="font-size:20px;color:#ff8a8a;margin-top:6px">O Rei do Asfalto cruzou na frente (${pos}º lugar). Tente a Corrida contra o Rei de novo!</div>`;
             }
             won=beatKing;
-            $('endt').innerHTML=(beatKing?'<div class="vit">REI DERROTADO!</div>':'<div class="vit">DERROTA DO REI!</div>')+ex;
+            $('endt').innerHTML=(beatKing?'<div class="vit">REI DERROTADO!</div>':'<div class="vit">DERROTA DO REI!</div>')+ex+streakModo(beatKing);
             renderEndStandings(getSortedRacers());
             $('end').style.display='flex';
             return;
@@ -7129,7 +7135,7 @@ return root;
                     lapTimes.map((lt,idx)=>`• Volta ${idx+1}: <b>${fmt(lt)}</b>`).join(' · ')+'</div>';
             }
             won=beat;
-            $('endt').innerHTML=(beat?'<div class="vit">+'+WIN_POINTS+' VITÓRIAS!</div>':'<div class="vit">QUASE LÁ!</div>')+ex;
+            $('endt').innerHTML=(beat?'<div class="vit">+'+WIN_POINTS+' VITÓRIAS!</div>':'<div class="vit">QUASE LÁ!</div>')+ex+streakModo(beat);
             renderEndStandings(getSortedRacers());
             $('end').style.display='flex';
             return;
@@ -7161,7 +7167,7 @@ return root;
             }
             CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`})
         }
-        if(ranked&&!cupActive&&!timeTrial){
+        if(ranked&&!timeTrial){
             const stkR=streakResolve(pos);
             ex+=stkR.card+streakUnlocks(stkR.bonus);
             syncWalletStorage();renderProfileHeader();
@@ -7387,7 +7393,7 @@ return root;
             if(shots[i])return shots[i];
             const d=CARS[i];
             if(!cenaFoto){
-                cenaFoto=new THREE.Scene();cenaFoto.background=new THREE.Color(0x34346a);
+                cenaFoto=new THREE.Scene();
                 cenaFoto.add(new THREE.HemisphereLight(0xffffff,0x303050,1.1));
                 const sol=new THREE.DirectionalLight(0xffffff,.9);sol.position.set(5,8,6);cenaFoto.add(sol);
                 camFoto=new THREE.PerspectiveCamera(32,1.6,.1,100);
@@ -7395,8 +7401,12 @@ return root;
             try{
                 const w=Math.min(320,innerWidth),h=Math.round(w/1.6),pr=R.getPixelRatio();
                 const car=makeCar(d,d.c);car.position.set(0,0,0);cenaFoto.add(car);
+                /* fundo na cor da raridade; escurece (ou clareia) pra o carro não sumir */
+                const rar=new THREE.Color(carClass(d).c),pintura=new THREE.Color(d.c),fundo=rar.clone().multiplyScalar(.6);
+                if(Math.hypot(fundo.r-pintura.r,fundo.g-pintura.g,fundo.b-pintura.b)<.35)fundo.copy(rar).lerp(new THREE.Color(0xffffff),.55);
+                cenaFoto.background=fundo;
                 const k=Math.max(4.3,(d.b&&d.b.l)||4.5);
-                camFoto.position.set(k*1.05,k*.62,k*1.2);camFoto.lookAt(0,.7,0);
+                camFoto.position.set(k*.62,k*.38,k*1.3);camFoto.lookAt(0,.8,0);
                 R.setViewport(0,0,w,h);R.setScissor(0,0,w,h);R.setScissorTest(true);
                 R.render(cenaFoto,camFoto);
                 const cv=document.createElement('canvas');cv.width=320;cv.height=200;
@@ -8121,6 +8131,7 @@ return root;
                     if(oldSc<c.scWinsUnlock&&scWins>=c.scWinsUnlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}! ⚽🇧🇷</div>`;
                     else if(scWins<c.scWinsUnlock)ex+=`<div style="font-size:16px;color:#9dffb0">⚽ ${c.n}: ${scWins}/${c.scWinsUnlock} vitórias no Futebol</div>`}})}
         }
+        if(hasOpp&&winner!==-1)ex+=streakModo(win);
         const roster=t=>`<div style="flex:1;min-width:200px"><div style="color:${t?'#6ea8ff':'#ff7b86'};font-weight:700;margin-bottom:4px">${SC_EMO[t]} Time ${SC_NAME[t]}</div>${racers.filter(r=>r.team===t).map(r=>`<div style="font-size:15px">${escH(r.name)}${r.bot?' 🤖':''}</div>`).join('')||'<div style="font-size:14px;opacity:.7">—</div>'}</div>`;
         $('endt').innerHTML=(!hasOpp?'<div class="vit">TREINO ENCERRADO</div>':(winner===my?'<div class="vit">VITÓRIA!</div>':'<div class="vit" style="color:#ff8a8a">DERROTA</div>'))+ex;
         $('endBoard').innerHTML=`<div class="standings-wrap"><div class="standings-title">${SC.kind==='hoop'?'BASQUETE 3v3':SC.kind==='volley'?'VÔLEI 3v3':SC.kind==='flag'?'PIQUE-BANDEIRA 3v3':'FUTEBOL 3v3'} · RESULTADO</div><div style="display:flex;gap:16px;flex-wrap:wrap">${roster(0)}${roster(1)}</div></div>`;
@@ -9087,6 +9098,7 @@ return root;
             ex+=`<div style="font-size:22px;margin-top:4px">+${TEAM_WIN_POINTS} vitórias! Total: ${wins} · +${fmtMoney(WIN_CASH_REWARD)} (Saldo: ${fmtMoney(cash)})</div>`;
             CARS.forEach(c=>{if(c.unlock&&old<c.unlock&&wins>=c.unlock)ex+=`<div style="font-size:26px;color:#ffd93d">🔓 Você liberou o ${c.n}!</div>`});
         }
+        if(hasOpp)ex+=streakModo(win);
         const nmOf=r=>`${escH(r.name)}${r.bot?' 🤖':''}${r===p?' (você)':''}`;
         const sk=scFind(HD.seek),hid=racers.filter(r=>r!==sk);
         const col=(t,c,l)=>`<div style="flex:1;min-width:190px"><div style="color:${c};font-weight:700;margin-bottom:4px">${t}</div>${l.map(r=>`<div style="font-size:15px">${nmOf(r)}</div>`).join('')||'<div style="font-size:14px;opacity:.7">—</div>'}</div>`;
@@ -10552,7 +10564,21 @@ return root;
     @keyframes rkP{50%{filter:brightness(1.2)}}@keyframes rkF{50%{transform:translateY(-8px) scale(1.04)}}@keyframes rkR{to{transform:rotate(360deg)}}
     @keyframes rkS{to{transform:translateY(-105vh) rotate(400deg);opacity:0}}@keyframes rkZ{from{transform:scale(.1) rotate(-160deg);opacity:0}}
     #rk .pro{animation:rkZ 1s cubic-bezier(.2,1.5,.4,1)}
-    @media(prefers-reduced-motion:reduce){#rk *{animation:none!important}}`;
+    #rk::before{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 60px,#ffffff08 60px 90px),radial-gradient(ellipse at 50% 108%,var(--c),transparent 55%);opacity:.8}
+    #rk .w{position:relative}
+    #rk nav button[aria-pressed=true]{background:var(--c);color:#130d2b;border-color:#fff}
+    #rk .rkTitle{font-size:clamp(28px,8vw,46px);font-weight:700;font-style:italic;margin-top:14px;text-shadow:0 4px 0 #130d2b,0 0 24px var(--c)}
+    #rk .rkTitle small{display:block;font-size:15px;color:var(--c);text-shadow:none}
+    #rk .rkHero{position:relative;height:250px;display:flex;align-items:center;justify-content:center}
+    #rk .rkHero::before{content:'';position:absolute;left:50%;top:-25px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:repeating-conic-gradient(var(--c) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:rkR 16s linear infinite}
+    #rk .rkHero .emb{filter:drop-shadow(0 0 26px var(--c))}
+    #rk .rkLiga{display:inline-block;position:relative;font-size:38px;font-weight:700;padding:2px 46px;color:#130d2b;background:linear-gradient(#fff,var(--c) 70%);clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%,9% 50%)}
+    #rk .rkPanel{margin:14px auto;max-width:460px;padding:12px;background:#0009;border:2px solid var(--c);border-radius:18px;box-shadow:0 0 22px var(--c),inset 0 0 18px #0008}
+    #rk .rkLadder{display:flex;justify-content:space-between;margin-top:10px}
+    #rk .rkLadder span.on{transform:scale(1.3);filter:drop-shadow(0 0 8px var(--c))}
+    #rk .rkMe{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+    #rk .rkMe small{display:block;opacity:.75}
+    @media(prefers-reduced-motion:reduce){#rk *,#rk .rkHero::before{animation:none!important}}`;
         document.head.append(css);
         const ui=document.createElement('div');ui.id='rk';const hud=document.createElement('div');hud.id='rkHud';document.body.append(ui,hud);
         const btn=document.createElement('button');btn.id='rkBtn';btn.type='button';btn.textContent='🏁 Ranqueada';$('goRow').append(btn);
@@ -10562,7 +10588,7 @@ return root;
         const bar=()=>{const l=lg(D.pts),n=LG[l+1];return`<div class="bar"><i style="width:${n?(D.pts-LG[l][1])/(n[1]-LG[l][1])*100:100}%"></i></div><div>${D.pts} pontos${n?`. Faltam ${n[1]-D.pts} para ${n[0]}`:'. Liga máxima'}</div>`};
         function menu(tab='arena'){
             load();cloudSync();const l=lg(D.pts);let h=`<nav>${[['arena','Arena'],['icons','Ligas e ícones'],['hist','Histórico'],['top','Ranking'],['season','Temporada']].map(t=>`<button data-a="tab" data-v="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}</button>`).join('')}<button data-a="close">Fechar</button></nav>`;
-            if(tab==='arena')h+=`<div class="emb">${art(EM,l,200)}</div><h2>Liga ${LG[l][0]}</h2>${bar()}<button class="go" data-a="find">Procurar partida</button><div>${art(IC,D.icon,56)}<br>${escH(prof?prof.name:'Você')}. Melhor liga: ${LG[D.best][0]}</div>`;
+            if(tab==='arena'){const n=getStreak();h+=`<div class="rkTitle">ARENA RANQUEADA<small>Temporada ${D.season}</small></div><div class="rkHero"><div class="emb">${art(EM,l,210)}</div></div><div class="rkLiga">${LG[l][0]}</div><div class="rkPanel">${bar()}<div class="rkLadder">${LG.map((g,i)=>`<span class="${i===l?'on':''}">${art(EM,i,34,i>D.best)}</span>`).join('')}</div></div><button class="go" data-a="find">⚔️ BATALHAR</button><div class="rkMe">${art(IC,D.icon,52)}<div><b>${escH(prof?prof.name:'Você')}</b><small>Melhor liga: ${LG[D.best][0]}</small></div>${n?streakBadge(n,false):''}</div>`}
             if(tab==='icons')h+=`<div class="g">${LG.map((g,i)=>{const no=i>D.best;return`<div class="c">${art(EM,i,82,no)}${art(IC,i,66,no)}<br><b>${g[0]}</b><br><small>${g[1]} pontos</small><br>${no?'🔒 Bloqueado':`<button data-a="eq" data-v="${i}" aria-pressed="${D.icon===i}">${D.icon===i?'Equipado':'Equipar'}</button>`}</div>`}).join('')}</div>`;
             if(tab==='hist')h+=D.hist.length?D.hist.map(x=>`<div class="row"><span>${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${x.note||x.pos+'º lugar'} (${x.on?'online':'bots'})</span><b style="color:${x.d<0?'#ff8a8a':'#7dffb0'}">${x.d>0?'+':''}${x.d}</b></div>`).join(''):'<p>Nenhuma partida ainda. Procure a primeira na Arena.</p>';
             if(tab==='season'){const n=new Date(),ms=new Date(n.getFullYear(),n.getMonth()+1,1)-n;
@@ -10675,13 +10701,14 @@ return root;
             const pos=assignFinishPos(player,0,raceT);state='done';
             const laps=lapTimes.length?Math.min(...lapTimes):0,avgLap=raceT/activeLaps;
             const res=apply(D.pend||{avg:D.pts,on:false},pos,'',laps&&laps<avgLap*.96?3:0);
+            const stk=streakResolve(pos),stkHtml=stk.card+streakUnlocks(stk.bonus);syncWalletStorage();renderProfileHeader();
             active=false;hud.style.display='none';const l=res.now;
             const board=getSortedRacers().map((r,i)=>`<div class="row"><span>${i+1}º</span><b>${r===player?'Você':r.name}</b><span>${r.fin?fmt(r.finTime):'correndo'}</span></div>`).join('');
-            const result=()=>show(`${pos===1?sparks(30):''}<h2 class="pro">${pos===1?'Vitória!':pos+'º lugar'}</h2>${art(EM,l,130)}<h2 style="color:${res.delta<0?'#ff8a8a':'#7dffb0'}">${res.delta>0?'+':''}${res.delta} pontos</h2>${bar()}<p>Força dos adversários: ${res.diff>0?'+':''}${res.diff}. Desempenho: +${res.bonus}</p>${board}<button class="go" data-a="leave">Continuar</button>`,l);
+            const result=()=>show(`${pos===1?sparks(30):''}<h2 class="pro">${pos===1?'Vitória!':pos+'º lugar'}</h2>${art(EM,l,130)}<h2 style="color:${res.delta<0?'#ff8a8a':'#7dffb0'}">${res.delta>0?'+':''}${res.delta} pontos</h2>${bar()}<p>Força dos adversários: ${res.diff>0?'+':''}${res.diff}. Desempenho: +${res.bonus}</p>${stkHtml}${board}<button class="go" data-a="leave">Continuar</button>`,l);
             if(l>res.old)show(`${sparks(50)}<h2>Subiu de liga!</h2><div class="pro">${art(EM,l,240)}</div><h2 style="color:${LG[l][2]}">${LG[l][0]}</h2>${res.isNew?`<p>Novo ícone desbloqueado</p>${art(IC,l,110)}<br>`:''}<button class="go" data-a="res">Ver resultado</button>`,l);
             else result();
             act.result=result}
-        function abort(){if(!active)return;active=false;if(D.pend)apply(D.pend,6,'Abandono');hud.style.display='none';end()}
+        function abort(){if(!active)return;active=false;if(D.pend)apply(D.pend,6,'Abandono');streakModo(false);hud.style.display='none';end()}
         function end(){if(S&&S.restore)S.restore();stop()}
         function act(a,v){
             if(a==='tab')menu(v);else if(a==='close'){ui.style.display='none'}
@@ -10730,7 +10757,7 @@ const st=document.createElement('style');st.textContent=`
 .txn{position:relative;width:42%;opacity:.55;filter:grayscale(.7)}.txn:nth-child(even){margin-left:58%}.txn.ok{opacity:1;filter:none;border-color:#ffd43b;box-shadow:0 0 22px #ffc93c88}
 .txi{font-size:44px;filter:drop-shadow(0 5px 3px #0008)}.txg{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
 #txpop{z-index:100000;background:#090a20ee}#txpop .txc{max-width:320px;margin:12vh auto;animation:txin .5s cubic-bezier(.2,1.6,.4,1)}@keyframes txin{from{transform:scale(.3) rotate(-8deg)}}
-#txem{position:fixed;right:8px;top:42%;z-index:9000;display:none;flex-direction:column;gap:6px}#txem button{font-size:24px;width:48px;height:48px;border-radius:50%;border:2px solid #fff8;background:#1b1f52dd}
+#txem{position:fixed;right:8px;top:42%;z-index:9000;display:none;flex-direction:column;gap:6px}#txem button{font-size:24px;width:48px;height:48px;border-radius:50%;border:2px solid #fff8;background:#1b1f52dd;padding:0!important;display:grid;place-items:center;line-height:1;flex:none;box-sizing:border-box;overflow:hidden}
 .txbub{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9001;background:#fff;color:#171a4a;border-radius:20px;padding:8px 18px;font-weight:700;text-align:center;animation:txin .4s}
 #txm{cursor:pointer}#me{cursor:pointer}@media(prefers-reduced-motion:reduce){#txpop .txc,.txbub{animation:none}}`;
 document.head.appendChild(st);
