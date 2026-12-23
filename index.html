@@ -10990,17 +10990,23 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
         let logando=false;
         const noMenu=()=>$('fbtn')&&$('fbtn').offsetParent!==null;
 
-        let emCurso=null,erroPub='';
+        let emCurso=null,erroPub='',enviado='',pararLista=null;
         const sync=()=>emCurso||(emCurso=rodaSync().finally(()=>emCurso=null));
         async function publica(t){
             try{
                 const nome=nomeDe(user), chave=user.uid+'|'+t+'|'+nome;
-                if(ler('tbpub','')===chave){erroPub='';return}
+                if(enviado===chave){erroPub='';return}
                 const p={nome,pid:ler('tbr_prof',{}).id||'',trofeus:t};
                 if(ler('tbpais','BR')==='BR')p.trofeusBR=t;
                 await db.collection('players').doc(user.uid).set(p,{merge:true});
-                localStorage.setItem('tbpub',JSON.stringify(chave));erroPub='';
+                enviado=chave;erroPub='';
             }catch(e){erroPub=e.code||e.message;console.warn('ranking',e)}
+        }
+        function guardaTrofeus(n){
+            localStorage.setItem('tbr_wins',String(n));
+            const id=ler('tbr_prof',{}).id,c=ler('tbr_accounts_v1',{});
+            Object.values(c).forEach(a=>{if(a&&a.id===id)a.wins=Math.max(+a.wins||0,n)});
+            localStorage.setItem('tbr_accounts_v1',JSON.stringify(c));
         }
         async function rodaSync(){
             if(!user)return;
@@ -11009,14 +11015,17 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
             catch(e){console.warn('save',e);await publica(trofeus());return}
             const atrasado=r&&(m.uid!==user.uid||m.rev!==r.rev);
             let t=trofeus();
-            if(atrasado){try{t=Math.floor(+(new Map(JSON.parse(r.data)).get('tbr_wins'))||0)}catch(e){}}
+            const meu=m.uid===user.uid?trofeus():0;
+            if(atrasado){try{t=Math.max(meu,Math.floor(+(new Map(JSON.parse(r.data)).get('tbr_wins'))||0))}catch(e){}}
             await publica(t);   /* o ranking vai primeiro: não depende do save dar certo */
             try{
                 if(atrasado){                                        // a nuvem é mais nova: baixa
                     if(!noMenu())return;
                     chaves().forEach(k=>localStorage.removeItem(k));
                     JSON.parse(r.data).forEach(([k,v])=>localStorage.setItem(k,v));
-                    localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev:r.rev,snap:foto()}));
+                    let snap=foto();
+                    if(meu>trofeus()){guardaTrofeus(meu);snap=''}   /* snap vazio = reenvia o save */
+                    localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev:r.rev,snap}));
                     location.reload(); return;
                 }
                 const atual=foto();
@@ -11032,15 +11041,16 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
         async function ranking(campo){
             const ol=$('tbLista'),br=campo==='trofeusBR'; ol.textContent='Carregando…';
             $('tbM').className=br?'':'on';$('tbB').className=br?'on':'';
-            try{
-                const q=await db.collection('players').orderBy(campo,'desc').limit(100).get();
+            if(pararLista)pararLista();
+            pararLista=db.collection('players').orderBy(campo,'desc').limit(100).onSnapshot(q=>{
                 ol.textContent=q.empty?'Ninguém no ranking ainda. Seja o primeiro!':'';
                 const L=q.docs.map((d,i)=>({eu:d.id===user.uid,pos:i+1,nome:d.data().nome+(d.data().titulo?' · '+d.data().titulo:''),t:d.data()[campo]}));
                 L.forEach(x=>{const d=el('div','lin'+(x.eu?' eu':''));
                     d.append(el('b','',['🥇','🥈','🥉'][x.pos-1]||x.pos+'º'),el('span','',x.nome+(x.eu?' (você)':'')),el('b','','🏆 '+x.t));ol.append(d)});
                 const eu=L.find(x=>x.eu);
                 $('tbPos').textContent=erroPub?'⚠️ Seus troféus não foram enviados ('+erroPub+')':eu?`${eu.pos}º lugar ${br?'no Brasil':'no mundo'}`:(br&&ler('tbpais','BR')!=='BR'?'Ranking só do Brasil':'Fora do top 100');
-            }catch(e){ol.textContent='Sem conexão. Tente de novo.'}
+                if($('tbT'))$('tbT').textContent='🏆 '+trofeus();
+            },e=>{ol.textContent='Não deu pra carregar o ranking ('+(e.code||e.message)+')'});
         }
 
         function tela(){
@@ -11084,7 +11094,7 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
         }
 
         const abrir=()=>{$('tbOn').style.display='flex';tela()};
-        $('tbX').onclick=()=>{logando=false;$('tbOn').style.display='none'};
+        $('tbX').onclick=()=>{if(pararLista){pararLista();pararLista=null}logando=false;$('tbOn').style.display='none'};
         $('tbOn').addEventListener('keydown',e=>e.stopPropagation());
         const btn=document.createElement('button');
         btn.type='button';btn.className='rbtn big';btn.innerHTML='<span class="ric">🏆</span><span>Ranking</span>';btn.onclick=abrir;
