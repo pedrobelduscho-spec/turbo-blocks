@@ -2250,8 +2250,10 @@
                 [front,rear].forEach(([x,r,w])=>{
                     const a=new THREE.Mesh(new THREE.CylinderGeometry(r+.05,r+.05,.03,14),M.black);
                     a.rotation.x=Math.PI/2;add(a,x,r,s*.985);
-                    const wg=wheel(r,w);wg.position.set(x,r,s*(1.095-w/2));if(s<0)wg.rotation.y=Math.PI;car.add(wg);
-                    const tire=wg.children[0];car.userData.spin.push(tire);if(x>0)car.userData.front.push(wg);
+                    const flip=wheel(r,w),roll=new THREE.Group(),rev=new THREE.Group(),wg=new THREE.Group();
+if(s>0)flip.rotation.y=Math.PI;rev.rotation.y=Math.PI;roll.userData.r=r;roll.add(flip);rev.add(roll);wg.add(rev);
+wg.position.set(x,r,s*(1.095-w/2));car.add(wg);
+                    car.userData.spin.push(roll);if(x>0)car.userData.front.push(wg);
                 });
                 // brasão lateral
                 const b=new THREE.Mesh(new THREE.PlaneGeometry(.12,.15),new THREE.MeshBasicMaterial({map:badgeTex(),transparent:true}));
@@ -2304,7 +2306,9 @@
         car.rotation.y=-Math.PI/2;
         car.scale.setScalar(1.18); // tamanho da F40 (1 = original)
         car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-        return car;
+        /* o jogo define rotation.y do objeto devolvido, então o giro do modelo fica num grupo interno */
+const root=new THREE.Group();root.userData=car.userData;car.userData={};root.add(car);
+return root;
     }
     function buildToonSpeedCar(color=0xe5222a){
         const g=new THREE.Group();
