@@ -733,7 +733,7 @@
     </style>
     <style id="oficina-style">
         #oficina{display:flex;flex-direction:column;gap:6px;margin-top:10px;color:#fff;flex:none}
-        #oficina button,#cxShop{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#34346a;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer}
+        #oficina button{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#34346a;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer}
         #oficina button small{display:block}#oficina button:disabled{opacity:.6}
         #carsModal #carPick{position:static}
         #goRow{display:flex;align-items:center;gap:12px}
@@ -756,8 +756,7 @@
         #cxPremio{font-size:clamp(20px,4.5vh,32px);text-shadow:0 3px 0 #1b1b2f}
         #cxModal .loja{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
         #cxModal .loja button b{display:block;color:#7af08f;font-size:17px}
-        #cxModal button[data-cx],#cxClose,#oficina button,#cxShop{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#1b1b4f;border:3px solid #1b1b2f;border-radius:12px;padding:8px 12px;cursor:pointer}
-        #cxShop{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:#c2410c}
+        #cxModal button[data-cx],#cxClose,#oficina button{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:#1b1b4f;border:3px solid #1b1b2f;border-radius:12px;padding:8px 12px;cursor:pointer}
     </style>
     <style id="pagina-style">
         #carsModal .cs-card{display:none!important}
@@ -1009,13 +1008,41 @@
 </div>
 
 
-<div id="shopModal" class="modal"><button type="button" id="cxShop">🎁 Comprar caixas</button>
-    <div class="box pz">
-        <h2>🛒 Loja de Carros</h2>
-        <div id="shopBalance" style="font-size:16px;font-weight:700;color:#9dffb0;margin-bottom:8px"></div>
-        <div style="font-size:13px;opacity:.85;margin-bottom:10px">Compre o carro e ele fica liberado para você correr. Ganhe <b>$ 150</b> por vitória!</div>
+<style>
+#shopModal{align-items:flex-start!important;justify-content:center!important;overflow:auto;padding:0!important;background:linear-gradient(#2b1d6b,#120c33 60%)!important;color:#fff}
+#shopModal .lj{width:100%;max-width:1000px;padding:0 14px 90px;text-align:center}
+#shopModal header{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:#2b1d6b;border-bottom:4px solid #ffd93d}
+#shopModal h2{margin:0;font-size:clamp(20px,5vw,32px);font-style:italic;text-shadow:0 3px 0 #130d2b}
+#shopModal #shopClose{width:auto!important;margin:0!important;display:block}
+#shopBalance{background:#130d2b;color:#9dffb0;font-weight:700;border-radius:99px;padding:7px 14px}
+#ljTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#shopModal button{font-family:inherit;font-weight:700;cursor:pointer}
+#ljTabs button{background:#ffffff1a;color:#fff;border:2px solid #ffffff40;border-radius:99px;padding:8px 14px}
+#ljTabs button.on{background:#ffd93d;color:#130d2b;border-color:#fff}
+#shopModal #shopList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;max-height:none;overflow:visible}
+.lj-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+#shopModal [hidden]{display:none!important}
+.lj-c em{font-size:64px;font-style:normal;text-align:center;padding:14px;background:#ffffff14}
+#cxShop{margin:0 0 14px;padding:12px 20px;border:3px solid #fff;border-radius:14px;background:#c2410c;color:#fff;font-size:17px}
+.lj-c{display:flex;flex-direction:column;background:#1d1650;border:3px solid var(--c);border-bottom-width:8px;border-radius:18px;overflow:hidden;text-align:left}
+.lj-c img{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--c)}
+.lj-c div{padding:8px 12px 0}
+.lj-c h3{margin:0;font-size:19px}
+.lj-c small{color:var(--c);font-weight:700}
+.lj-c label{display:grid;grid-template-columns:54px 1fr;align-items:center;font-size:12px;gap:6px}
+.lj-c label i{height:7px;border-radius:9px;background:linear-gradient(90deg,var(--c) var(--p),#ffffff22 var(--p))}
+.lj-c button{margin:10px 12px 12px;padding:11px;font-size:17px;border:3px solid #130d2b;border-radius:12px;background:#ffd93d;color:#130d2b}
+.lj-c button.own{background:#4cd964}
+.lj-c button:disabled{background:#4a4578;color:#d5d2f0;cursor:default}
+</style>
+<div id="shopModal" class="modal">
+    <div class="lj">
+        <header><button type="button" id="shopClose">← Voltar</button><h2>Loja de Carros</h2><div id="shopBalance"></div></header>
+        <nav id="ljTabs"><button type="button" data-f="all" class="on">Todos</button><button type="button" data-f="can">Posso comprar</button><button type="button" data-f="own">Meus carros</button><button type="button" data-f="box">🎁 Caixas</button><button type="button" data-f="tool">🔧 Ferramentas</button></nav>
+        <p>Cada vitória vale <b>$ 150</b> para gastar aqui.</p>
         <div id="shopList"></div>
-        <button id="shopClose" style="margin-top:12px">Fechar</button>
+        <section id="ljBox" hidden><button type="button" id="cxShop">Abrir minhas caixas (<span id="ljNc">0</span>)</button><div class="lj-g"><article class="lj-c" style="--c:#c084fc"><em>🎁</em><div><h3>1 caixa</h3><small>Peças, dinheiro ou a Fênix</small></div><button type="button" data-cx="1">Comprar por $ 1.000</button></article><article class="lj-c" style="--c:#c084fc"><em>🎁🎁</em><div><h3>2 caixas</h3><small>Peças, dinheiro ou a Fênix</small></div><button type="button" data-cx="2">Comprar por $ 1.800</button></article><article class="lj-c" style="--c:#c084fc"><em>📦</em><div><h3>5 caixas</h3><small>Peças, dinheiro ou a Fênix</small></div><button type="button" data-cx="5">Comprar por $ 4.000</button></article></div></section>
+        <section id="ljTool" hidden><p>Você tem <b id="ljNp">0</b> peças. Use na Oficina, no menu do carro, para evoluir velocidade, aceleração e nitro.</p><div class="lj-g"><article class="lj-c" style="--c:#38bdf8"><em>🔩</em><div><h3>20 peças</h3><small>Kit de parafusos</small></div><button type="button" data-pc="20">Comprar por $ 1.000</button></article><article class="lj-c" style="--c:#38bdf8"><em>🔧</em><div><h3>50 peças</h3><small>Caixa de ferramentas</small></div><button type="button" data-pc="50">Comprar por $ 2.200</button></article><article class="lj-c" style="--c:#38bdf8"><em>🧰</em><div><h3>120 peças</h3><small>Bancada completa</small></div><button type="button" data-pc="120">Comprar por $ 4.800</button></article></div></section>
     </div>
 </div>
 
@@ -4679,31 +4706,34 @@ return root;
         $('shopModal').style.display='flex';
     }
 
+    let shopFiltro='all';
+    $('ljTabs').onclick=e=>{const f=e.target.dataset.f;if(!f)return;shopFiltro=f;[...$('ljTabs').children].forEach(b=>b.classList.toggle('on',b===e.target));renderShop()};
+
     function renderShop(){
         renderProfileHeader();
-        if($('shopBalance'))$('shopBalance').textContent=`Seu saldo: ${fmtMoney(cash)}`;
+        const extra=shopFiltro==='box'||shopFiltro==='tool';
+        $('shopList').hidden=extra;$('ljBox').hidden=shopFiltro!=='box';$('ljTool').hidden=shopFiltro!=='tool';
+        if(window.TBR_estoque){const e=window.TBR_estoque();$('ljNc').textContent=e.caixas;$('ljNp').textContent=e.pecas}
+        if($('shopBalance'))$('shopBalance').textContent=`💰 ${fmtMoney(cash)}`;
         const list=$('shopList');
         if(!list)return;
         list.innerHTML='';
-        SHOP_CARS.forEach(car=>{
+        const fotos=[];
+        [...SHOP_CARS].sort((p,q)=>p.price-q.price).forEach(car=>{
             const owned=ownedShopIds.includes(car.id);
             const canAfford=cash>=(car.price||0);
-            const carIdx=CARS.indexOf(car);
-            const isMythic=(car.price||0)>=10000;
-            const row=document.createElement('div');
-            row.className='shop-card'+(isMythic?' mythic':'');
-
-            const info=document.createElement('div');
-            info.className='shop-info';
-            info.innerHTML=`<div class="shop-title">${car.n} <span class="badge">${car.tier||''}</span> <span class="badge" style="background:${carClass(car).c};color:#1b1b2f">${carClass(car).n}</span></div>
-        <div class="shop-sub">Vel ${car.v} · Acel ${car.acc} · Curvas ${Math.round(car.h*30)} · Nitro ${(car.nit||1).toFixed(1)}</div>
-        <div class="shop-price">${owned?'✔ Comprado e liberado':`Preço: ${fmtMoney(car.price)}`}</div>`;
-
+            if((shopFiltro==='own'&&!owned)||(shopFiltro==='can'&&(owned||!canAfford)))return;
+            const carIdx=CARS.indexOf(car),cl=carClass(car);
+            const row=document.createElement('article');
+            row.className='lj-c';row.style.setProperty('--c',cl.c);
+            const barra=(n,v,max)=>`<label>${n}<i style="--p:${Math.min(100,Math.round(v/max*100))}%"></i></label>`;
+            row.innerHTML=`<img alt="${car.n}"><div><h3>${car.n}</h3><small>${cl.n}${owned?' · já é seu':''}</small>${barra('Vel',car.v,150)}${barra('Acel',car.acc,90)}${barra('Curvas',car.h,4)}${barra('Nitro',car.nit||1,3)}</div>`;
+            fotos.push([row.firstChild,carIdx]);
             const btn=document.createElement('button');
-            btn.className='sm';
+            btn.type='button';
             if(owned){
-                btn.textContent='Selecionar';
-                btn.style.background='#4cd964';
+                btn.className='own';btn.textContent='Usar este carro';
+                
                 btn.onclick=()=>{
                     if(carIdx>=0)sel=carIdx;
                     $('shopModal').style.display='none';
@@ -4711,8 +4741,8 @@ return root;
                     toast(`${car.n} selecionado na garagem!`);
                 };
             }else{
-                btn.textContent='Comprar';
-                btn.style.background=canAfford?'#ffd93d':'#fff';
+                btn.textContent=canAfford?`Comprar por ${fmtMoney(car.price)}`:`Faltam ${fmtMoney(car.price-cash)}`;
+                
                 btn.disabled=!canAfford;
                 btn.onclick=()=>{
                     if(ownedShopIds.includes(car.id))return;
@@ -4728,9 +4758,12 @@ return root;
                 };
             }
 
-            row.append(info,btn);
+            row.append(btn);
             list.append(row);
         });
+        if(!list.children.length)list.textContent=shopFiltro==='own'?'Você ainda não comprou nenhum carro.':'Vença corridas para juntar mais dinheiro.';
+        const prox=()=>{const f=fotos.shift();if(!f||!f[0].isConnected||!window.TBR_foto)return;f[0].src=window.TBR_foto(f[1]);setTimeout(prox,30)};
+        setTimeout(prox,30);
     }
 
     function playKingIntro(){
@@ -7417,6 +7450,7 @@ return root;
             R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);
             return shots[i]||'';
         }
+        window.TBR_foto=tirarFoto;
         function revelar(){
             if(tirando)return;tirando=true;
             const passo=()=>{
@@ -7546,11 +7580,17 @@ return root;
         document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{
             const q=+b.dataset.cx,preco={1:1000,2:1800,5:4000}[q];
             if(cash<preco){toast('Grana insuficiente.');return}
-            cash-=preco;OF.caixas+=q;salvar();caixas();
+            cash-=preco;OF.caixas+=q;salvar();caixas();renderShop();toast(`🎁 ${q} caixa(s) comprada(s)!`);
         });
         const abrirCx=()=>{premio='';cliques=0;caixas();$('cxModal').style.display='flex'};
         $('cxBtn').onclick=abrirCx;$('cxShop').onclick=abrirCx;
-        $('cxClose').onclick=()=>{$('cxModal').style.display='none'};
+        $('cxClose').onclick=()=>{$('cxModal').style.display='none';if($('shopModal').style.display==='flex')renderShop()};
+        window.TBR_estoque=()=>({caixas:OF.caixas,pecas:OF.pecas});
+        document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{
+            const q=+b.dataset.pc,preco={20:1000,50:2200,120:4800}[q];
+            if(cash<preco){toast('Grana insuficiente.');return}
+            cash-=preco;OF.pecas+=q;salvar();oficina();renderShop();toast(`🔩 +${q} peças!`);
+        });
         function encher(n){OF.barra+=n;while(OF.barra>=4){OF.barra-=4;OF.caixas++;toast('🎁 Você ganhou uma caixa!')}salvar()}
         const DH=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
         function rng(seed){let a=0;for(const ch of seed)a=(a*31+ch.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -11002,30 +11042,26 @@ return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
                 enviado=chave;erroPub='';
             }catch(e){erroPub=e.code||e.message;console.warn('ranking',e)}
         }
-        function guardaTrofeus(n){
-            localStorage.setItem('tbr_wins',String(n));
-            const id=ler('tbr_prof',{}).id,c=ler('tbr_accounts_v1',{});
-            Object.values(c).forEach(a=>{if(a&&a.id===id)a.wins=Math.max(+a.wins||0,n)});
-            localStorage.setItem('tbr_accounts_v1',JSON.stringify(c));
-        }
         async function rodaSync(){
             if(!user)return;
             let r,m;
             try{r=(await db.collection('saves').doc(user.uid).get()).data();m=ler('tbcloud',{})}
             catch(e){console.warn('save',e);await publica(trofeus());return}
-            const atrasado=r&&(m.uid!==user.uid||m.rev!==r.rev);
+            let atrasado=r&&(m.uid!==user.uid||m.rev!==r.rev);
             let t=trofeus();
-            const meu=m.uid===user.uid?trofeus():0;
-            if(atrasado){try{t=Math.max(meu,Math.floor(+(new Map(JSON.parse(r.data)).get('tbr_wins'))||0))}catch(e){}}
+            if(atrasado){try{
+                const n=new Map(JSON.parse(r.data)),tn=Math.floor(+n.get('tbr_wins')||0);
+                const eu=ler('tbr_prof',{}).id,mesmo=eu&&JSON.parse(n.get('tbr_prof')||'{}').id===eu;
+                if(mesmo&&t>tn){atrasado=false;m.snap=''}   /* mesmo piloto com mais troféus: o aparelho vence e é enviado */
+                else t=tn;
+            }catch(e){}}
             await publica(t);   /* o ranking vai primeiro: não depende do save dar certo */
             try{
                 if(atrasado){                                        // a nuvem é mais nova: baixa
                     if(!noMenu())return;
                     chaves().forEach(k=>localStorage.removeItem(k));
                     JSON.parse(r.data).forEach(([k,v])=>localStorage.setItem(k,v));
-                    let snap=foto();
-                    if(meu>trofeus()){guardaTrofeus(meu);snap=''}   /* snap vazio = reenvia o save */
-                    localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev:r.rev,snap}));
+                    localStorage.setItem('tbcloud',JSON.stringify({uid:user.uid,rev:r.rev,snap:foto()}));
                     location.reload(); return;
                 }
                 const atual=foto();
