@@ -867,6 +867,11 @@
         <button type="button" class="rbtn sml" id="cupBtn">🏆 Copa</button>
         <button type="button" class="rbtn sml" id="achBtn">🏅 Conquistas</button>
     </nav>
+    <button type="button" id="kartBtn" onclick="window.TBK.open()"><i>🏎️</i><span>Jogar Kart<small>karts e pistas próprias</small></span></button>
+    <style>#menu #kartBtn{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:12px;padding:10px 24px 12px 14px;border:3px solid #10102a;border-radius:18px 30px 18px 30px;background:linear-gradient(120deg,#8b12ee,#ff2bd6 60%,#ff8a1f);box-shadow:0 6px 0 #10102a,inset 0 4px 0 #ffffff55;color:#fff;font:700 24px Fredoka,system-ui,sans-serif;text-align:left;cursor:pointer;text-shadow:0 2px 0 #10102a}
+    #menu #kartBtn i{font-style:normal;font-size:36px}#menu #kartBtn small{display:block;font-size:12px}#menu #kartBtn:hover{filter:brightness(1.12)}#menu.carpage #kartBtn{visibility:hidden}
+    @media (orientation:portrait){#menu #kartBtn{bottom:calc(225px + env(safe-area-inset-bottom,0px));font-size:17px;padding:6px 14px 8px 10px}#menu #kartBtn small{display:none}}
+    @media (orientation:landscape) and (max-height:520px){#menu #kartBtn{left:calc(84px + env(safe-area-inset-left,0px));bottom:8px;font-size:17px;padding:5px 14px 7px 10px}#menu #kartBtn small{display:none}}</style>
     <div id="carTag"><div id="cn"></div><div id="carLv"></div></div>
     <div id="dock">
         <button type="button" id="modeChip"></button>
@@ -7651,7 +7656,7 @@
         },400);
 
         /* Modos */
-        const MODES=[['normal','🏁','Corrida','Corrida clássica de 3 voltas'],['elim','💥','Eliminação','O último de cada volta sai'],['2lap','⏱️','Desafio 2V','Bata o tempo e ganhe grana'],['gem','💎','Pique-Gema','Pegue mais gemas'],['soccer','⚽','Futebol 3v3','Marque mais gols'],['volley','🏐','Vôlei 3v3','Rebata sobre a rede'],['flag','🚩','Pique-Bandeira','Roube a bandeira rival'],['hoop','🏀','Basquete 3v3','Cesta de carro'],['hide','🙈','Esconde-Esconde','Pegador x escondidos'],['combat','🚀','Corrida Combate','Corra e atire'],['kart','🏎️','Modo Kart','Karts e pistas exclusivas']];
+        const MODES=[['normal','🏁','Corrida','Corrida clássica de 3 voltas'],['elim','💥','Eliminação','O último de cada volta sai'],['2lap','⏱️','Desafio 2V','Bata o tempo e ganhe grana'],['gem','💎','Pique-Gema','Pegue mais gemas'],['soccer','⚽','Futebol 3v3','Marque mais gols'],['volley','🏐','Vôlei 3v3','Rebata sobre a rede'],['flag','🚩','Pique-Bandeira','Roube a bandeira rival'],['hoop','🏀','Basquete 3v3','Cesta de carro'],['hide','🙈','Esconde-Esconde','Pegador x escondidos'],['combat','🚀','Corrida Combate','Corra e atire']];
         $('modeGrid').innerHTML=MODES.map(m=>`<button type="button" class="mtile" data-k="${m[0]}"><i>${m[1]}</i>${m[2]}<small>${m[3]}</small></button>`).join('');
         const modeKey=()=>hideMode?'hide':hoopMode?'hoop':flagMode?'flag':combatMode?'combat':volleyMode?'volley':soccerMode?'soccer':(gemHuntMode?'gem':(challenge2LapMode?'2lap':(eliminationMode?'elim':'normal')));
         function setMode(nk){
@@ -11081,11 +11086,16 @@ const w=add(new T.TorusGeometry(.23,.05,14,40),preto,.33,1.44,0);w.rotation.orde
 tbkG=v=>{g=v};return K}
 
 const V=THREE.Vector3,N=600,LAPS=3,SC=.55,$$=s=>ui.querySelector(s);
-const PRICE=[0,400,600,800,1000,1200,1500,1800,2200,2600,3000,3500,5000];
+const PRICE=[0,7500,600,800,1000,1200,1500,1800,2200,2600,3000,3500,5000];
 const ORDER=['Classic Kart','Kart Roxo 8','Kart Vermelho 5','Kart Azul 3','Off-Road Kart','Monster Kart','Turbo Racer','Neon Kart','Shadow Kart','Cyber Kart','Flame Kart','Formula Kart','Legendary Kart'];
-const EXTRA={'Kart Roxo 8':[72,74,78],'Kart Vermelho 5':[78,80,70],'Kart Azul 3':[68,76,80]};
+const EXTRA={'Kart Roxo 8':[99,98,97],'Kart Vermelho 5':[78,80,70],'Kart Azul 3':[68,76,80]};
 let KS=null;const karts=()=>KS||(KS=tbkModels().map(k=>({n:k[0],st:k[3].length?k[3]:EXTRA[k[0]],build:k[4]})).sort((a,b)=>ORDER.indexOf(a.n)-ORDER.indexOf(b.n)));
-function mesh(i){karts();const inner=new THREE.Group();tbkSet(inner);karts()[i].build();inner.scale.setScalar(SC);inner.rotation.y=-Math.PI/2;
+function merge(root){root.updateMatrixWorld(true);const G=new Map(),out=new THREE.Group();
+ root.traverse(o=>{if(!o.isMesh)return;const m=o.material,k=[m.type,m.color.getHex(),m.map?.uuid,m.side,m.roughness,m.metalness].join();if(!G.has(k))G.set(k,{m,p:[],n:[],u:[]});const e=G.get(k),g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);if(!g.attributes.normal)g.computeVertexNormals();
+  const c=g.attributes.position.count,u=g.attributes.uv;for(const x of g.attributes.position.array)e.p.push(x);for(const x of g.attributes.normal.array)e.n.push(x);for(let j=0;j<c*2;j++)e.u.push(u?u.array[j]:0)});
+ G.forEach(e=>{const g=new THREE.BufferGeometry();[['position',e.p,3],['normal',e.n,3],['uv',e.u,2]].forEach(([k,a,z])=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,z)));out.add(new THREE.Mesh(g,e.m))});return out}
+const TPL={};
+function mesh(i){karts();if(!TPL[i]){const raw=new THREE.Group();tbkSet(raw);karts()[i].build();TPL[i]=merge(raw)}const inner=TPL[i].clone();inner.scale.setScalar(SC);inner.rotation.y=-Math.PI/2;
  const o=new THREE.Group();o.add(inner);const b=new THREE.Box3().setFromObject(o),s=b.getSize(new V());inner.position.y=-b.min.y;o.userData.rad=(s.x+s.z)*.24;o.rotation.order='YXZ';return o}
 const T=[
 {n:'Praia Tropical',sky:0x7fd6ff,gr:0xf1d58a,road:0x8a6a4a,e:[0xff5a36,0xffffff],w:13,deco:'palm',ramp:[.16,.78],boost:[.03,.6],tun:[.84,.92],br:[.33,.47],cut:[.3,.5],
@@ -11127,36 +11137,62 @@ function world(sc,t){const c=new THREE.CatmullRomCurve3(t.p.map(p=>new V(...p)),
   else if(t.deco=='city'){const h=8+rnd()*28;add(box,mat(0x343b63),x,h/2,z).scale.set(7,h,7);add(box,glow[n%3],x,h+.2,z).scale.set(7.2,.5,7.2);add(box,glow[(n+1)%3],x,h*.5,z).scale.set(7.1,.4,7.1)}
   else{const m=cols[n%5];if(n%3==0)add(G.ball,m,x,2.6,z);else{const h=3+rnd()*4;add(box,m,x,h/2,z).scale.set(h,h,h);add(box,cols[(n+2)%5],x,h*1.3,z).scale.setScalar(h*.6)}}}
  sc.add(new THREE.HemisphereLight(0xffffff,0x556070,t.deco=='city'?1.3:1.6));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(40,80,20);sc.add(sun);
+ const lights=sc.children.filter(o=>o.isLight),all=merge(sc);sc.clear();sc.add(all,...lights);
  return{P,Nm,a,b,hw,cw,onCut}}
 
 const ui=document.createElement('div');ui.id='tbk';ui.innerHTML=`<style>#tbk{position:fixed;inset:0;z-index:500;display:none;color:#fff;font:700 15px Fredoka,system-ui,sans-serif;user-select:none;touch-action:none}
-#tbk button{font:inherit;color:#fff;background:#1d2440e6;border:2px solid #ffffff66;border-radius:12px;padding:10px 14px}#tbk button.on{background:#ff5a1f;border-color:#fff}
-#tbk .top{position:absolute;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;text-shadow:0 2px 3px #000}
-#tbk .pan{position:absolute;left:0;right:0;bottom:0;padding:10px 10px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;background:#10152ccc}
-#tbk .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}#tbk .t{position:absolute;bottom:18px;width:70px;height:64px;font-size:24px}</style>
-<div class="top"><button data-a="back">Voltar</button><div id="kinfo"></div></div>
-<div class="pan" id="kgar"><div class="row"><button data-a="prev" aria-label="Kart anterior">‹</button><div id="kname" style="min-width:210px;text-align:center"></div><button data-a="next" aria-label="Próximo kart">›</button></div><div class="row" id="ktr"></div><button data-a="go" id="kgo" class="on"></button></div>
+#tbk button{font:inherit;color:#fff;background:#1b1240e6;border:2px solid #ffffff44;border-radius:12px;padding:9px 14px;cursor:pointer}#tbk button.on{background:#8b12ee;border-color:#ffd93d}
+#tbk .top{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:8px;text-shadow:0 2px 3px #000}
+#tbk #kinfo{background:#10102acc;border-radius:999px;padding:8px 16px}
+#tbk .pan{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent 52%,#12082ef2 82%)}
+#tbk .pan>*{pointer-events:auto}
+#tbk #kname{position:absolute;left:16px;top:72px;width:min(290px,60vw);pointer-events:none;text-shadow:0 3px 0 #10102a}
+#tbk #kname h2{margin:0 0 8px;font-size:clamp(24px,4vw,40px);line-height:1;font-style:italic}
+#tbk .best{display:inline-block;background:#ffd93d;color:#10102a;text-shadow:none;border-radius:8px;padding:3px 10px;margin-bottom:8px}
+#tbk .st{display:grid;grid-template-columns:92px 1fr 26px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+#tbk .st i{height:10px;border-radius:9px;background:#10102a99;overflow:hidden}#tbk .st b{display:block;height:100%;background:linear-gradient(90deg,#19e6ff,#ff2bd6)}
+#tbk .act{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+#tbk #ktr{display:flex;gap:6px;flex-wrap:wrap}#tbk #ktr button{font-size:13px}
+#tbk #kgo{font-size:26px;padding:12px 34px;background:linear-gradient(#ffe66d,#ff6a1f);border:3px solid #10102a;box-shadow:0 6px 0 #10102a;text-shadow:0 2px 0 #10102a;margin-left:auto}
+#tbk #kstrip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;touch-action:pan-x;scrollbar-width:thin}
+#tbk #kstrip button{flex:0 0 112px;padding:4px;display:grid;justify-items:center;font-size:11px;line-height:1.3}
+#tbk #kstrip img{width:100%;height:62px;object-fit:contain}
+#tbk #kstrip button.on{transform:translateY(-6px);box-shadow:0 0 18px #ff2bd6}
+#tbk .t{position:absolute;bottom:18px;width:70px;height:64px;font-size:24px}
+#tbk #kfast{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;background:repeating-conic-gradient(#fff0 0 5deg,#ffffffaa 5.4deg,#fff0 6deg 11deg);-webkit-mask:radial-gradient(transparent 42%,#000 85%);mask:radial-gradient(transparent 42%,#000 85%)}
+#tbk #kdr{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:200px;height:12px;border:2px solid #10102a;border-radius:9px;background:#10102a88;overflow:hidden;display:none}#tbk #kdr b{display:block;height:100%;width:0}
+#tbk #khint{display:none;position:absolute;left:12px;bottom:12px;font-size:13px;text-shadow:0 2px 3px #000}
+@media (hover:hover) and (pointer:fine){#tbk [data-h]{display:none!important}#tbk #khint{display:block}#tbk #kdr{bottom:28px}}
+@media (max-height:520px){#tbk #kname{top:56px}#tbk #kname h2{font-size:22px}#tbk .st{margin:1px 0}#tbk #kstrip img{display:none}#tbk #kgo{font-size:19px;padding:7px 20px}}</style>
+<div id="kfast"></div><div class="top"><button data-a="back">Voltar</button><div id="kinfo"></div></div>
+<div class="pan" id="kgar"><div id="kname"></div><div class="act"><div id="ktr"></div><button data-a="go" id="kgo"></button></div><div id="kstrip"></div></div>
 <div id="khud"><button class="t" data-h="l" style="left:10px">◀</button><button class="t" data-h="r" style="left:88px">▶</button><button class="t" data-h="g" style="right:10px">▲</button><button class="t" data-h="b" style="right:88px">▼</button><button class="t" data-h="d" style="right:10px;bottom:90px;font-size:14px">Drift</button></div>
-<div id="kmsg" style="position:absolute;top:28%;width:100%;text-align:center;font-size:34px;white-space:pre-line;text-shadow:0 3px 6px #000;pointer-events:none"></div>`;
+<div id="kdr"><b></b></div><div id="khint">W A S D ou setas para dirigir · Espaço para drift (solte para ganhar turbo)</div><div id="kmsg" style="position:absolute;top:28%;width:100%;text-align:center;font-size:34px;white-space:pre-line;text-shadow:0 3px 6px #000;pointer-events:none"></div>`;
 document.body.appendChild(ui);
 const touch={};ui.querySelectorAll('[data-h]').forEach(e=>{e.onpointerdown=()=>touch[e.dataset.h]=1;e.onpointerup=e.onpointerleave=e.onpointercancel=()=>touch[e.dataset.h]=0});
 let on=false,mode='gar',scene,W,R_=[],me,ki=0,ti=0,view=0,raf=0,last=0,clockT=0,save,pmesh,menuDisp='';
 const cam=new THREE.PerspectiveCamera(65,1,.1,800),key=()=>'tbr_kart_'+((prof&&prof.id)||'guest');
 const store=()=>{try{localStorage.setItem(key(),JSON.stringify(save))}catch(e){}};
 function load(){try{save=JSON.parse(localStorage.getItem(key()))}catch(e){save=null}save=save||{own:[0],sel:0,track:0,best:{},wins:0}}
-function garage(){mode='gar';$$('#kgar').style.display='grid';$$('#khud').style.display='none';$$('#kmsg').textContent='';
+function garage(){mode='gar';$$('#kfast').style.opacity=0;$$('#kdr').style.display='none';$$('#khint').style.visibility='hidden';$$('#kgar').style.display='grid';$$('#khud').style.display='none';$$('#kmsg').textContent='';
  scene=new THREE.Scene();scene.background=new THREE.Color(0x2a3563);scene.add(new THREE.HemisphereLight(0xffffff,0x39405e,2),new THREE.DirectionalLight(0xffffff,1.5));
  const f=new THREE.Mesh(new THREE.CylinderGeometry(2,2.2,.3,40),mat(0xdfe5f5));f.position.y=-.16;scene.add(f);show(view)}
+let TH=null,fx=[],fxi=0;
+function thumbs(){if(TH)return TH;const r=new THREE.WebGLRenderer({alpha:true,antialias:true});r.setSize(224,140);const c=new THREE.PerspectiveCamera(32,1.6,.1,50);c.position.set(3.6,2.3,4.4);c.lookAt(0,.5,0);
+ TH=karts().map((k,i)=>{const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x39405e,2.4),new THREE.DirectionalLight(0xffffff,1.5),mesh(i));r.render(s,c);return r.domElement.toDataURL()});r.dispose();r.forceContextLoss();return TH}
+function strip(){const el=$$('#kstrip'),x=el.scrollLeft;el.innerHTML=karts().map((k,i)=>`<button data-i="${i}" class="${i==view?'on':''}"><img alt="" src="${thumbs()[i]}">${i==1?'👑 ':''}${k.n}<span>${save.own.includes(i)?'Seu':'$ '+PRICE[i]}</span></button>`).join('');el.scrollLeft=x;
+ const b=el.children[view];if(b.offsetLeft<el.scrollLeft||b.offsetLeft+b.offsetWidth>el.scrollLeft+el.clientWidth)el.scrollLeft=b.offsetLeft-el.clientWidth/2+56}
 function show(i){view=(i+13)%13;if(pmesh)scene.remove(pmesh);pmesh=mesh(view);scene.add(pmesh);
  const k=karts()[view],own=save.own.includes(view);if(own){ki=save.sel=view}else ki=save.sel;save.track=ti;store();
- $$('#kname').innerHTML=`${k.n}<br><small>Velocidade ${k.st[0]} · Aceleração ${k.st[1]} · Controle ${k.st[2]}</small>`;
+ $$('#kname').innerHTML=(view==1?'<span class="best">👑 O melhor kart do jogo</span>':'')+`<h2>${k.n}</h2>`+['Velocidade','Aceleração','Controle'].map((n,j)=>`<div class="st">${n}<i><b style="width:${k.st[j]}%"></b></i>${k.st[j]}</div>`).join('');strip();
  $$('#kgo').textContent=own?'Correr':`Comprar por $ ${PRICE[view]}`;
  $$('#ktr').innerHTML=T.map((t,j)=>`<button data-t="${j}" class="${j==ti?'on':''}">${t.n}</button>`).join('');
  $$('#kinfo').textContent=`$ ${cash}  Vitórias ${save.wins}${save.best[ti]?'  Recorde '+save.best[ti].toFixed(1)+' s':''}`}
-function race(){mode='race';$$('#kgar').style.display='none';$$('#khud').style.display='block';scene=new THREE.Scene();W=world(scene,T[ti]);pmesh=null;clockT=-3.5;
- R_=[0,1,2,3,4,5].map(n=>{const bot=n<5,i=bot?Math.floor(Math.random()*13):ki,m=mesh(i),st=karts()[i].st,idx=N-6-(n>>1)*5,p=W.P[idx],nm=W.Nm[idx],t=W.P[idx+1].clone().sub(p),side=n%2?3:-3;scene.add(m);
+function race(){mode='race';$$('#khint').style.visibility='visible';$$('#kgar').style.display='none';$$('#khud').style.display='block';scene=new THREE.Scene();W=world(scene,T[ti]);pmesh=null;clockT=-3.5;
+ fx=Array.from({length:60},()=>{const o=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.18),new THREE.MeshBasicMaterial());o.visible=false;o.userData.l=0;scene.add(o);return o});
+ R_=[0,1,2,3,4,5].map(n=>{const bot=n<5,i=bot?[0,2,3,4,5,6,7,8,9,10,11,12][Math.floor(Math.random()*12)]:ki,m=mesh(i),st=karts()[i].st,idx=N-6-(n>>1)*5,p=W.P[idx],nm=W.Nm[idx],t=W.P[idx+1].clone().sub(p),side=n%2?3:-3;scene.add(m);
   return{m,bot,x:p.x+nm.x*side,z:p.z+nm.z*side,y:p.y,vy:0,a:Math.atan2(t.x,t.z),s:0,i:idx,dist:idx-N,rad:m.userData.rad,max:30+st[0]*.16,acc:14+st[1]*.16,h:1.8+st[2]*.012,off:Math.random()*6-3,skill:.86+Math.random()*.1,dr:0,boost:0,fin:0,air:false}});
- me=R_[5];cam.position.set(me.x,me.y+4,me.z)}
+ me=R_[5];if(ki===1){me.max*=1.06;me.acc*=1.12}R_.forEach(r=>r.base=r.max);cam.position.set(me.x,me.y+4,me.z)}
 function step(r,thr,str,drift,dt){const P=W.P;
  r.s+=thr>0?r.acc*dt*Math.max(0,1-r.s/r.max):thr<0?-35*dt:-r.s*.5*dt;r.s=Math.max(-8,r.s-r.s*.12*dt);
  if(r.boost>0){r.boost-=dt;r.s=Math.max(r.s,r.max*1.25)}else if(r.s>r.max)r.s-=(r.s-r.max)*2*dt;
@@ -11181,30 +11217,42 @@ function tick(dt){clockT+=dt;const go=clockT>0;
  const gp=[...(navigator.getGamepads?.()||[])].find(Boolean),ax=gp&&Math.abs(gp.axes[0])>.15?gp.axes[0]:0,btn=i=>gp?gp.buttons[i]?.value||0:0;
  const k=(...c)=>c.some(x=>keys[x])?1:0;
  R_.forEach(r=>{let thr,str,d=false;
+  if(r.bot)r.max=r.base*(1+Math.max(-.07,Math.min(.1,(me.dist-r.dist)/700)));
   if(r.bot||r.fin){const q=W.P[(r.i+9)%N],n=W.Nm[(r.i+9)%N],e=ang(Math.atan2(q.x+n.x*r.off-r.x,q.z+n.z*r.off-r.z)-r.a);str=Math.max(-1,Math.min(1,e*3));thr=r.s>r.max*r.skill*(1-Math.min(.3,Math.abs(e)*.4))?0:1}
   else{thr=Math.max(k('KeyW','ArrowUp'),touch.g|0,btn(7))-Math.max(k('KeyS','ArrowDown'),touch.b|0,btn(6));str=k('KeyA','ArrowLeft')+(touch.l|0)-k('KeyD','ArrowRight')-(touch.r|0)-ax;str=Math.max(-1,Math.min(1,str));d=!!(k('Space','KeyC','ShiftLeft')||touch.d||btn(0))}
   if(go)step(r,thr,str,d,dt);else{r.m.position.set(r.x,r.y,r.z);r.m.rotation.y=r.a}
   if(!r.fin&&r.dist>=LAPS*N){r.fin=clockT;if(r===me)finish()}});
  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const a=R_[i],b=R_[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),m=a.rad+b.rad;if(d<m&&d>.001&&Math.abs(a.y-b.y)<1.5){const p=(m-d)/d/2;a.x-=dx*p;a.z-=dz*p;b.x+=dx*p;b.z+=dz*p}}
+ const emit=(c,side)=>{const o=fx[fxi++%60],sn=Math.sin(me.a),cs=Math.cos(me.a);o.position.set(me.x-sn*1.1+cs*side,me.y+.25,me.z-cs*1.1-sn*side);o.material.color.set(c);o.userData.l=.35;o.visible=true};
+ if(go&&me.boost>0){emit(0xff8a1f,.25);emit(0xffd93d,-.25)}else if(me.dr>0){const c=me.dr>1.5?0xff2bd6:me.dr>.7?0xffa21a:0x19e6ff;emit(c,.7);emit(c,-.7)}
+ fx.forEach(o=>{if(!o.visible)return;const u=o.userData;u.l-=dt;o.position.y+=dt*1.6;o.scale.setScalar(Math.max(.1,u.l*4));if(u.l<=0)o.visible=false});
+ $$('#kfast').style.opacity=me.boost>0&&!me.fin?.55:0;const bar=$$('#kdr');bar.style.display=me.dr>0?'block':'none';bar.firstChild.style.cssText=`width:${Math.min(100,me.dr/1.5*100)}%;background:${me.dr>1.5?'#ff2bd6':me.dr>.7?'#ffa21a':'#19e6ff'}`;
  const tx=me.x-Math.sin(me.a)*6.2,tz=me.z-Math.cos(me.a)*6.2,l=1-Math.exp(-9*dt);cam.position.x+=(tx-cam.position.x)*l;cam.position.z+=(tz-cam.position.z)*l;cam.position.y+=(me.y+2.7-cam.position.y)*l;
+ if(me.boost>0){cam.position.x+=(Math.random()-.5)*.09;cam.position.y+=(Math.random()-.5)*.07}
  cam.lookAt(me.x+Math.sin(me.a)*4,me.y+.9,me.z+Math.cos(me.a)*4);cam.fov=64+Math.max(0,me.s)*.35+(me.boost>0?6:0);
  const pos=1+R_.filter(r=>r!==me&&(me.fin?r.fin&&r.fin<me.fin:r.fin||r.dist>me.dist)).length;
  $$('#kinfo').textContent=`${pos}º de 6   Volta ${Math.max(1,Math.min(LAPS,Math.floor(me.dist/N)+1))}/${LAPS}   ${Math.round(Math.abs(me.s)*2.4)} km/h   ${Math.max(0,me.fin||clockT).toFixed(1)} s`;
- if(!me.fin)$$('#kmsg').textContent=clockT<0?Math.min(3,Math.ceil(-clockT)):clockT<.8?'VAI!':''}
+ if(!me.fin)$$('#kmsg').textContent=clockT<0?Math.min(3,Math.ceil(-clockT)):clockT<.8?'VAI!':me.boost>0?'TURBO!':me.dist>=(LAPS-1)*N&&me.dist<(LAPS-1)*N+45?'ÚLTIMA VOLTA!':''}
 function finish(){const pos=1+R_.filter(r=>r!==me&&r.fin).length,prize=[150,100,70,50,35,25][pos-1];addCash(prize);
  if(pos===1)save.wins++;const rec=!save.best[ti]||me.fin<save.best[ti];if(rec)save.best[ti]=me.fin;store();
+ $$('#kfast').style.opacity=0;$$('#kdr').style.display='none';
  $$('#kmsg').textContent=`${pos}º lugar\n+ $ ${prize}${rec?'\nNovo recorde!':''}\nToque em Voltar`}
-function frame(now){if(!on)return;raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05)||.016;last=now;
+function frame(now){if(!on)return;raf=requestAnimationFrame(frame);const dt=Math.max(0,Math.min((now-last)/1000,.25));last=now;
  cam.aspect=innerWidth/innerHeight;
- if(mode==='gar'){pmesh.rotation.y+=dt*.7;cam.fov=cam.aspect<1?48:36;cam.position.set(0,2.8,7);cam.lookAt(0,cam.aspect<1?-.3:0,0)}else tick(dt);
+ if(mode==='gar'){pmesh.rotation.y+=dt*.7;cam.fov=cam.aspect<1?48:36;cam.position.set(0,2.8,7);cam.lookAt(0,cam.aspect<1?-.5:-.6,0)}else{const n=Math.max(1,Math.ceil(dt*30));for(let j=0;j<n;j++)tick(dt/n)}
  cam.updateProjectionMatrix();R.render(scene,cam)}
 function open(){if(on||state!=='menu')return;load();on=window.TBK_ON=true;ti=save.track;view=save.sel;const m=$('menu');menuDisp=m.style.display;m.style.display='none';ui.style.display='block';garage();last=performance.now();raf=requestAnimationFrame(frame)}
 function close(){if(!on)return;on=window.TBK_ON=false;cancelAnimationFrame(raf);ui.style.display='none';$('menu').style.display=menuDisp}
+let loading=false;
+function start(){if(loading)return;loading=true;$$('#kmsg').textContent='Carregando pista…';
+ setTimeout(()=>{loading=false;if(!on||mode!=='gar')return;try{race();last=performance.now()}catch(e){console.error(e);garage();$$('#kmsg').textContent='Erro ao abrir a corrida:\n'+e.message}},60)}
 ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.blur();const a=b.dataset.a;
- if(a==='back')mode==='race'?garage():close();else if(a==='prev'||a==='next')show(view+(a==='next'?1:-1));
+ if(a==='back')mode==='race'?garage():close();else if(b.dataset.i)show(+b.dataset.i);
  else if(b.dataset.t){ti=+b.dataset.t;show(view)}
- else if(a==='go'){if(save.own.includes(view))race();else if(cash>=PRICE[view]){cash-=PRICE[view];syncWalletStorage();save.own.push(view);show(view)}else toast('Moedas insuficientes. Corra para ganhar mais.')}});
+ else if(a==='go'){if(save.own.includes(view))start();else if(cash>=PRICE[view]){cash-=PRICE[view];syncWalletStorage();save.own.push(view);show(view)}else toast('Moedas insuficientes. Corra para ganhar mais.')}});
 addEventListener('keydown',e=>{if(on&&e.code==='Escape')mode==='race'?garage():close()});
+$$('#kstrip').addEventListener('wheel',e=>{e.currentTarget.scrollLeft+=e.deltaY},{passive:true});
+addEventListener('keydown',e=>{if(on&&mode==='gar'&&(e.code==='ArrowLeft'||e.code==='ArrowRight'))show(view+(e.code==='ArrowRight'?1:-1))});
 return{open,close}})();
 </script>
 
