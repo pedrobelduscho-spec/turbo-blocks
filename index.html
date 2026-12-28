@@ -10877,6 +10877,13 @@
         return{race,bubble,hello:m=>toast(`🎖️ ${m.who}: ${m.title}`)};
     })();
     /* ===== MODO KART: modulo isolado (nao usa CARS, TRACKS nem a fisica dos carros) ===== */
+    function kartTrofeus(pos){
+        const t=[25,15,10][pos-1]||0;wins+=t;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        const r=streakResolve(pos);
+        syncWalletStorage();renderProfileHeader();renderStreakUI();
+        if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
+        return{t,html:r.card+streakUnlocks(r.bonus+t)};
+    }
     window.TBK=(()=>{
         let tbkG=null;const tbkSet=v=>{tbkG&&tbkG(v)};function tbkModels(){
             const T=THREE,D=0x222833,S=0xc8ced8,W=0xffffff,R=0xe52d27,Y=0xffc21a,B=0x1769e0,C=0x19e6ff,P=0xff2bd6;
@@ -11198,6 +11205,7 @@
 #kintro h1{margin:0;font-size:clamp(40px,10vw,84px);font-style:italic;color:#ffd93d;text-shadow:0 5px 0 #130d2b}#kintro p{margin:8px 0 0;font-size:clamp(16px,3.5vw,24px);text-shadow:0 2px 4px #000}
 #tbk #kintro button{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
 #tbk:has(#kintro[style*="block"]) .top{visibility:hidden}
+#kx .pos{font-size:56px;color:#ffd93d}#kx .trof{font-size:34px}
 #ktop{display:none;position:absolute;left:10px;top:calc(68px + env(safe-area-inset-top));background:#1d1650d9;border:3px solid #ffd93d;border-radius:16px;padding:8px 10px;font-size:13px;max-width:60vw}
 #ktop p{margin:2px 0}#ktop .eu{color:#ffd93d}#ktop small{opacity:.75}#tbk #ktop button{font-size:12px;padding:5px 10px}
 @media (max-width:600px),(max-height:520px){#ktop{font-size:11px}#ktop small{display:none}}
@@ -11216,14 +11224,14 @@
         const cam=new THREE.PerspectiveCamera(65,1,.1,800),key=()=>'tbr_kart_'+((prof&&prof.id)||'guest');
         const store=()=>{try{localStorage.setItem(key(),JSON.stringify(save))}catch(e){}};
         function load(){try{save=JSON.parse(localStorage.getItem(key()))}catch(e){save=null}save=save||{own:[0],sel:0,track:0,best:{},wins:0};if(save.v!==2){save.v=2;save.best={}}if(!save.ord){save.ord=1;const f=i=>i===1?12:i>1?i-1:0;save.own=save.own.map(f);save.sel=f(save.sel);store()}}
-        function garage(){mode='gar';intro_.style.display='none';racing=false;TR=null;hud.style.display='none';$$('#kfast').style.opacity=0;$$('#kdr').style.display='none';$$('#khint').style.visibility='hidden';$$('#kgar').style.display='flex';$$('#khud').style.display='none';$$('#kmsg').textContent='';
+        function garage(){if((mode==='top'&&TR&&!TR.done)||(mode==='race'&&me&&!me.fin&&clockT>0))kartTrofeus(99);mode='gar';box.style.display='none';intro_.style.display='none';racing=false;TR=null;hud.style.display='none';$$('#kfast').style.opacity=0;$$('#kdr').style.display='none';$$('#khint').style.visibility='hidden';$$('#kgar').style.display='flex';$$('#khud').style.display='none';$$('#kmsg').textContent='';
             scene=new THREE.Scene();scene.background=new THREE.Color(0x2a3563);scene.add(new THREE.HemisphereLight(0xffffff,0x39405e,2),new THREE.DirectionalLight(0xffffff,1.5));
             const f=new THREE.Mesh(new THREE.CylinderGeometry(2,2.2,.3,40),mat(0xdfe5f5));f.position.y=-.16;scene.add(f);show(view)}
         let TH=null,fx=[],fxi=0;
         function thumbs(){if(TH)return TH;const r=new THREE.WebGLRenderer({alpha:true,antialias:true});r.setSize(224,140);const c=new THREE.PerspectiveCamera(32,1.6,.1,50);c.position.set(3.6,2.3,4.4);c.lookAt(0,.5,0);
             TH=karts().map((k,i)=>{const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x39405e,2.4),new THREE.DirectionalLight(0xffffff,1.5),mesh(i));r.render(s,c);return r.domElement.toDataURL()});r.dispose();r.forceContextLoss();return TH}
         const cls=i=>CLASS_DEF[i===12?5:PRICE[i]>=3000?3:PRICE[i]>=1800?2:PRICE[i]>=1000?1:0];
-        const wins=i=>(save.kw&&save.kw[i])||0,addWin=i=>{(save.kw=save.kw||{})[i]=wins(i)+1},winTxt=i=>wins(i)+(wins(i)===1?' vitória':' vitórias');
+        const kWins=i=>(save.kw&&save.kw[i])||0,addWin=i=>{(save.kw=save.kw||{})[i]=kWins(i)+1},winTxt=i=>kWins(i)+(kWins(i)===1?' vitória':' vitórias');
         function strip(){const el=$$('#kstrip'),x=el.scrollLeft;el.innerHTML=karts().map((k,i)=>`<button data-i="${i}" style="--c:${cls(i).c}" class="${i==view?'on':''}"><img alt="" src="${thumbs()[i]}">${save.fav===i?'⭐ ':''}${i==12?'👑 ':''}${k.n}<small>${cls(i).n}</small><em>🏆 ${winTxt(i)}</em><span class="${save.own.includes(i)?'own':''}">${save.own.includes(i)?'Seu':'$ '+PRICE[i]}</span></button>`).join('');el.scrollLeft=x;
             const b=el.children[view];if(b.offsetLeft<el.scrollLeft||b.offsetLeft+b.offsetWidth>el.scrollLeft+el.clientWidth)el.scrollLeft=b.offsetLeft-el.clientWidth/2+56}
         function show(i){view=(i+13)%13;if(pmesh)scene.remove(pmesh);pmesh=mesh(view);scene.add(pmesh);
@@ -11281,7 +11289,7 @@
         function finish(){const pos=1+R_.filter(r=>r!==me&&r.fin).length,prize=[150,100,70,50,35,25][pos-1];addCash(prize);
             if(pos===1){save.wins++;addWin(ki)}const rec=!save.best[ti]||me.fin<save.best[ti];if(rec)save.best[ti]=me.fin;store();
             $$('#kfast').style.opacity=0;$$('#kdr').style.display='none';
-            $$('#kmsg').textContent=`${pos}º lugar\n+ $ ${prize}${rec?'\nNovo recorde!':''}\nToque em Voltar`}
+            $$('#kmsg').textContent='';result(pos,prize,false)}
         function frame(now){if(!on)return;raf=requestAnimationFrame(frame);const dt=Math.max(0,Math.min((now-last)/1000,.25));last=now;
             cam.aspect=innerWidth/innerHeight;
             if(mode==='intro')introTick(dt);else if(mode==='top')topTick(dt);else if(mode==='gar'){pmesh.rotation.y+=dt*.7;cam.fov=cam.aspect<1?48:36;cam.position.set(0,2.8,7);cam.lookAt(0,cam.aspect<1?-.5:-.6,0)}else{const n=Math.max(1,Math.ceil(dt*30));for(let j=0;j<n;j++)tick(dt/n)}
@@ -11362,11 +11370,13 @@
             $$('#kmsg').textContent=TR.time<0?Math.ceil(-TR.time):TR.time<1?'VAI!':'';
             const h=`<button data-x="cam">${whole?'Seguir meu kart':'Ver pista toda'}</button><p>Volta ${Math.min(3,1+A[my][0]|0)}/3</p>`+order.map((i,n)=>`<p class="${i===my?'eu':''}">${n+1}º ${escH(list[i].n)} <small>${karts()[list[i].k].n} +${list[i].u} ${A[i][1]}</small></p>`).join('');
             if(h!==TR.hud)hud.innerHTML=TR.hud=h;
-            if(!TR.done&&TR.time*20>F.length+30){TR.done=true;racing=false;const p=order.indexOf(my),prize=[150,90,60,40,20,10][p];cash+=prize;syncWalletStorage();if(!p){save.wins++;addWin(list[my].k);store()}
-                panel(`<h3>Você chegou em ${p+1}º</h3><p>Ganhou $ ${prize}</p><button class="go" data-x="top">Correr de novo</button>`)}}
+            if(!TR.done&&((A[my][2]&&x>A[my][2]+20)||TR.time*20>F.length+30)){TR.done=true;racing=false;const p=order.indexOf(my),prize=[150,90,60,40,20,10][p];cash+=prize;syncWalletStorage();if(!p){save.wins++;addWin(list[my].k);store()}
+                result(p+1,prize,true)}}
         box.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
             if(x==='off'){leave();garage()}else if(x==='buy'){const u=ups(ki),j=+b.dataset.j,c=100+u[j]*80;if(u[j]<10&&cash>=c){cash-=c;syncWalletStorage();u[j]++;store();upgrade();show(view)}else b.lastChild.textContent='Faltam moedas'}
-            else if(x==='solo'||x==='start')start();else if(x==='create')online();else if(x==='join'){const c=box.querySelector('#kcode').value.trim().toUpperCase();if(c)online(c)}else if(x==='top'){garage();lobby()}};
+            else if(x==='solo'||x==='start')start();else if(x==='create')online();else if(x==='join'){const c=box.querySelector('#kcode').value.trim().toUpperCase();if(c)online(c)}else if(x==='top'){garage();lobby()}else if(x==='back'){box.style.display='none';garage()}else if(x==='again'){garage();if(peer)lobby();else start()}};
+        function result(pos,money,again){const k=kartTrofeus(pos);box.style.display='flex';
+            box.innerHTML=`<div><h3 class="pos">${pos}º lugar</h3><p class="trof">+${k.t} 🏆</p><p>+ $ ${money}</p>${k.html}${again?'<button data-x="again">Correr de novo</button>':''}<button class="go" data-x="back">Voltar</button></div>`}
         /* abertura de 4,5 s ao entrar no modo kart */
         let IN=null;const intro_=document.createElement('div');intro_.id='kintro';intro_.innerHTML='<div><h1>Karts 2.0</h1><p>Melhore o seu, vença a corrida</p></div><button data-x="skip">Pular</button>';ui.appendChild(intro_);
         function intro(){mode='intro';$$('#kgar').style.display='none';intro_.style.display='block';intro_.className='';
