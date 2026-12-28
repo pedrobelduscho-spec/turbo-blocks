@@ -10783,10 +10783,10 @@
         const ML=[0,100,250,500,900,1400];
         const TT={400:'Corredor Épico',2000:'Rei da Estrada',5000:'Lendário das Pistas',10000:'Insano Absoluto'};
         const RANK={100:'Raro',400:'Épico',5000:'Lendário',10000:'Insano'};
-        [400,...Array.from({length:39},(_,i)=>500+i*250)].forEach(n=>ROAD.push([n,TT[n]?'t':'c',TT[n]||n*10]));
-        [5000,10000].forEach(n=>ROAD.push([n,'c',n*10,'b']));
+        [400,...Array.from({length:39},(_,i)=>500+i*250)].forEach(n=>ROAD.push([n,TT[n]?'t':'c',TT[n]||(n<1000?1000:n<5000?1500:2500)]));
+        [5000,10000].forEach(n=>ROAD.push([n,'c',n<10000?10000:20000,'b']));
         ROAD.sort((a,b)=>a[0]-b[0]);
-        const road=()=>{const r=[...ROAD];for(let n=10500;n<=wins+1500;n+=500)r.push([n,'c',2000]);return r};
+        const road=()=>{const r=[...ROAD];for(let n=10500;n<=wins+1500;n+=500)r.push([n,'c',2500]);return r};
         let solo=false;
         const all=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
         const pid=()=>(prof&&prof.id)||'guest';
