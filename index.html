@@ -11193,6 +11193,11 @@
 #tbk #kstrip span{background:#ffd93d;color:#130d2b;border-radius:9px;padding:2px 12px;margin-top:3px}#tbk #kstrip span.own{background:#4cd964}
 #tbk #kstrip button.on{border-color:#fff;box-shadow:0 0 0 3px #ffd93d}
 #tbk #kgo,#tbk #kgo:hover{background:#ffd93d;color:#130d2b;border:3px solid #130d2b;border-radius:14px;box-shadow:0 5px 0 #130d2b;text-shadow:none}
+#kintro{display:none;position:absolute;inset:0;z-index:6;text-align:center}
+#kintro>div{position:absolute;left:0;right:0;top:14%;opacity:0;transform:scale(1.5);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}#kintro.on>div{opacity:1;transform:none}
+#kintro h1{margin:0;font-size:clamp(40px,10vw,84px);font-style:italic;color:#ffd93d;text-shadow:0 5px 0 #130d2b}#kintro p{margin:8px 0 0;font-size:clamp(16px,3.5vw,24px);text-shadow:0 2px 4px #000}
+#tbk #kintro button{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#tbk:has(#kintro[style*="block"]) .top{visibility:hidden}
 #ktop{display:none;position:absolute;left:10px;top:calc(68px + env(safe-area-inset-top));background:#1d1650d9;border:3px solid #ffd93d;border-radius:16px;padding:8px 10px;font-size:13px;max-width:60vw}
 #ktop p{margin:2px 0}#ktop .eu{color:#ffd93d}#ktop small{opacity:.75}#tbk #ktop button{font-size:12px;padding:5px 10px}
 @media (max-width:600px),(max-height:520px){#ktop{font-size:11px}#ktop small{display:none}}
@@ -11211,7 +11216,7 @@
         const cam=new THREE.PerspectiveCamera(65,1,.1,800),key=()=>'tbr_kart_'+((prof&&prof.id)||'guest');
         const store=()=>{try{localStorage.setItem(key(),JSON.stringify(save))}catch(e){}};
         function load(){try{save=JSON.parse(localStorage.getItem(key()))}catch(e){save=null}save=save||{own:[0],sel:0,track:0,best:{},wins:0};if(save.v!==2){save.v=2;save.best={}}if(!save.ord){save.ord=1;const f=i=>i===1?12:i>1?i-1:0;save.own=save.own.map(f);save.sel=f(save.sel);store()}}
-        function garage(){mode='gar';racing=false;TR=null;hud.style.display='none';$$('#kfast').style.opacity=0;$$('#kdr').style.display='none';$$('#khint').style.visibility='hidden';$$('#kgar').style.display='flex';$$('#khud').style.display='none';$$('#kmsg').textContent='';
+        function garage(){mode='gar';intro_.style.display='none';racing=false;TR=null;hud.style.display='none';$$('#kfast').style.opacity=0;$$('#kdr').style.display='none';$$('#khint').style.visibility='hidden';$$('#kgar').style.display='flex';$$('#khud').style.display='none';$$('#kmsg').textContent='';
             scene=new THREE.Scene();scene.background=new THREE.Color(0x2a3563);scene.add(new THREE.HemisphereLight(0xffffff,0x39405e,2),new THREE.DirectionalLight(0xffffff,1.5));
             const f=new THREE.Mesh(new THREE.CylinderGeometry(2,2.2,.3,40),mat(0xdfe5f5));f.position.y=-.16;scene.add(f);show(view)}
         let TH=null,fx=[],fxi=0;
@@ -11279,15 +11284,15 @@
             $$('#kmsg').textContent=`${pos}º lugar\n+ $ ${prize}${rec?'\nNovo recorde!':''}\nToque em Voltar`}
         function frame(now){if(!on)return;raf=requestAnimationFrame(frame);const dt=Math.max(0,Math.min((now-last)/1000,.25));last=now;
             cam.aspect=innerWidth/innerHeight;
-            if(mode==='top')topTick(dt);else if(mode==='gar'){pmesh.rotation.y+=dt*.7;cam.fov=cam.aspect<1?48:36;cam.position.set(0,2.8,7);cam.lookAt(0,cam.aspect<1?-.5:-.6,0)}else{const n=Math.max(1,Math.ceil(dt*30));for(let j=0;j<n;j++)tick(dt/n)}
+            if(mode==='intro')introTick(dt);else if(mode==='top')topTick(dt);else if(mode==='gar'){pmesh.rotation.y+=dt*.7;cam.fov=cam.aspect<1?48:36;cam.position.set(0,2.8,7);cam.lookAt(0,cam.aspect<1?-.5:-.6,0)}else{const n=Math.max(1,Math.ceil(dt*30));for(let j=0;j<n;j++)tick(dt/n)}
             cam.updateProjectionMatrix();R.render(scene,cam)}
-        function open(){if(on||state!=='menu')return;load();on=window.TBK_ON=true;ti=save.track;view=save.fav??save.sel;const m=$('menu');menuDisp=m.style.display;m.style.display='none';ui.style.display='block';garage();last=performance.now();raf=requestAnimationFrame(frame)}
+        function open(){if(on||state!=='menu')return;load();on=window.TBK_ON=true;ti=save.track;view=save.fav??save.sel;const m=$('menu');menuDisp=m.style.display;m.style.display='none';ui.style.display='block';garage();intro();last=performance.now();raf=requestAnimationFrame(frame)}
         function close(){if(!on)return;leave();on=window.TBK_ON=false;cancelAnimationFrame(raf);ui.style.display='none';$('menu').style.display=menuDisp}
         let loading=false;
         function start(){if(loading)return;loading=true;$$('#kmsg').textContent='Carregando pista…';
             setTimeout(()=>{loading=false;if(!on||mode!=='gar')return;try{race();last=performance.now()}catch(e){console.error(e);garage();$$('#kmsg').textContent='Erro ao abrir a corrida:\n'+e.message}},60)}
         ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.blur();const a=b.dataset.a;
-            if(b.dataset.x){if(b.dataset.x==='cam'){whole=!whole;return}if(b.dataset.x==='fav'){save.fav=save.fav===view?null:view;show(view);return}b.dataset.x==='up'?upgrade():lobby();return}
+            if(b.dataset.x){if(b.dataset.x==='skip'){garage();return}if(b.dataset.x==='cam'){whole=!whole;return}if(b.dataset.x==='fav'){save.fav=save.fav===view?null:view;show(view);return}b.dataset.x==='up'?upgrade():lobby();return}
             if(a==='back')mode!=='gar'?garage():close();else if(b.dataset.i)show(+b.dataset.i);
             else if(b.dataset.t){ti=+b.dataset.t;show(view)}
             else if(a==='go'){if(save.own.includes(view))start();else if(cash>=PRICE[view]){cash-=PRICE[view];syncWalletStorage();save.own.push(view);show(view)}else toast('Moedas insuficientes. Corra para ganhar mais.')}});
@@ -11362,6 +11367,25 @@
         box.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
             if(x==='off'){leave();garage()}else if(x==='buy'){const u=ups(ki),j=+b.dataset.j,c=100+u[j]*80;if(u[j]<10&&cash>=c){cash-=c;syncWalletStorage();u[j]++;store();upgrade();show(view)}else b.lastChild.textContent='Faltam moedas'}
             else if(x==='solo'||x==='start')start();else if(x==='create')online();else if(x==='join'){const c=box.querySelector('#kcode').value.trim().toUpperCase();if(c)online(c)}else if(x==='top'){garage();lobby()}};
+        /* abertura de 4,5 s ao entrar no modo kart */
+        let IN=null;const intro_=document.createElement('div');intro_.id='kintro';intro_.innerHTML='<div><h1>Karts 2.0</h1><p>Melhore o seu, vença a corrida</p></div><button data-x="skip">Pular</button>';ui.appendChild(intro_);
+        function intro(){mode='intro';$$('#kgar').style.display='none';intro_.style.display='block';intro_.className='';
+            scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1148);scene.fog=new THREE.Fog(0x1a1148,18,55);
+            scene.add(new THREE.HemisphereLight(0xffffff,0x39306a,2),new THREE.DirectionalLight(0xffffff,1.6));
+            const put=(w,l,x,y,z,c)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,.05,l),new THREE.MeshBasicMaterial({color:c}));o.position.set(x,y,z);scene.add(o)};
+            put(12,90,0,-.06,-25,0x2b2d42);
+            for(let z=-68;z<18;z+=2){const c=z&2?0xffffff:0xd93a2b;put(.6,2,-6.2,0,z,c);put(.6,2,6.2,0,z,c)}
+            for(let z=-60;z<12;z+=8){put(.2,3,-2,0,z,0xffd93d);put(.2,3,2,0,z,0xffd93d)}
+            /* kart, lado, atraso */
+            const K=[[1,-3.4,.15],[2,3.4,.35],[12,0,.7]].map(([i,x,wait])=>{const m=mesh(i);m.scale.setScalar(1.25);
+                const fire=new THREE.Mesh(new THREE.ConeGeometry(.35,1.8,8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff8a1f}));fire.position.set(0,.5,-1.9);m.add(fire);scene.add(m);return{m,fire,x,wait,stop:i===12?1.6:-.4}});
+            IN={t:0,K}}
+        function introTick(dt){const t=IN.t+=dt,ease=v=>1-Math.pow(1-Math.max(0,Math.min(1,v)),3);
+            IN.K.forEach(k=>{const p=(t-k.wait)/2,e=ease(p);k.m.position.set(k.x,0,-45+(45+k.stop)*e);k.m.rotation.y=-Math.sign(k.x)*.3*ease((p-.6)*2.5);
+                k.fire.visible=p>0&&p<.75;k.fire.scale.z=.8+Math.random()*.5});
+            const o=ease((t-1.6)/2.6),far=cam.aspect<1?1.6:1,a=1.15*(1-o);
+            cam.fov=45;cam.position.set(Math.sin(a)*10*far,(1.4+1.6*o)*far,1+Math.cos(a)*9*far);cam.lookAt(0,.6,0);
+            if(t>2.2)intro_.className='on';if(t>4.5)garage()}
         return{open,close,kart8:()=>mesh(12)}})();
 </script>
 
