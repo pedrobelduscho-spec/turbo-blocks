@@ -1585,7 +1585,7 @@
 
     /* ---------- Cena ---------- */
     const R=new THREE.WebGLRenderer({antialias:true});
-    R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+    R.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));R.setSize(innerWidth,innerHeight);
     R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
     document.body.prepend(R.domElement);
     const FOG=0xcfe3ee,scene=new THREE.Scene();scene.fog=new THREE.Fog(FOG,130,520);
@@ -6159,13 +6159,16 @@ G('multi','🤝',[3],[0],['Turma do pit stop'],function(){return 'Tenha 3 amigos
     /* ---------- Avisos (pop-ups) ---------- */
     function passPop(ic,small,title,extra){PASS_Q.push({ic:ic,s:small,t:title,e:extra||''});passPump()}
     function passPump(){
-        if(PASS_BUSY||!PASS_Q.length)return;
+        if(PASS_BUSY||!PASS_Q.length||(window.tbrSegura&&tbrSegura()))return;
         var it=PASS_Q.shift();PASS_BUSY=true;
         var el=document.getElementById('passPop');if(!el)return;
+if(PASS_Q.length>1){var L=PASS_Q.splice(0);PASS_Q.push({ic:'🎁',s:'Você conquistou na corrida:',t:L.map(function(x){return x.t}).join('<br>'),e:L.map(function(x){return x.e}).filter(Boolean).join('<br>')})}
+
         el.innerHTML='<div class="pp-ic">'+it.ic+'</div><div><small>'+it.s+'</small><b>'+it.t+'</b>'+(it.e?'<em>'+it.e+'</em>':'')+'</div>';
         requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('show')})});
         setTimeout(function(){el.classList.remove('show');setTimeout(function(){PASS_BUSY=false;passPump()},480)},3000);
     }
+    window.tbrTiraPass=function(){return PASS_Q.splice(0)};
     function passRewText(it){return it.k==='coins'?'+'+fmtMoney(it.amt):({car:'Carro: ',avatar:'Foto: ',paint:'Pintura: ',wheel:'',flame:'',frame:''}[it.k]||'')+it.n}
 
     /* ---------- Verificação de missões / patamares ---------- */
@@ -6597,7 +6600,7 @@ G('multi','🤝',[3],[0],['Turma do pit stop'],function(){return 'Tenha 3 amigos
 
     const conns={},onl={};let peer=null,peerUp=false,tries=0,pend=null,out=null,acc=null,hostId=null,netT=0,tt;
     let roomActive=false, roomHostId=null, roomCode='', roomMembers=[];
-    function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3800)}
+    function toast(m){if(window.tbrCorrendo&&tbrCorrendo()&&/Desafio completo|ao nível|uma caixa|para a classe/.test(m)){(window.tbrAvisos=window.tbrAvisos||[]).push(m);return}const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3800)}
     const send=(id,m)=>{try{if(conns[id]&&conns[id].open)conns[id].send(passOut(m))}catch(e){}};
     const broadcastPeers=m=>{
         const ids=racers.filter(r=>r.net&&r.key&&r.key[0]==='p').map(r=>r.key.slice(2));
@@ -9736,7 +9739,8 @@ A('f1','🤝','Amigo à vista','Adicione 1 amigo.',50,1,()=>friends.length),
         return {n,r};
     }
     function achPump(){
-        if(ACH.busy||!ACH.q.length)return;
+        if(ACH.busy||!ACH.q.length||(window.tbrSegura&&tbrSegura()))return;
+if(ACH.q.length>1){const L=ACH.q.splice(0);ACH.q.push({ic:'🏆',n:L.map(x=>x.n).join('<br>'),r:L.reduce((t,x)=>t+(x.r||0),0),plat:L.some(x=>x.plat)})}
         const it=ACH.q.shift();ACH.busy=true;
         let el=document.getElementById('achPop');
         if(!el){el=document.createElement('div');el.id='achPop';document.body.appendChild(el)}
@@ -9744,6 +9748,7 @@ A('f1','🤝','Amigo à vista','Adicione 1 amigo.',50,1,()=>friends.length),
         requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
         setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{ACH.busy=false;achPump()},520)},it.plat?5200:3400);
     }
+    window.tbrTiraAch=function(){return ACH.q.splice(0)};
     function achEvent(type,d){
         try{
             if(typeof prof==='undefined'||!prof||!prof.id)return;
@@ -10969,7 +10974,7 @@ else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
                 if(t==='c')cash_+=v;else if(t==='e'){if(!d.em.includes(v))d.em.push(v)}else if(!d.titles.includes(v))d.titles.push(v)});
             if(got.length||cash_){save(d);if(cash_){addCash(cash_);got.unshift(rew('c',cash_.toLocaleString('pt-BR')));renderProfileHeader();persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked})}celebrate(got)}
         }
-        function celebrate(list){pop.innerHTML='<div class="txc"><h2>Recompensa!</h2>'+list.map(r=>`<div class="txi">${r[0]}</div><b>${esc(r[1])}</b>`).join('')+'<br><button>Coletar</button></div>';pop.style.display='block';pop.querySelector('button').onclick=()=>pop.style.display='none'}
+        function celebrate(list){if(window.tbrCorrendo&&tbrCorrendo()){setTimeout(()=>celebrate(list),600);return}pop.innerHTML='<div class="txc"><h2>Recompensa!</h2>'+list.map(r=>`<div class="txi">${r[0]}</div><b>${esc(r[1])}</b>`).join('')+'<br><button>Coletar</button></div>';pop.style.display='block';pop.querySelector('button').onclick=()=>pop.style.display='none'}
 
         function mastery(c,d){const m=d.cars[ck(c)]||{p:0,r:0},l=lv(m.p),a=ML[l-1],b=ML[l];
             return `<div class="txc" style="border-color:${col(c)};box-shadow:0 0 18px ${col(c)}88"><b style="font-size:19px">🏎️ ${esc(c.n)}</b><div>Maestria ${l} de ${ML.length}, ${m.r} corridas</div><div class="txbar"><i style="width:${b?(m.p-a)/(b-a)*100:100}%;background:${col(c)}"></i></div><small>${b?`${m.p}/${b} pontos. Próxima: ${esc(mrew(c)[l-1][1])}`:'Maestria máxima! 👑'}</small></div>`}
@@ -11012,7 +11017,7 @@ else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
             for(let n=old+1;n<=lv(m.p);n++){const r=mrew(c)[n-2];got.push(r);
                 if(n===2)d.titles.push('Aprendiz '+c.n);if(n===6)d.titles.push(carTitle(c));
                 const em=n===3?'fogo':n===5?'conf':0;if(em&&!d.em.includes(em))d.em.push(em)}
-            save(d);if(got.length)celebrate(got);else toast(`+${gain} maestria: ${c.n}`)}
+            save(d);if(got.length)celebrate(got);else{const av=()=>window.tbrCorrendo&&tbrCorrendo()?setTimeout(av,600):toast(`+${gain} maestria: ${c.n}`);av()}}
 
         let was=false,shown='';
         setInterval(()=>{
@@ -12156,5 +12161,68 @@ else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
 @keyframes cxPula{50%{transform:translateY(-8px) scale(1.03,.97)}}
 @media(max-height:500px){#cxModal #cxBox{height:130px}#cxBox .cxsvg{width:115px}}
 </style>
+<style>
+body.touch-race #liveBoard{transform:scale(.46);opacity:.85}
+body.touch-race #mm{width:60px;height:60px;margin-left:-30px;opacity:.85}
+@media (pointer:coarse) and (max-height:520px){
+button{font-size:13px!important;padding:4px 9px!important}
+#menu .rbtn.big{width:46px!important;font-size:9px!important;padding:0!important}
+.rbtn .ric{height:19px;font-size:17px}.rbtn .ric svg{width:26px;height:auto;max-height:20px}
+#menu .rbtn.sml,#menu #clubBtn.rbtn.sml{height:28px;min-width:100px;font-size:11px!important;padding:0 8px!important}
+#railL{top:62px;gap:5px}#railR{top:52px;gap:4px}
+#dock #go{font-size:18px!important;padding:5px 16px!important;min-width:110px}
+#menu #kartBtn{font-size:13px!important;padding:3px 8px!important}#menu #kartBtn i{font-size:22px}
+#carPick,#cpPick{font-size:16px!important;padding:5px!important}
+.cpArr{width:40px;height:54px;font-size:34px}
+}
+</style>
+<script>
+window.tbrCorrendo=function(){return typeof state!=='undefined'&&state!=='menu'&&state!=='done'};
+addEventListener('click',function(e){var d=document.documentElement;if(e.target.closest&&e.target.closest('#go')&&matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(function(){})},true);
+</script>
+<style>
+body.touch-on #touchUI{--s:clamp(46px,13.5vh,64px)}
+body.touch-race #mm{display:none}
+body.touch-race #liveBoard{transform:none;top:4px;left:calc(4px + env(safe-area-inset-left,0px));min-width:0;max-width:118px;padding:2px 3px;font-size:9px;border-width:1px;border-radius:8px;opacity:.8}
+body.touch-race #liveBoard .lb-title{display:none}
+body.touch-race #liveBoard .lb-row{margin:0;padding:0 3px;gap:4px}
+body.touch-race #liveBoard .lb-left{gap:3px}
+body.touch-race #liveBoard .lb-dot{width:5px;height:5px}
+body.touch-race #liveBoard .lb-lap{font-size:8px}
+body.touch-race #toast{font-size:11px;padding:3px 10px;top:4px;border-width:2px;max-width:50vw}
+@media (pointer:coarse) and (max-height:520px){
+button{font-size:12px!important;padding:3px 8px!important}
+#menu .rbtn.big{width:42px!important}
+#menu .rbtn.sml,#menu #clubBtn.rbtn.sml{height:25px;min-width:88px;font-size:10px!important}
+#dock #go{font-size:16px!important;padding:4px 14px!important;min-width:96px}
+}
+#resumo{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:#0009;color:#fff;font-family:'Fredoka',sans-serif}
+#resumo>div{width:min(420px,90vw);max-height:86%;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#1b1b2f;border:3px solid #ffd93d;border-radius:16px;text-align:center}
+#resumo ul{list-style:none;margin:0;padding:0;overflow:auto;min-height:0;text-align:left;font-size:14px}
+#resumo li{padding:5px 8px;margin:3px 0;background:#ffffff14;border-radius:8px}
+#resumo small{display:block;color:#9dffb0}
+#resumo button{background:#4cd964;color:#1b1b2f;font-weight:700;border:0;border-radius:10px;padding:8px}
+</style>
+<script>
+(function(){
+var ultima=0,correu=false;
+window.tbrSegura=function(){return tbrCorrendo()||correu||!!document.getElementById('resumo')};
+function item(ic,titulo,extra){return '<li>'+ic+' <b>'+titulo+'</b>'+(extra?'<small>'+extra+'</small>':'')+'</li>'}
+setInterval(function(){
+  if(tbrCorrendo()){correu=true;ultima=Date.now();var r=document.getElementById('resumo');if(r)r.remove();return}
+  if(!correu||Date.now()-ultima<2500)return;
+  correu=false;
+  var h='';
+  (window.tbrTiraAch?tbrTiraAch():[]).forEach(function(a){h+=item(a.ic,a.n,a.r?'+ $ '+a.r.toLocaleString('pt-BR'):'')});
+  (window.tbrTiraPass?tbrTiraPass():[]).forEach(function(p){h+=item(p.ic,p.t,p.e)});
+  (window.tbrAvisos||[]).splice(0).forEach(function(m){h+=item('⭐',m,'')});
+  if(!h)return;
+  var d=document.createElement('div');d.id='resumo';
+  d.innerHTML='<div><b>Você conquistou nesta corrida</b><ul>'+h+'</ul><button type="button">Continuar</button></div>';
+  d.querySelector('button').onclick=function(){d.remove()};
+  document.body.appendChild(d);
+},250);
+})();
+</script>
 </body>
 </html>
