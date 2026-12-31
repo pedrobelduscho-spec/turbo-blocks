@@ -1169,6 +1169,8 @@
 /* ===== Um padrão só pra todas as telas: azul cartoon, contorno escuro e amarelo ===== */
 :root{--fundo:repeating-conic-gradient(from 0deg at 50% 45%,#ffffff12 0 10deg,#0000 10deg 20deg),radial-gradient(circle at 50% 45%,#3f9bff,#2459c9 45%,#14215f)}
 .modal,#dlModal,#tx,#shopModal,#carsModal{background:var(--fundo)!important}
+/* a página do carro fica transparente no meio para o carro 3D aparecer */
+#carPage.modal{background:radial-gradient(ellipse at 50% 42%,transparent 25%,color-mix(in srgb,var(--rc) 45%,transparent) 100%),linear-gradient(0deg,#0a0a1cf0 0,#0a0a1c00 48%)!important}
 .modal .box{border:4px solid var(--ink)!important;border-radius:26px!important;background:linear-gradient(#2e2e5a,#1b1b2f)!important;box-shadow:0 0 0 4px #ffd93d,0 12px 0 4px var(--ink)!important}
 .modal .box:not(.pz):not(.cupx)>h2:first-child,#cupModal .box>h2:first-child{margin-top:0;padding:10px 16px;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(#ffe66d,#ff9f1c);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
 #shopModal header{background:linear-gradient(#2e2e5a,#1b1b2f)!important;border-bottom:4px solid var(--ink)!important;box-shadow:0 4px 0 #ffd93d}
