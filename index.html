@@ -3,6 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta name="google-site-verification" content="lzRAbs1gAZfVrLOlblAXsmyDeyyn64jlU2h4UBbFgw8" />
     <title>Turbo Blocks Racing</title>
     <link rel="icon" type="image/webp" href="logo.webp">
@@ -1183,6 +1188,7 @@
 @media (max-height:520px){.modal .box{box-shadow:0 0 0 3px #ffd93d!important}}
 </style>
 <script type="module">
+    window.tbrCorrendo=()=>state!=='menu'&&state!=='done';
     import * as THREE from 'three';
     import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
     import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -1401,6 +1407,7 @@
         {n:'King',tier:'Insano · $ 16.000',price:16000,shopUnlock:true,c:0x179a58,v:142,acc:80,h:3.6,nit:2.8,b:{w:2.1,h:.5,l:4.4,cw:1.6,ch:.5,cl:1.9,cz:-.1,evoGT:1}},
         {id:'shop_f40',n:'F40',tier:'Insano · $ 16.000',price:16000,shopUnlock:true,c:0xe5140a,v:142,acc:80,h:3.6,nit:2.8,b:{w:2.1,h:.5,l:4.4,cw:1.6,ch:.5,cl:1.9,cz:-.1,f40Model:1}},
         {id:'shop_rex',n:'Rex Turbo',tier:'Lendário · $ 12.000',price:12000,shopUnlock:true,c:0x3fae49,v:118,acc:64,h:3.0,nit:2.0,b:{w:2.3,h:.6,l:5.2,cw:1.5,ch:.5,cl:1.6,cz:-.6,rex:1}},
+        {id:'shop_charrete',n:'Charrete',tier:'Raro · $ 3.500',price:3500,shopUnlock:true,c:0x9b2f1c,v:72,acc:38,h:2.6,nit:1.1,b:{w:2.2,h:.6,l:5.2,cw:1.5,ch:.6,cl:1.6,cz:-.5,charrete:1}},
         {id:'shop_truck',n:'Caminhão Mamute',tier:'Raro · $ 4.000',price:4000,shopUnlock:true,c:0xff7a00,v:76,acc:30,h:1.9,nit:1.1,b:{w:2.9,h:.7,l:6.6,cw:2.6,ch:1.8,cl:2,cz:-.2,truck:1}},
         {
             id:'shop_ktchau',
@@ -2714,8 +2721,65 @@
                 c.copy(hot).lerp(tint,life).multiplyScalar(f);col.set([c.r,c.g,c.b],i*3)}
             geo.attributes.position.needsUpdate=geo.attributes.color.needsUpdate=true};
         g.add(pts)}
+    /* ===== Charrete: cavalo articulado com crina + 2 rodas (classe Raro) ===== */
+    function buildCharrete(color){
+        const g=new THREE.Group();Object.assign(g.userData,{spin:[],front:[],tail:new THREE.MeshStandardMaterial()});
+        const M=(c,r=.6)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+        const coat=new THREE.MeshPhysicalMaterial({color:0x9a4f20,roughness:.45,clearcoat:.3}),hair=M(0x1c100a),white=M(0xeee6da),leather=M(0x2b1a10),wood=M(color,.45),gold=M(0xc99a3b,.3);
+        const add=(p,geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+        const joint=(p,x,y,z)=>{const j=new THREE.Group();j.position.set(x,y,z);p.add(j);return j};
+        const ball=(p,m,x,y,z,a,b,c,rz=0)=>{const o=add(p,new THREE.SphereGeometry(1,18,14),m,x,y,z);o.scale.set(a,b,c);o.rotation.z=rz;return o};
+        const limb=(p,m,a,b,r1,r2)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),o=add(p,new THREE.CylinderGeometry(r2,r1,d.length(),12,1,true),m);
+            o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+            add(p,new THREE.SphereGeometry(r1,12,8),m,...a);add(p,new THREE.SphereGeometry(r2,12,8),m,...b)};
+        /* cavalo (montado olhando para +x e girado para a frente do jogo, +z) */
+        const horse=joint(g,0,0,1.35);horse.rotation.y=-Math.PI/2;
+        const body=joint(horse,0,1.45,0);
+        const tronco=ball(body,coat,0,0,0,.75,.39,.34);ball(body,coat,.45,.02,0,.4,.45,.34,.25);ball(body,coat,-.5,.07,0,.44,.44,.37);
+        const neck=joint(body,.62,.15,0);limb(neck,coat,[0,0,0],[.42,.62,0],.27,.13);
+        const head=joint(neck,.42,.62,0);
+        ball(head,coat,.06,.02,0,.19,.16,.13);limb(head,coat,[.08,0,0],[.36,-.27,0],.13,.075);ball(head,hair,.38,-.29,0,.09,.085,.085);ball(head,white,.25,-.07,0,.035,.17,.085,.82);
+        for(const s of[-1,1]){ball(head,hair,.12,.04,.122*s,.032,.028,.015);add(head,new THREE.ConeGeometry(.05,.19,8),coat,-.04,.21,.075*s).rotation.x=.2*s;
+            limb(head,leather,[.02,.1,.13*s],[.28,-.24,.095*s],.012,.012)}
+        const fios=[];
+        const fio=(p,x,y,z,len,lado,atras,r)=>{let par=joint(p,x,y,z);for(let j=0;j<3;j++){const q=j?joint(par,0,-len,0):par;add(q,new THREE.CylinderGeometry(r*(1-j*.3),r*(1-(j+1)*.3),len,5),hair,0,-len/2,0);
+            q.rotation.set(j?lado*.1:-lado,0,j?-.12:atras);fios.push({q,z:q.rotation.z,x:q.rotation.x,j,i:fios.length});par=q}};
+        for(let i=0;i<26;i++){const k=i/25;fio(neck,-.17+k*.48,.17+k*.57,(i%4?1:-1)*.04,.13,(i%4?1:-1)*.6,-.85,.028)}
+        for(let i=-3;i<=3;i++)fio(body,-.88,.24,i*.025,.25,i*.04,-.95+Math.abs(i)*.08,.05);
+        const legs=[];
+        for(const [front,side,p1,p2,p3] of[[1,1,.25,0,.55],[1,-1,.75,.5,.65],[0,1,0,.5,0],[0,-1,.5,0,.1]]){
+            const hip=joint(body,front?.52:-.55,-.1,.21*side),kx=front?.02:-.14,fx=front?0:.1;
+            limb(hip,coat,[0,.08,0],[kx,-.52,0],front?.16:.21,.075);
+            const knee=joint(hip,kx,-.52,0);limb(knee,coat,[0,0,0],[fx,-.45,0],.075,.048);
+            const fet=joint(knee,fx,-.45,0);limb(fet,side>0?white:hair,[0,0,0],[.06,-.19,0],.052,.047);add(fet,new THREE.CylinderGeometry(.065,.09,.13,12),hair,.08,-.24,0);
+            legs.push({front,hip,knee,fet,ph:[p1,p2,p3]})}
+        /* rodas: entram no userData.spin, então giram junto com as dos carros */
+        for(const s of[-1,1]){const w=joint(g,1.08*s,.82,-1.35);w.userData.r=.82;g.userData.spin.push(w);
+            add(w,new THREE.TorusGeometry(.76,.065,10,36).rotateY(Math.PI/2),leather);add(w,new THREE.TorusGeometry(.69,.035,8,36).rotateY(Math.PI/2),wood);
+            for(let i=0;i<6;i++)add(w,new THREE.CylinderGeometry(.028,.028,1.38,8),wood).rotation.x=i*Math.PI/6;
+            add(w,new THREE.CylinderGeometry(.13,.13,.2,16).rotateZ(Math.PI/2),gold);
+            limb(g,wood,[.55*s,1.1,-1],[.46*s,1.4,1.2],.05,.04);limb(g,leather,[.46*s,1.4,1.2],[.36*s,1.55,2.1],.022,.022);
+            limb(g,leather,[.55*s,1.75,-.7],[.14*s,2.0,2.45],.012,.012);
+            add(g,new THREE.BoxGeometry(.08,.42,1.3),wood,.8*s,1.3,-1.45);add(g,new THREE.BoxGeometry(.1,.06,1.34),gold,.8*s,1.53,-1.45)}
+        limb(g,leather,[-1.08,.82,-1.35],[1.08,.82,-1.35],.05,.05);
+        add(g,new THREE.BoxGeometry(1.6,.12,1.6),wood,0,1.08,-1.35);
+        add(g,new THREE.BoxGeometry(1.4,.22,.6),leather,0,1.45,-1.55);
+        add(g,new THREE.BoxGeometry(1.5,.75,.14),leather,0,1.82,-1.95).rotation.x=-.18;
+        add(g,new THREE.BoxGeometry(1.6,.4,.1),wood,0,1.3,-.55).rotation.x=.35;
+        /* galope de acordo com a velocidade real da charrete */
+        let ph=0,amp=0,t0=performance.now();const pos=new THREE.Vector3(),ant=new THREE.Vector3();let first=true;
+        tronco.frustumCulled=false;
+        tronco.onBeforeRender=()=>{const now=performance.now(),dt=(now-t0)/1000;if(dt<.008)return;t0=now;g.getWorldPosition(pos);
+            const v=first?0:Math.min(60,pos.distanceTo(ant)/dt);first=false;ant.copy(pos);const d=Math.min(dt,.05),t=now/1000;
+            amp+=(Math.min(.7,v*.035)-amp)*Math.min(1,d*5);if(v>.5)ph+=d*Math.min(2.6,.7+v*.05);
+            for(const l of legs){const a=(ph+l.ph[amp>.55?2:amp>.3?1:0])*Math.PI*2,lift=Math.max(0,Math.cos(a))*amp;
+                l.hip.rotation.z=Math.sin(a)*amp;l.knee.rotation.z=(l.front?-1.9:1.5)*lift;l.fet.rotation.z=-1.2*lift}
+            const sobe=Math.sin(ph*Math.PI*4);body.position.y=1.45+sobe*amp*.09;neck.rotation.z=sobe*amp*.12+Math.sin(t*1.3)*.02;head.rotation.z=-sobe*amp*.08;
+            for(const f of fios){const onda=Math.sin(t*(3+amp*10)+f.i*.4-f.j)*(.03+amp*.12);f.q.rotation.z=f.z-amp*.7+onda;f.q.rotation.x=f.x+onda*.3}};
+        return g}
     function makeCar(d,color=d.c,opt=null){
         const g=makeCarBase(d,color,opt);
+        if(d.b.charrete)return g;
         if(d.b.kart8){particulas(g,color,1.8,-1.5);return g}
         const neon=new THREE.Color(color).lerp(new THREE.Color(0xffffff),.25),ring=new THREE.MeshBasicMaterial({color:neon});
         const chrome=new THREE.MeshStandardMaterial({color:0xe8ecf2,roughness:.14,metalness:1,envMap:ENV}),carbon=new THREE.MeshStandardMaterial({color:0x0b0c10,roughness:.3,metalness:.7,envMap:ENV});
@@ -2751,6 +2815,7 @@
         if(d&&d.b&&d.b.blocoRaptor)return buildBlocoRaptorCar(color);
         if(d&&d.b&&d.b.cartoonClassic)return buildCartoonClassicCar(color);
         if(d&&d.b&&d.b.formula1Model)return buildFormulaTurboCar(color);
+        if(d&&d.b&&d.b.charrete)return buildCharrete(color);
         if(d&&d.id==='shop_f40')return buildTBRF40();
         if(d&&d.b&&d.b.kart8){
             const k=new THREE.Group();Object.assign(k.userData,{spin:[],front:[],tail:new THREE.MeshStandardMaterial()});
@@ -11008,7 +11073,7 @@ else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
 
         function bubble(k,who,title){if(!EM[k])return;const b=document.createElement('div');b.className='txbub';b.innerHTML=`<div style="font-size:46px">${EM[k][0]}</div>${esc(who)}<br><small>${esc(title||'')}</small>`;document.body.appendChild(b);setTimeout(()=>b.remove(),2200)}
         let last=0;
-        tray.onclick=e=>{const k=e.target.dataset.k;if(!k||Date.now()-last<2500)return;last=Date.now();const d=load(),who=prof?prof.name:'Você';bubble(k,who,d.title);broadcastPeers({t:'tx_em',k,who,title:d.title})};
+        tray.onclick=e=>{if(e.target.dataset.tg){tray.classList.toggle('open');return}const k=e.target.dataset.k;if(k)tray.classList.remove('open');if(!k||Date.now()-last<2500)return;last=Date.now();const d=load(),who=prof?prof.name:'Você';bubble(k,who,d.title);broadcastPeers({t:'tx_em',k,who,title:d.title})};
 
         function race(c,pos,time){
             if(!c||!prof||!prof.id||!(time>=30))return;
@@ -11022,7 +11087,7 @@ else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
         let was=false,shown='';
         setInterval(()=>{
             const racing=Q('hud').style.display==='block'&&state!=='menu';
-            if(racing!==was){was=racing;tray.style.display=racing?'flex':'none';if(racing){const d=load();tray.innerHTML=d.eq.map(k=>`<button data-k="${k}" aria-label="${EM[k][1]}">${EM[k][0]}</button>`).join('');if(d.title&&prof)broadcastPeers({t:'tx_id',who:prof.name,title:d.title})}}
+            if(racing!==was){was=racing;tray.style.display=racing?'flex':'none';if(racing){const d=load();tray.classList.remove('open');tray.innerHTML='<button data-tg="1" aria-label="Abrir emojis">😀</button>'+d.eq.map(k=>`<button data-k="${k}" aria-label="${EM[k][1]}">${EM[k][0]}</button>`).join('');if(d.title&&prof)broadcastPeers({t:'tx_id',who:prof.name,title:d.title})}}
             if(state==='menu'&&pop.style.display!=='block')sync();
             let box=Q('txm');if(!box){box=document.createElement('div');box.id='txm';Q('carProg').after(box);box.onclick=()=>{car=sel;open('mas',1)}}
             const h=mastery(CARS[sel],load());if(h!==shown){shown=h;box.innerHTML=h+'<button type="button" style="width:100%;padding:10px;border:0;border-radius:12px;font-weight:700;background:linear-gradient(#ffb52e,#f0660a);color:#fff;cursor:pointer">⭐ Ver maestria deste carro</button>'}
@@ -11808,6 +11873,11 @@ else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
         function tela(){
             const c=$('tbBody');
             if(!ok){c.textContent='Online ainda não configurado: falta colar o CONFIG do Firebase no arquivo.';return}
+            if(!user&&!logando&&!localStorage.getItem('tbsaiu')){
+                c.textContent='Entrando no ranking…';
+                auth.signInAnonymously().catch(e=>{c.textContent='Não deu pra entrar no ranking ('+(e.code||e.message)+'). Confira a internet e tente de novo.'});
+                return;
+            }
             if(!user||logando){
                 c.innerHTML='<p>Salve sua conta pra não perder o progresso e jogar em outro aparelho.<br><b>É só um apelido e uma senha.</b><br>Já tem conta? Aperte Entrar.</p><input type="text" id="tbU" placeholder="Apelido (letras e números)" maxlength="14"><input type="password" id="tbS" placeholder="Senha (mínimo 6)"><label><input type="checkbox" id="tbBR" checked> Sou do Brasil</label><br><button id="tbE">Entrar</button><button id="tbC">Criar conta</button><p id="tbMsg"></p>';
                 const ir=async novo=>{
@@ -12036,11 +12106,16 @@ else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
             lote.set(db.collection('clubNames').doc(chave),{cid:sigla});lote.set(Mb(),{cid:sigla});
             await lote.commit();window.TBR_pagar(CUSTO);await tela();
         }
+        const tCache={};
+        const trofeusDe=uid=>{const x=tCache[uid];if(x&&Date.now()-x.h<60000)return x.p;
+            const p=db.collection('players').doc(uid).get().then(d=>Math.floor(+((d.data()||{}).trofeus)||0));
+            tCache[uid]={h:Date.now(),p};p.catch(()=>delete tCache[uid]);return p};
         function cartao(c,me){
             const d=E('div',null,'cc'+(me?' me':''));d.style.borderColor=c.cor;d.style.background='linear-gradient(135deg,'+c.cor2+'aa,'+c.cor2+'44)';
             const pic=!!ICO[c.icone]&&window.TBR_avUri,emb=E('div',pic?null:(c.icone||'🛡️'),'emb'+(pic?' pic':''));emb.style.borderColor=c.cor;if(pic)emb.append(iconeImg(c.icone));
             const inf=E('div',null,'inf');
-            inf.append(E('b',`[${c.id}] ${c.nome}`),E('small',`👥 ${Object.keys(c.membros).length}/20 · ⭐ nível ${1+Math.floor(c.xp/500)} · 🏆 ${c.m[mes()]||0} no mês · ${c.aberto?'🔓 aberto':'🔒 fechado'}`));
+            const tot=E('small','🏆 somando troféus…');Promise.all(Object.keys(c.membros).map(trofeusDe)).then(v=>tot.textContent='🏆 '+v.reduce((a,b)=>a+b,0).toLocaleString('pt-BR')+' troféus no total').catch(()=>tot.textContent='🏆 total indisponível');
+            inf.append(E('b',`[${c.id}] ${c.nome}`),tot,E('small',`👥 ${Object.keys(c.membros).length}/20 · ⭐ nível ${1+Math.floor(c.xp/500)} · 📅 ${c.m[mes()]||0} no mês · ${c.aberto?'🔓 aberto':'🔒 fechado'}`));
             if(c.desc)inf.append(E('small',c.desc,'d'));
             d.append(emb,inf);return d;
         }
@@ -12177,7 +12252,7 @@ button{font-size:13px!important;padding:4px 9px!important}
 }
 </style>
 <script>
-window.tbrCorrendo=function(){return typeof state!=='undefined'&&state!=='menu'&&state!=='done'};
+window.tbrCorrendo=window.tbrCorrendo||function(){return false};
 addEventListener('click',function(e){var d=document.documentElement;if(e.target.closest&&e.target.closest('#go')&&matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(function(){})},true);
 </script>
 <style>
@@ -12222,6 +12297,34 @@ setInterval(function(){
   d.querySelector('button').onclick=function(){d.remove()};
   document.body.appendChild(d);
 },250);
+})();
+</script>
+<style>
+#txem button{width:38px!important;height:38px!important;font-size:19px!important}
+#txem [data-tg]{display:none}
+body.touch-on #txem{top:calc(56px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));flex-direction:row-reverse;gap:6px}
+body.touch-on #txem [data-tg]{display:grid}
+body.touch-on #txem [data-k]{display:none}
+body.touch-on #txem.open [data-k]{display:grid}
+body.touch-on #touchUI{--s:clamp(54px,min(19vh,11.5vw),96px)}
+body.touch-on #touchUI .tpad{width:calc(var(--s)*3);height:calc(var(--s)*1.5)}
+body.touch-on #touchUI .tdir{font-size:calc(var(--s)*.7)}
+body.touch-on #touchUI .tdir+.tdir{border-left:3px solid #fff8}
+body.touch-on #touchUI .t-gas{width:calc(var(--s)*1.45);height:calc(var(--s)*1.45);font-size:calc(var(--s)*.7)}
+body.touch-on #touchUI .t-nit{width:calc(var(--s)*1.25);height:calc(var(--s)*1.25);right:calc(24px + var(--s)*1.45 + env(safe-area-inset-right,0px))}
+body.touch-on #touchUI .t-drift{width:calc(var(--s)*1.15);height:calc(var(--s)*1.15);right:calc(34px + var(--s)*2.7 + env(safe-area-inset-right,0px))}
+body.touch-on #touchUI .t-brake{right:calc(14px + var(--s)*.32 + env(safe-area-inset-right,0px));bottom:calc(22px + var(--s)*1.45 + env(safe-area-inset-bottom,0px))}
+body.touch-on #touchUI .t-act{right:calc(24px + var(--s)*1.45 + env(safe-area-inset-right,0px));bottom:calc(24px + var(--s)*1.3 + env(safe-area-inset-bottom,0px))}
+body.touch-race #nit{width:min(180px,20vw)}
+</style>
+<script>
+(function(){
+function cheia(){
+  if(!matchMedia('(pointer:coarse)').matches||document.fullscreenElement||document.webkitFullscreenElement)return;
+  var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;
+  try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}).catch(function(){})}catch(e){}
+}
+addEventListener('touchend',cheia,true);addEventListener('click',cheia,true);
 })();
 </script>
 </body>
