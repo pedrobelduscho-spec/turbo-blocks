@@ -5902,7 +5902,13 @@
     /* ===== Definicoes dos avatares =====
        free:true  -> gratis para todos | t:N -> desbloqueia no patamar N do Passe */
     var PASS_AVATARS=[
-        /* ---- gratuitos ---- */
+        {id:'n105',n:'Foguete Rosa',t:105,spr:'car',pal:{B:'#ff4fa3',L:'#ffb3d6',D:'#a3125c'},bg:['#ffe14d','#7b2cbf'],pat:'rays',spark:1},
+{id:'n110',n:'Raio Ciano',t:110,spr:'car',pal:{B:'#00c2e0',L:'#9ff4ff',D:'#006d85'},bg:['#10366b','#050a24'],pat:'rays',spark:1},
+{id:'n115',n:'Lima Tóxica',t:115,spr:'car',pal:{B:'#7ed321',L:'#d4ff8a',D:'#3d7a06'},bg:['#2b2d42','#0b1a05'],pat:'rays',spark:1},
+{id:'n120',n:'Fantasma Branco',t:120,spr:'car',pal:{B:'#dfe6f2',L:'#ffffff',D:'#8a97ad'},bg:['#5a3dff','#160a4a'],pat:'rays',spark:1},
+{id:'n125',n:'Magma',t:125,spr:'car',pal:{B:'#ff5a1f',L:'#ffc04d',D:'#8f1500'},bg:['#4a0d0d','#14000a'],pat:'rays',spark:1},
+{id:'n130',n:'Lenda Dourada',t:130,spr:'car',pal:{B:'#ffc61a',L:'#fff6b0',D:'#b07400'},bg:['#6a2cff','#14002e'],pat:'rays',spark:1},
+/* ---- gratuitos ---- */
         {id:'f_helm_y',n:'Capacete Amarelo',free:1,spr:'helmet',pal:{B:'#ffd93d',L:'#fff3a8',D:'#c99a00',W:'#e63946'},bg:['#4cc9f0','#4361ee'],pat:'checker'},
         {id:'f_helm_r',n:'Capacete Vermelho',free:1,spr:'helmet',pal:{W:'#ffd93d'},bg:['#ffd93d','#ff9f1c'],pat:'stripes'},
         {id:'f_helm_b',n:'Capacete Azul',free:1,spr:'helmet',pal:{B:'#2a6fdb',L:'#7fb2ff',D:'#1b4a98',W:'#ffd93d'},bg:['#ffe14d','#ffb703'],pat:'rays'},
@@ -5932,8 +5938,24 @@
         {id:'e_emperor',n:'Imperador Dourado',t:100,spr:'king',pal:{B:'#fff7d6',L:'#ffffff',D:'#e0a800',G:'#3a2a00',Q:'#6b4a00',Y:'#ffd43b',H:'#fff04a'},bg:['#ff006e','#ffd43b'],pat:'rays',spark:2}
     ];
 
-    function passAvSvg(a){
-        var S=PASS_SPR[a.spr],P=Object.assign({},PASS_PAL,a.pal||{}),o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">';
+    function passVetor(a,P){
+var k='#1b1b2f',o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="'+a.bg[0]+'"/><stop offset="1" stop-color="'+a.bg[1]+'"/></radialGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.L+'"/><stop offset=".45" stop-color="'+P.B+'"/><stop offset="1" stop-color="'+P.D+'"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/>',i;
+for(i=0;i<10;i++){var x=i*.628,y=x+.3;o+='<path d="M32 32L'+(32+60*Math.cos(x))+' '+(32+60*Math.sin(x))+'L'+(32+60*Math.cos(y))+' '+(32+60*Math.sin(y))+'Z" fill="#fff" opacity=".13"/>'}
+o+='<ellipse cx="32" cy="53" rx="26" ry="4" fill="#0006"/><g stroke="'+k+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">';
+if(a.spr==='car'){
+o+='<rect x="6" y="40" width="11" height="13" rx="4" fill="'+k+'"/><rect x="47" y="40" width="11" height="13" rx="4" fill="'+k+'"/>'
++'<path d="M15 31L20 17Q22 13 27 13H37Q42 13 44 17L49 31Z" fill="url(#c)"/><path d="M20 29L23.5 19Q24.5 17 27 17H37Q39.500 17 40.5 19L44 29Z" fill="#8fe3ff"/><path d="M26 19L22.500 28H28L32 19Z" fill="#fff" stroke="none" opacity=".75"/>'
++'<path d="M5 37Q5 29 14 28H50Q59 29 59 37V45Q59 48 55 48H9Q5 48 5 45Z" fill="url(#c)"/><path d="M28 28L26 38H38L36 28" fill="#fff" stroke="none" opacity=".9"/>'
++'<path d="M9 33L20 35L18 40L10 39Z M55 33L44 35L46 40L54 39Z" fill="#fff6a8"/><rect x="23" y="40" width="18" height="5" rx="2.500" fill="'+k+'"/><path d="M9 45H55" stroke="#fff" opacity=".35"/>';
+}else{
+o+='<path d="M9 37Q9 11 34 11Q56 12 56 36V44Q56 51 47 51H21Q9 50 9 37Z" fill="url(#c)"/><path d="M17 27Q30 20 55 27L56 37Q38 42 19 38Q14 33 17 27Z" fill="#23304f"/><path d="M22 28Q30 25 39 25.500L31 37H24Z" fill="#fff" stroke="none" opacity=".35"/><path d="M28 12Q42 13 50 20" fill="none" stroke="'+P.W+'" stroke-width="5"/><path d="M36 45H50" /><path d="M15 21Q19 15 27 13.500" fill="none" stroke="#fff" opacity=".8"/>';
+}
+o+='</g>';
+if(a.spark)[[10,11],[53,9],[57,55],[8,56]].forEach(function(q){o+='<path d="M'+q[0]+' '+(q[1]-5)+'l1.500 3.500 3.500 1.500-3.500 1.500-1.500 3.500-1.500-3.500-3.500-1.500 3.500-1.500z" fill="#fff"/>'});
+return o+'</svg>';
+}
+function passAvSvg(a){
+        var S=PASS_SPR[a.spr],P=Object.assign({},PASS_PAL,a.pal||{}),o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">';if(a.spr==='car'||a.spr==='helmet')return passVetor(a,P);
         o+='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a.bg[0]+'"/><stop offset="1" stop-color="'+a.bg[1]+'"/></linearGradient></defs><rect width="16" height="16" fill="url(#g)"/>';
         var pt=a.pat,i,j;
         if(pt==='checker'){for(i=0;i<8;i++)for(j=0;j<8;j++)if((i+j)%2===0)o+='<rect x="'+i*2+'" y="'+j*2+'" width="2" height="2" fill="#fff" opacity=".13"/>'}
@@ -5977,21 +5999,21 @@
             {id:'fr_lenda',n:'Moldura Lendária',t:100}]
     };
     var PASS_DEFAULT_AV='f_helm_y';
-    var PASS_TIERS=100;
+    var PASS_TIERS=130;
     var PASS_XP={finish:20,pod2:15,pod3:10,win:50,mode:50,flag:5,online:10};
     /* custo (XP) para ir do patamar t para o t+1 */
     function passCost(t){return t<=10?100:t<=30?160:t<=60?240:t<=90?320:400}
     var PASS_NEED=(function(){var a=[0,0],s=0;for(var t=1;t<PASS_TIERS;t++){s+=passCost(t);a.push(s)}return a})(); /* PASS_NEED[t] = XP total p/ atingir o patamar t */
     function passTierOfXp(xp){var t=1;while(t<PASS_TIERS&&xp>=PASS_NEED[t+1])t++;return t}
 
-    /* ---------- Tabela de recompensas (100 patamares) ---------- */
+    /* ---------- Tabela de recompensas (130 patamares) ---------- */
     var PASS_REW=(function(){
         var R=[];for(var t=0;t<=PASS_TIERS;t++)R.push([]);
         function add(t,it){R[t].push(it)}
         CARS.forEach(function(d){if(d.passUnlock)add(d.passUnlock,{k:'car',id:d.id,n:d.n,c:d.c})});
         PASS_AVATARS.forEach(function(a){if(a.t)add(a.t,{k:'avatar',id:a.id,n:a.n})});
         ['paint','wheel','flame','frame'].forEach(function(k){PASS_COS[k].forEach(function(x){add(x.t,{k:k,id:x.id,n:x.n,c:x.c})})});
-        var bonus={25:500,50:1000,75:1500,100:3000};
+        var bonus={25:500,50:1000,75:1500,100:3000,120:3500,130:5000};
         for(var t2=1;t2<=PASS_TIERS;t2++){
             var amt=bonus[t2]||0;
             if(!R[t2].length&&!amt)amt=Math.round((60+4*t2)/10)*10;
@@ -6050,7 +6072,9 @@
         G('multi','🎯',[20,100,300],[0,2,3],['Primeiros pontos','Pontuador','Cestinha de ouro'],function(g){return 'Marque '+g+' pontos no Basquete 3v3.'},K('bpt'));
         G('multi','3️⃣',[1,10,30],[1,2,3],['Bola de três','Sniper da linha','Chuva de três'],function(g){return 'Acerte '+g+' '+plural(g,'cesta de 3 pontos','cestas de 3 pontos')+'.'},K('b3'));
         G('multi','🖐️',[5,25],[1,2],['Mão leve','Ladrão de bolas'],function(g){return 'Roube a bola '+g+' vezes no Basquete 3v3.'},K('bst'));
-        G('multi','🤝',[3],[0],['Turma do pit stop'],function(){return 'Tenha 3 amigos na lista.'},function(){return (typeof friends!=='undefined'&&friends.length)||0});
+        G('multi','🙈',[1,10,50],[1,2,3],['Bem escondido','Mestre do disfarce','Lenda invisível'],function(g){return 'Vença '+g+' '+plural(g,'partida','partidas')+' de Esconde-Esconde.'},K('hid'));
+G('multi','🏎️',[1,25,100],[1,3,4],['Kart de estreia','Campeão do quarto','Rei dos Brinquedos'],function(g){return 'Vença '+g+' '+plural(g,'corrida','corridas')+' no Modo Kart.'},K('kart'));
+G('multi','🤝',[3],[0],['Turma do pit stop'],function(){return 'Tenha 3 amigos na lista.'},function(){return (typeof friends!=='undefined'&&friends.length)||0});
         /* --- COLECIONADOR --- */
         var nCars=function(){var n=0;CARS.forEach(function(c){if(!c.admOnly&&canUseCar(c))n++});return n};
         var maxCls=function(){var m=0;CARS.forEach(function(c){if(!c.admOnly&&canUseCar(c)){var i=CLASS_DEF.indexOf(carClass(c));if(i>m)m=i}});return m};
@@ -6197,7 +6221,7 @@
             passAddXp(PASS_XP.win);
         }else if(type==='gem_win'){inc('gem');if(hum)inc('onw');passAddXp(PASS_XP.mode)}
         else if(type==='sc_win'){
-            if(d&&d.kind==='volley')inc('vol');else if(d&&d.kind==='flag')inc('flg');else if(d&&d.kind==='hoop')inc('bwn');else inc('soc');
+            if(d&&d.kind==='hide')inc('hid');else if(d&&d.kind==='volley')inc('vol');else if(d&&d.kind==='flag')inc('flg');else if(d&&d.kind==='hoop')inc('bwn');else inc('soc');
             if(hum)inc('onw');passAddXp(PASS_XP.mode);
         }
         else if(type==='missile_hit')inc('mhit');
@@ -6352,7 +6376,7 @@
         document.getElementById('passBadge').textContent=t;
         document.getElementById('passXpTxt').innerHTML='<b>XP total: '+xp.toLocaleString('pt-BR')+'</b>'+(max?' · <span style="color:#ffd93d">PATAMAR MÁXIMO! 👑</span>':'');
         document.getElementById('passBar').style.width=pct+'%';
-        document.getElementById('passNextTxt').textContent=max?'Você completou todos os 100 patamares!':'Faltam '+(nxt-xp).toLocaleString('pt-BR')+' XP para o patamar '+(t+1)+' ('+(xp-cur)+' / '+(nxt-cur)+')';
+        document.getElementById('passNextTxt').textContent=max?'Você completou todos os 130 patamares!':'Faltam '+(nxt-xp).toLocaleString('pt-BR')+' XP para o patamar '+(t+1)+' ('+(xp-cur)+' / '+(nxt-cur)+')';
         document.getElementById('passSum').innerHTML='🎯 Missões <b>'+passMissionDone()+'/'+PASS_MISSIONS.length+'</b>';
         document.querySelectorAll('#passTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===PUI.tab)});
     }
@@ -6416,7 +6440,7 @@
             '<li>🌐 Corrida em sala com amigos: <b>+'+PASS_XP.online+' XP</b> extra</li>'+
             '<li>🚩 Capturar bandeira: <b>+'+PASS_XP.flag+' XP</b></li>'+
             '<li>🎯 Completar missões: de <b>40</b> a <b>500 XP</b> cada (e moedas nas mais difíceis!)</li></ul>'+
-            '<h3>Regras do Passe</h3><ul><li>100 patamares · '+PASS_MISSIONS.length+' missões · sem temporadas e sem prazo.</li>'+
+            '<h3>Regras do Passe</h3><ul><li>130 patamares · '+PASS_MISSIONS.length+' missões · sem temporadas e sem prazo.</li>'+
             '<li>Recompensas são liberadas automaticamente ao atingir o patamar.</li>'+
             '<li>O progresso é salvo por conta (nome + ID) neste navegador e protegido contra edição manual.</li>'+
             '<li>Fotos de perfil exclusivas aparecem na galeria, mas só podem ser usadas depois de conquistadas.</li></ul></div>';
@@ -9684,7 +9708,15 @@ addEventListener('keydown',e=>{
             A('mh5','🎯','Mira boa','Acerte 5 mísseis.',150,5,()=>S().mhit||0),
             A('mh25','💥','Atirador de elite','Acerte 25 mísseis.',400,25,()=>S().mhit||0),
             A('mt1','🌀','Rodou!','Leve um míssil pela primeira vez.',25,1,()=>S().mtaken||0),
-            A('f1','🤝','Amigo à vista','Adicione 1 amigo.',50,1,()=>friends.length),
+            A('hwin1','🙈','Achou o esconderijo','Vença 1 partida no Esconde-Esconde.',50,1,()=>S().hwin||0),
+A('hwin10','🙈','Mestre do disfarce','Vença 10 partidas no Esconde-Esconde.',200,10,()=>S().hwin||0),
+A('hwin50','🙈','Ninja invisível','Vença 50 partidas no Esconde-Esconde.',600,50,()=>S().hwin||0),
+A('hwin100','🙈','Fantasma dos blocos','Vença 100 partidas no Esconde-Esconde.',1500,100,()=>S().hwin||0),
+A('kwin1','🏎️','Primeiro brinquedo','Vença 1 corrida no Modo Kart.',50,1,()=>S().kwin||0),
+A('kwin10','🏎️','Piloto de brinquedo','Vença 10 corridas no Modo Kart.',200,10,()=>S().kwin||0),
+A('kwin50','🏎️','Campeão do quarto','Vença 50 corridas no Modo Kart.',600,50,()=>S().kwin||0),
+A('kwin100','🏎️','Rei dos Brinquedos','Vença 100 corridas no Modo Kart.',1500,100,()=>S().kwin||0),
+A('f1','🤝','Amigo à vista','Adicione 1 amigo.',50,1,()=>friends.length),
             A('f5','👥','Turma','Tenha 5 amigos na lista.',150,5,()=>friends.length),
             A('on1','🌐','Online!','Termine uma corrida ou partida em sala com amigos.',100,1,()=>S().online||0)
         ];
@@ -9721,8 +9753,9 @@ addEventListener('keydown',e=>{
                 const nm=TRACKS[trackIdx]&&TRACKS[trackIdx].name;if(nm&&!D.tw.includes(nm))D.tw.push(nm);
                 if(d&&d.elim)inc('elim');if(d&&d.combat)inc('cwin');
             }
-            else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
-            else if(type==='sc_win'){if(d&&d.kind==='volley')inc('vwin');else if(d&&d.kind==='flag')inc('fwin');else if(d&&d.kind==='hoop')inc('bwin');if(roomActive)S.online=1}
+            else if(type==='kart'){if(d&&d.pos===1)inc('kwin')}
+else if(type==='gem_win'){inc('gem');if(roomActive)S.online=1}
+            else if(type==='sc_win'){if(d&&d.kind==='hide')inc('hwin');else if(d&&d.kind==='volley')inc('vwin');else if(d&&d.kind==='flag')inc('fwin');else if(d&&d.kind==='hoop')inc('bwin');if(roomActive)S.online=1}
             else if(type==='bk_score'){S.bpts=(S.bpts||0)+((d&&d.pts)||2);if(d&&d.pts===3)inc('b3')}
             else if(type==='bk_steal')inc('bst')
             else if(type==='missile_fire')inc('mfire');
@@ -10996,7 +11029,7 @@ addEventListener('keydown',e=>{
     })();
     /* ===== MODO KART: modulo isolado (nao usa CARS, TRACKS nem a fisica dos carros) ===== */
     function kartTrofeus(pos){
-        const t=[25,15,10][pos-1]||0;wins+=t;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
+        const t=[25,15,10][pos-1]||0;if(pos<99){achEvent('kart',{pos});const q=passLoad();if(q&&q.pid!=='guest'){if(pos===1)q.c.kart=(q.c.kart||0)+1;passAddXp(pos===1?PASS_XP.win:PASS_XP.finish);passSave()}}wins+=t;try{localStorage.setItem('tbr_wins',wins)}catch(e){}
         const r=streakResolve(pos);
         syncWalletStorage();renderProfileHeader();renderStreakUI();
         if(prof&&prof.id)persistAccountProgress(prof.name,prof.id,{wins,iceWins,cash,ownedShopIds,bestT,bestLapT,huntUnlocked,kingUnlocked});
